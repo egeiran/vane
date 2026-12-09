@@ -12,6 +12,7 @@ import { useFood } from './foodStore';
 import { useMoney } from './moneyStore';
 import { dismissResolvedNotifications, syncPurchaseNative, usePurchaseIntents } from './purchases';
 import { cancelReviewCheck, noteActivity, scheduleReviewCheck } from './reviewPrompt';
+import { applySettNow, syncSett } from './settStore';
 import { useStore } from './store';
 import { listenToWidgetTaps, scheduleSyncWidgets, syncWidgets } from './widgetSync';
 
@@ -23,6 +24,9 @@ export function useAppEffects() {
   usePurchaseIntents();
 
   useEffect(() => {
+    // Øktene fra Sett: leses før widgetene synkes, så en vane Sett huket av, er med der også. (I
+    // nettleseren fra `localStorage`, til skjermbilder, se `settFile.web.ts`.)
+    syncSett();
     if (Platform.OS === 'web') return;
 
     configureNotifications();
@@ -45,6 +49,8 @@ export function useAppEffects() {
 
     const unsubscribe = useStore.subscribe((state, prev) => {
       if (state.journal !== prev.journal) noteActivity();
+      // En vane ble koblet til Sett, eller modulen slått på: bruk øktene med en gang.
+      if (state.habits !== prev.habits || state.settings.modules.sett !== prev.settings.modules.sett) applySettNow();
       if (
         state.habits === prev.habits &&
         state.logs === prev.logs &&
@@ -93,6 +99,7 @@ export function useAppEffects() {
       const fromBackground = appState === 'background';
       appState = status;
       if (status === 'active') {
+        syncSett();
         syncWidgets().finally(() => scheduleNotificationSync(0));
         // Bare når appen åpnes igjen, ikke etter en systemdialog eller Kontrollsenter.
         if (fromBackground) scheduleReviewCheck();

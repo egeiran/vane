@@ -28,6 +28,11 @@ export type Habit = {
   /** Klokkeslett 'HH:MM' for påminnelse, eller null. */
   reminder: string | null;
   createdAt: DateKey;
+  /**
+   * Hukes av av Sett (treningsappen): `routines: null` = alle økter, ellers bare øktene fra disse
+   * rutinene. Mangler når vanen ikke er koblet. Bare for ja/nei-vaner. Se `sett.ts`.
+   */
+  sett?: { routines: string[] | null };
 };
 
 export type HabitInput = Omit<Habit, 'id' | 'createdAt'>;
@@ -50,6 +55,8 @@ export type Modules = {
   recurring: boolean;
   /** Mat: protein (og kalorier) per dag, med egen lagring (`foodStore.ts`). */
   food: boolean;
+  /** Trening fra Sett: vaner hukes av, økta vises på I dag, og vekten brukes i proteinhjelperen (`sett.ts`). */
+  sett: boolean;
 };
 
 export type Settings = {
@@ -84,6 +91,8 @@ export type Data = {
   goalsSkipped: Record<DateKey, true>;
   /** Dagbok og humør (modulen `journal`). Dagens setning og humør, per dag. */
   journal: Record<DateKey, JournalEntry>;
+  /** Vanene Sett har huket av, per dag, så bare de hakene tas bort hvis økta slettes (`sett.ts`). */
+  settMarks: Record<DateKey, string[]>;
   settings: Settings;
 };
 
@@ -93,7 +102,7 @@ export const DEFAULT_SETTINGS: Settings = {
   remindersEnabled: true,
   weekStart: null,
   // Penger er på for alle som brukte appen før moduler fantes. Nye brukere velger i oppstarten.
-  modules: { money: true, journal: false, health: false, recurring: false, food: false },
+  modules: { money: true, journal: false, health: false, recurring: false, food: false, sett: false },
   onboarded: false,
   eveningEnabled: false,
   eveningTime: '21:00',
@@ -105,6 +114,7 @@ export const EMPTY_DATA: Data = {
   goals: {},
   goalsSkipped: {},
   journal: {},
+  settMarks: {},
   settings: DEFAULT_SETTINGS,
 };
 

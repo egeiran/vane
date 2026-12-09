@@ -5,6 +5,7 @@ import { useShallow } from 'zustand/react/shallow';
 import type { DateKey } from './dates';
 import { kvStorage } from './kvStorage';
 import * as J from './journal';
+import { applySett, type SettFile } from './sett';
 import * as S from './state';
 import { EMPTY_DATA, type Data, type HabitInput, type Mood, type Settings } from './types';
 
@@ -25,6 +26,8 @@ type Actions = {
   setMood: (day: DateKey, mood: Mood) => void;
   setJournalText: (day: DateKey, text: string) => void;
   updateSettings: (patch: Partial<Settings>) => void;
+  /** Huker av vanene som er koblet til Sett (se `sett.ts`). */
+  applySett: (file: SettFile, today: DateKey) => void;
 };
 
 export type Store = Data & Actions;
@@ -35,6 +38,7 @@ export const pickData = (s: Data): Data => ({
   goals: s.goals,
   goalsSkipped: s.goalsSkipped,
   journal: s.journal,
+  settMarks: s.settMarks,
   settings: s.settings,
 });
 
@@ -63,6 +67,13 @@ export const useStore = create<Store>()(
         setMood: (day, mood) => apply((d) => J.setMood(d, day, mood)),
         setJournalText: (day, text) => apply((d) => J.setJournalText(d, day, text)),
         updateSettings: (patch) => apply((d) => S.updateSettings(d, patch)),
+        applySett: (file, today) =>
+          set((s) => {
+            const d = pickData(s);
+            const next = applySett(d, file, today);
+            // Ingen endring: ingen ny tilstand, så widgetene og varslene ikke synkes for ingenting.
+            return next === d ? s : next;
+          }),
       };
     },
     {

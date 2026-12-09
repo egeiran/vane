@@ -8,11 +8,13 @@ import { appear, disappear, reflow } from '@/components/motion';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useDiscardGuard } from '@/components/useDiscardGuard';
 import { TimeField } from '@/components/TimeField';
-import { Card, Row, Segmented, Stepper, SwitchRow } from '@/components/ui';
+import { Card, Chip, Row, Segmented, Stepper, SwitchRow } from '@/components/ui';
 import { tr } from '@/i18n';
 import { weekOrder } from '@/lib/dates';
 import { requestPermission, scheduleNotificationSync } from '@/lib/notifications';
 import { weekStartOf } from '@/lib/region';
+import { settOn } from '@/lib/sett';
+import { useSett } from '@/lib/settStore';
 import { useStore } from '@/lib/store';
 import type { ColorKey, Habit, HabitInput, Schedule } from '@/lib/types';
 import { useToday } from '@/lib/useToday';
@@ -32,6 +34,9 @@ function initialForm(h?: Habit) {
     times: h?.schedule.kind === 'weekly' ? h.schedule.times : 3,
     reminderOn: !!h?.reminder,
     reminder: h?.reminder ?? '08:00',
+    settOn: !!h?.sett,
+    /** `null` = alle økter. */
+    settRoutines: h?.sett?.routines ?? (null as string[] | null),
   };
 }
 
@@ -50,6 +55,8 @@ export default function HabitFormScreen() {
   const weekStart = useStore((s) => weekStartOf(s.settings));
   const addHabit = useStore((s) => s.addHabit);
   const updateHabit = useStore((s) => s.updateHabit);
+  const settModule = useStore((s) => settOn(s.settings));
+  const settFile = useSett((s) => s.file);
   const [f, setF] = useState(() => initialForm(existing));
   const set = (patch: Partial<typeof f>) => setF((prev) => ({ ...prev, ...patch }));
   // Endringer som ikke er lagret: spør før arket lukkes (Avbryt, sveip ned eller tilbake).
@@ -61,6 +68,15 @@ export default function HabitFormScreen() {
   };
 
   const c = t.colors[f.color];
+  const isCheck = f.freq === 'weekly' || f.type === 'check';
+  // Koblingen vises når modulen er på og Sett har skrevet fila (eller vanen allerede er koblet).
+  const showSett = isCheck && settModule && (settFile !== null || !!existing?.sett);
+  const routines = settFile?.routines ?? [];
+  const toggleRoutine = (id: string) => {
+    const current = f.settRoutines ?? [];
+    const next = current.includes(id) ? current.filter((r) => r !== id) : [...current, id];
+    set({ settRoutines: next.length ? next : null });
+  };
   const canSave = f.name.trim().length > 0 && (f.freq !== 'days' || f.days.some(Boolean));
 
   const save = () => {
@@ -75,6 +91,7 @@ export default function HabitFormScreen() {
       unit: f.type === 'count' ? f.unit : '',
       schedule,
       reminder: f.reminderOn ? f.reminder : null,
+      sett: f.settOn ? { routines: f.settRoutines } : undefined,
     };
     if (existing) updateHabit(existing.id, input);
     else addHabit(input, today);
@@ -220,6 +237,23 @@ export default function HabitFormScreen() {
           </Animated.View>
         ) : null}
 
+        {showSett ? (
+          <Animated.View entering={appear} exiting={disappear} layout={reflow}>
+            <Card style={{ overflow: 'hidden' }}>
+              <SwitchRow first label={tr.habitForm.sett} value={f.settOn} onChange={(settOn) => set({ settOn })} />
+              {f.settOn && routines.length ? (
+                <Animated.View entering={appear} exiting={disappear} style={styles.routines}>
+                  <Chip label={tr.habitForm.settAll} on={f.settRoutines === null} onPress={() => set({ settRoutines: null })} />
+                  {routines.map((r) => (
+                    <Chip key={r.id} role="button" label={r.name} on={!!f.settRoutines?.includes(r.id)} onPress={() => toggleRoutine(r.id)} />
+                  ))}
+                </Animated.View>
+              ) : null}
+            </Card>
+            <Text style={[styles.footnote, { color: t.sub }]}>{tr.habitForm.settHelp}</Text>
+          </Animated.View>
+        ) : null}
+
         <Animated.View layout={reflow}>
           <Card style={{ overflow: 'hidden' }}>
             <SwitchRow first label={tr.habitForm.reminder} value={f.reminderOn} onChange={(reminderOn) => set({ reminderOn })} />
@@ -251,5 +285,7 @@ const styles = StyleSheet.create({
   dayChip: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   inline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   inlineLabel: { fontSize: 16 },
+  routines: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 14 },
+  footnote: { fontSize: 13, lineHeight: 18, paddingHorizontal: 4, marginTop: 6 },
   unit: { width: 140, height: 44, borderRadius: 10, paddingHorizontal: 12, fontSize: 16, textAlign: 'right' },
 });

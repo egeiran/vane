@@ -120,6 +120,10 @@ export const nb = {
     doneOf: (done: number, total: number) => `${done} av ${total}`,
     daily: 'Daglig',
     thisWeek: 'Denne uka',
+    training: 'Trening',
+    settActive: (title: string, time: string) => `${title} pågår, startet ${time}`,
+    settWorkout: (min: number, sets: number) => `${min} min · ${sets} sett`,
+    openSett: 'Åpne Sett',
     /** `day` er «i dag», «i går» eller ukedagen (`inlineDayName`). */
     resting: (day: string, list: string) => `Ikke ${day}: ${list}`,
     restingItem: (name: string, frequency: string) => `${name} (${frequency.toLowerCase()})`,
@@ -184,6 +188,9 @@ export const nb = {
     /** Fylt inn når man lager en vane med antall. */
     defaultUnit: 'glass',
     reminder: 'Påminnelse',
+    sett: 'Hukes av av Sett',
+    settAll: 'Alle økter',
+    settHelp: 'Vanen hukes av de dagene du har trent i Sett. Velg rutiner for å telle bare dem. Tar du bort en hake Sett satte, blir den borte.',
     time: 'Klokkeslett',
   },
 
@@ -320,6 +327,8 @@ export const nb = {
     journalModule: 'Dagbok og humør',
     recurringModule: 'Faste utgifter',
     foodModule: 'Mat',
+    settModule: 'Trening fra Sett',
+    settModuleHelp: 'Sett er treningsappen. Med modulen på kan en vane hukes av når du har trent, I dag viser økta, og proteinhjelperen får vekten din.',
     journal: 'Dagbok',
     eveningNotification: 'Kveldsvarsel',
     eveningHelp: 'Hver kveld: «God kveld. Hvordan var dagen?»',
@@ -591,6 +600,7 @@ export const nb = {
     goalHelp: 'Målet gjelder fra i dag. Dager før beholder målet de hadde.',
     helperTitle: 'Regn ut fra vekt',
     helperWeight: 'Vekt (kg)',
+    helperWeightFromSett: 'Vekten er fra Sett.',
     helperPerKg: 'Gram per kilo',
     helperResult: (grams: string) => `= ${grams} g per dag`,
     helperUse: 'Bruk',
