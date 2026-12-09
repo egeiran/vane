@@ -308,7 +308,7 @@ export const en: Strings = {
     recurringModule: 'Recurring expenses',
     foodModule: 'Food',
     settModule: 'Training from Sett',
-    settModuleHelp: 'Sett is the training app. With this on, a habit can be checked off when you’ve trained, Today shows the workout, and the protein helper gets your weight.',
+    settModuleHelp: 'Sett is the training app. With this on, a habit can be checked off when you’ve trained, Today and Overview show your workouts, and the protein helper gets your weight.',
     journal: 'Journal',
     eveningNotification: 'Evening notification',
     eveningHelp: 'Every evening: “Good evening. How was your day?”',

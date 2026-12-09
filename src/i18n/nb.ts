@@ -332,7 +332,7 @@ export const nb = {
     recurringModule: 'Faste utgifter',
     foodModule: 'Mat',
     settModule: 'Trening fra Sett',
-    settModuleHelp: 'Sett er treningsappen. Med modulen på kan en vane hukes av når du har trent, I dag viser økta, og proteinhjelperen får vekten din.',
+    settModuleHelp: 'Sett er treningsappen. Med modulen på kan en vane hukes av når du har trent, I dag og Oversikt viser øktene, og proteinhjelperen får vekten din.',
     journal: 'Dagbok',
     eveningNotification: 'Kveldsvarsel',
     eveningHelp: 'Hver kveld: «God kveld. Hvordan var dagen?»',
