@@ -124,6 +124,10 @@ export const nb = {
     settActive: (title: string, time: string) => `${title} pågår, startet ${time}`,
     settWorkout: (min: number, sets: number) => `${min} min · ${sets} sett`,
     openSett: 'Åpne Sett',
+    settOverviewSub: 'dager du trente i Sett',
+    settWorkoutShort: (title: string, min: number) => `${title}, ${min} min`,
+    settDayLine: (day: string, workouts: string) => `${day}: ${workouts}`,
+    settDayEmpty: (day: string) => `${day}: ingen økt`,
     /** `day` er «i dag», «i går» eller ukedagen (`inlineDayName`). */
     resting: (day: string, list: string) => `Ikke ${day}: ${list}`,
     restingItem: (name: string, frequency: string) => `${name} (${frequency.toLowerCase()})`,

@@ -13,6 +13,8 @@ import { dayStats, firstDataDay, fractionOn, goalsOn, periodSummary, summaryText
 import { dayTotals, firstFoodDay, fractionOn as proteinFraction, kcalText, proteinText } from '@/lib/food';
 import { useFoodData } from '@/lib/foodStore';
 import { journalOn, moodFraction } from '@/lib/journal';
+import { settOn, settWorkoutsOn } from '@/lib/sett';
+import { useSett } from '@/lib/settStore';
 import { showsWeekNumber, weekStartOf } from '@/lib/region';
 import { useData } from '@/lib/store';
 import { useToday } from '@/lib/useToday';
@@ -38,6 +40,8 @@ export default function OverviewScreen() {
   const [picked, setPicked] = useState<DateKey>(today);
   const [journalPicked, setJournalPicked] = useState<DateKey>(today);
   const [foodPicked, setFoodPicked] = useState<DateKey>(today);
+  const [settPicked, setSettPicked] = useState<DateKey>(today);
+  const settFile = useSett((s) => s.file);
   const food = useFoodData();
   const weeks = RANGE_WEEKS[range];
   const weekStart = weekStartOf(data.settings);
@@ -50,6 +54,7 @@ export default function OverviewScreen() {
     setPicked(today);
     setJournalPicked(today);
     setFoodPicked(today);
+    setSettPicked(today);
   };
   const rangeIndex = RANGES.indexOf(range);
   const goPeriod = (next: number) => {
@@ -58,6 +63,7 @@ export default function OverviewScreen() {
     setPicked(day);
     setJournalPicked(day);
     setFoodPicked(day);
+    setSettPicked(day);
   };
 
   const dayColor = (day: DateKey) => (isFuture(day, today) ? 'transparent' : shade(t, t.slate, dayStats(data, day).average));
@@ -139,6 +145,29 @@ export default function OverviewScreen() {
         selected: day === foodPicked,
         label: future ? tr.overview.futureDay : foodLine(day),
         onPress: future ? undefined : () => setFoodPicked(day),
+      };
+    }),
+  }));
+
+  // Trening fra Sett: dager med en økt er fylt, uten mål eller tall å strekke seg etter.
+  const settCard = settOn(data.settings) && settFile !== null;
+  const settColor = (day: DateKey) => (isFuture(day, today) ? 'transparent' : shade(t, t.colors.himmel.solid, settWorkoutsOn(settFile, day).length ? 1 : 0));
+  const settLine = (day: DateKey) => {
+    const workouts = settWorkoutsOn(settFile, day);
+    const name = relativeDayName(day, today);
+    return workouts.length ? tr.today.settDayLine(name, workouts.map((w) => tr.today.settWorkoutShort(w.title, w.min)).join(' · ')) : tr.today.settDayEmpty(name);
+  };
+  const settWeeks: HeatWeek[] = weekRows(end, weeks, weekStart).map((row) => ({
+    label: range === 'week' && showsWeekNumber(weekStart) ? tr.dates.week(isoWeek(end)) : formatShort(row[0]),
+    cells: row.map((day) => {
+      const future = isFuture(day, today);
+      return {
+        key: day,
+        color: settColor(day),
+        today: day === today,
+        selected: day === settPicked,
+        label: future ? tr.overview.futureDay : settLine(day),
+        onPress: future ? undefined : () => setSettPicked(day),
       };
     }),
   }));
@@ -251,6 +280,25 @@ export default function OverviewScreen() {
                 <WeekRows weeks={foodWeeks} weekStart={weekStart} />
                 <Text accessibilityLiveRegion="polite" style={[styles.dayLine, { backgroundColor: t.bg, color: t.text }]}>
                   {foodLine(foodPicked)}
+                </Text>
+              </>
+            )}
+          </Card>
+        ) : null}
+
+        {settCard ? (
+          <Card style={styles.card}>
+            <View style={styles.cardHeader}>
+              <Text style={[styles.cardTitle, { color: t.text }]}>{tr.today.training}</Text>
+              <Text style={{ fontSize: 13, color: t.sub }}>{tr.today.settOverviewSub}</Text>
+            </View>
+            {range === 'year' ? (
+              <ColumnGrid columns={yearCols.map((col) => col.map(settColor))} size={5} gap={1} />
+            ) : (
+              <>
+                <WeekRows weeks={settWeeks} weekStart={weekStart} />
+                <Text accessibilityLiveRegion="polite" style={[styles.dayLine, { backgroundColor: t.bg, color: t.text }]}>
+                  {settLine(settPicked)}
                 </Text>
               </>
             )}
