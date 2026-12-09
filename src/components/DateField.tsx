@@ -23,7 +23,7 @@ export function DateField({ value, onChange, min, max }: Props) {
       value={fromKey(value)}
       minimumDate={min ? fromKey(min) : undefined}
       maximumDate={max ? fromKey(max) : undefined}
-      accentColor={t.text}
+      accentColor={t.accent}
       onValueChange={(_, d) => onChange(toKey(d))}
     />
   );

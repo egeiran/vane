@@ -86,7 +86,7 @@ export default function PurchasesScreen() {
 
       {list.length > shown ? (
         <Pressable onPress={() => setShown(shown + PAGE)} accessibilityRole="button" style={styles.more}>
-          <Text style={{ fontSize: 16, fontWeight: '600', color: t.text }}>{tr.purchases.showMore}</Text>
+          <Text style={{ fontSize: 16, fontWeight: '600', color: t.accent }}>{tr.purchases.showMore}</Text>
         </Pressable>
       ) : null}
     </ScrollView>

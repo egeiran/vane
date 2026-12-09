@@ -1,6 +1,8 @@
 import { Stack } from 'expo-router';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
+import { useTheme } from '@/theme';
+
 /** En knapp i headeren: ikon (med teksten for skjermleser) eller bare tekst. */
 export type HeaderButton = {
   label: string;
@@ -57,9 +59,14 @@ function renderItems(items: HeaderItem[]) {
  * På web finnes ikke verktøylinja; se `ScreenHeader.web.tsx`.
  */
 export function ScreenHeader({ title, large, left, right }: { title: string; large?: boolean; left?: HeaderItem[]; right?: HeaderItem[] }) {
+  const t = useTheme();
+  // `headerTintColor` (aksentfargen) farger også tittelen, og `Stack.Title` erstatter tittelstilen fra
+  // `_layout.tsx`. Derfor settes tekstfargen her.
   return (
     <>
-      <Stack.Title large={large}>{title}</Stack.Title>
+      <Stack.Title large={large} style={{ color: t.text }} largeStyle={{ color: t.text }}>
+        {title}
+      </Stack.Title>
       {left?.length ? (
         <Stack.Toolbar placement="left">
           {renderItems(left)}

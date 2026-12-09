@@ -103,8 +103,8 @@ function FoodDay({ day, today }: { day: DateKey; today: DateKey }) {
                   style={({ pressed }) => [styles.emptyMeal, { borderColor: t.border, opacity: pressed ? 0.6 : 1 }]}>
                   <Text style={[styles.emptyMealName, { color: t.sub }]}>{name}</Text>
                   <View style={styles.emptyMealAdd}>
-                    <Icon name="plus" size={13} color={t.sub} />
-                    <Text style={{ fontSize: 15, fontWeight: '600', color: t.sub }}>{tr.common.add}</Text>
+                    <Icon name="plus" size={13} color={t.accent} />
+                    <Text style={{ fontSize: 15, fontWeight: '600', color: t.accent }}>{tr.common.add}</Text>
                   </View>
                 </Pressable>
               </Animated.View>
@@ -131,8 +131,8 @@ function FoodDay({ day, today }: { day: DateKey; today: DateKey }) {
                     accessibilityRole="button"
                     accessibilityLabel={tr.food.addToMeal(name)}
                     style={({ pressed }) => [styles.addRow, { borderTopColor: t.separator, opacity: pressed ? 0.6 : 1 }]}>
-                    <Icon name="plus" size={14} color={t.sub} />
-                    <Text style={{ fontSize: 15, color: t.sub, fontWeight: '500' }}>{tr.common.add}</Text>
+                    <Icon name="plus" size={14} color={t.accent} />
+                    <Text style={{ fontSize: 15, color: t.accent, fontWeight: '500' }}>{tr.common.add}</Text>
                   </Pressable>
                 ) : null}
               </Card>

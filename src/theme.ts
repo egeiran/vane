@@ -58,6 +58,8 @@ const LIGHT = {
   onInverse: '#FFFFFF',
   danger: '#A1281F',
   switchOn: '#6F9A68',
+  /** Tekst man trykker på: tekstknapper, «Legg til», headerknapper og fanelinja. Overskrifter og navigasjonsrader bruker `text`. */
+  accent: '#4F7A49',
   colors: LIGHT_COLORS,
 };
 
@@ -82,6 +84,7 @@ const DARK: typeof LIGHT = {
   onInverse: '#111112',
   danger: '#FF8A80',
   switchOn: '#7FAA78',
+  accent: '#7FAA78',
   colors: DARK_COLORS,
 };
 
