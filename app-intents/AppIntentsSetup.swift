@@ -16,5 +16,12 @@ final class AppIntentsSetup: Module {
     Function("setPurchaseConfig") { (json: String) in
       PurchaseConfig.save(json)
     }
+
+    // Bygget tar imot knappene med en kategori i varselet for et nytt sted
+    // (`PurchaseNotifications.categoryPrefix`). Et eldre bygg mangler funksjonen, og da registrerer
+    // appen de gamle knappene.
+    Function("supportsCategoryButtons") { () -> Bool in
+      true
+    }
   }
 }

@@ -9,9 +9,15 @@ internal import ExpoAppIntents
 /// typenavnet eller navnene på parameterne: da slutter automatiseringer som allerede er satt opp,
 /// å virke.
 ///
-/// Begge parameterne er valgfrie. En automatisering kan ikke spørre om noe, så mangler et beløp
+/// Alle parameterne er valgfrie. En automatisering kan ikke spørre om noe, så mangler et beløp
 /// eller et sted i transaksjonen, ville en påkrevd parameter fått hele automatiseringen til å
 /// feile. Da registreres kjøpet likevel, og man fyller inn resten i appen.
+///
+/// Beløpet tas imot som valutabeløp (`total`), slik Transaksjon gir det. Før var det tekst
+/// (`amount`), men da må Snarveier gjøre beløpet om til tekst før Vane kalles, og det krasjer av og
+/// til (iOS 26.6, i `WFCurrencyAmountContentItem`), så kjøpet aldri kommer inn. `amount` står igjen
+/// under «Vis mer» for automatiseringer som er satt opp med den, og brukes bare når `total` mangler.
+/// Står beløpet fortsatt der, gjør Snarveier det om til tekst og kan krasje, så den skal stå tom.
 ///
 /// Tittelen og navnene på parameterne vises på telefonens språk: den norske teksten under er nøkkelen,
 /// og den engelske står i `locales/en.json` (Localizable.strings). Bare teksten som vises, oversettes.
@@ -20,13 +26,18 @@ struct LogPurchaseIntent: AppIntent {
   static let openAppWhenRun: Bool = false
 
   @Parameter(title: "Beløp")
+  var total: IntentCurrencyAmount?
+
+  @Parameter(title: "Beløp som tekst")
   var amount: String?
 
   @Parameter(title: "Sted")
   var merchant: String?
 
   static var parameterSummary: some ParameterSummary {
-    Summary("Registrer \(\.$amount) hos \(\.$merchant)")
+    Summary("Registrer \(\.$total) hos \(\.$merchant)") {
+      \.$amount
+    }
   }
 
   @MainActor
@@ -37,7 +48,8 @@ struct LogPurchaseIntent: AppIntent {
     if moneyEnabled {
       WaitingCount.adjust(by: 1)
     }
-    let amountText = amount ?? ""
+    // Køen og varselet tar beløpet som tekst, så et valutabeløp skrives slik `parseAmount` leser det.
+    let amountText = total.map { PurchaseText.amountText($0.amount, currency: $0.currencyCode) } ?? amount ?? ""
     let merchantText = merchant ?? ""
     let purchaseId = await AppIntentDispatcher.shared.dispatch(
       name: "logPurchase",

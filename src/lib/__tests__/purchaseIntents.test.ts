@@ -4,6 +4,7 @@ import { EMPTY_MONEY } from '../money';
 import { categorize, updatePurchase } from '../moneyState';
 import {
   applyInvocation,
+  categoryOfAction,
   importFromNotification,
   INTENT_CATEGORIZE,
   INTENT_LOG,
@@ -31,6 +32,12 @@ describe('køen fra Swift', () => {
     expect(applyInvocation(d, approve)).toBe(d);
     d = updatePurchase(applyInvocation(EMPTY_MONEY, log), 'inv1', { skipped: true });
     expect(applyInvocation(d, approve)).toBe(d);
+  });
+
+  it('tar inn beløpet Swift skriver når Snarveier gir et valutabeløp', () => {
+    const d = applyInvocation(EMPTY_MONEY, { ...log, params: { amount: '160.00 NOK', merchant: 'Flybuss Trondheim Pilo' } });
+    expect(d.purchases[0]).toMatchObject({ amount: 16000, merchant: 'Flybuss Trondheim Pilo' });
+    expect(d.purchases[0].currency ?? 'NOK').toBe('NOK');
   });
 
   it('tar inn et kjøp uten beløp og sted, så det kan fylles inn i appen', () => {
@@ -69,5 +76,13 @@ describe('varselet', () => {
     expect(suggestedCategoryOf('purchase-suggest:dagligvarer')).toBe('dagligvarer');
     expect(suggestedCategoryOf('purchase-new')).toBeNull();
     expect(suggestedCategoryOf(undefined)).toBeNull();
+  });
+
+  it('leser kategorien på en knapp i varselet for et nytt sted', () => {
+    expect(categoryOfAction('purchase-category:dagligvarer')).toBe('dagligvarer');
+    expect(categoryOfAction('purchase-category:c_l8x2')).toBe('c_l8x2');
+    expect(categoryOfAction('purchase-category:')).toBeNull();
+    expect(categoryOfAction('purchase-pick')).toBeNull();
+    expect(categoryOfAction(undefined)).toBeNull();
   });
 });

@@ -31,7 +31,7 @@ import {
   visibleMeals,
   type Suggestion,
 } from '@/lib/food';
-import { dishItem, foodItem, itemForRef, itemNutrients, tableItem, type LogItem } from '@/lib/foodItems';
+import { dishItem, foodItem, itemForRef, itemNutrients, suggestionEntry, tableItem, type LogItem } from '@/lib/foodItems';
 import { foodHome, useFood, useFoodData } from '@/lib/foodStore';
 import { search, tableFoods } from '@/lib/matvaretabellen';
 import type { Amount, FoodRef, Nutrients } from '@/lib/types';
@@ -88,9 +88,8 @@ export default function FoodLogScreen() {
   };
 
   const logSuggestion = (s: Suggestion) => {
-    if (!s.ref) return log(s.name, s.nutrients, null, null);
-    const item = itemForRef(data, s.ref);
-    if (item) logItem(item, s.amount ?? item.amount);
+    const entry = suggestionEntry(data, s, mealId, '');
+    if (entry) log(entry.name, { protein: entry.protein, kcal: entry.kcal }, entry.ref, entry.amount);
   };
 
   const openSuggestion = (s: Suggestion) => {

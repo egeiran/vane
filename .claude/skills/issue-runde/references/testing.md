@@ -100,6 +100,12 @@ node "$SKILL/scripts/skjermbilde.cjs" --ut $SP --navn 006-before-en --sprak en-U
   - bruk `exact: true` i `getByRole`: «God» treffer også «Veldig god».
 - Moduler og data som ikke er i testdataene, legges inn med `--lagre`, for eksempel
   dagboken: `--lagre '{"vane-data.settings":{"modules":{"journal":true}},"vane-data.journal":{"2026-11-04":{"mood":4,"text":"Fin tur."}}}'`.
+- Det som bare finnes på telefonen, leser web-versjonen fra `localStorage` under samme
+  nøkkel: `sett.json` (`settFile.web.ts`) og tidspunktet for bakgrunnsoppgaven
+  (`backgroundRefill.web.ts`). Nøkler uten punktum lagres som de er:
+  `--lagre '{"vane-background-refill":"2026-11-04T03:12:00.000Z"}'`.
+- Varsler har aldri lov i nettleseren, så banneret om varsler står øverst i
+  Innstillinger i alle bilder. Si det i bildeteksten.
 - Ruter: `/` (I dag), `/overview`, `/money`, `/settings`, `/purchases`,
   `/categories`, `/goals`, `/habit-form`, `/purchase-form`, `/money-setup`,
   `/habit/<id>` (testdataene har `h-tur`, `h-vann`, `h-les`, `h-trene`).
@@ -151,6 +157,51 @@ Vil du vite at JavaScript-bundelen for iOS bygger:
 ```bash
 npx expo export --platform ios --output-dir <scratchpad>/export
 ```
+
+Kjør den i checkouten med ekte `node_modules`, ikke i en kopi med `node_modules` som
+symlink. I runde tre bygget kopien uten feil, men uten skjermene: 1464 moduler mot 2120,
+uten `src/app` og `react-native-reanimated`. Se at tallet i «iOS Bundled … (N modules)»
+er på høyde med forrige gang.
+
+## Widgeter
+
+Widgetene finnes ikke i nettleseren, men layouten kan kjøres i Jest. Babel gjør
+funksjonen med `'widget'` om til tekst, og runtimen i `expo-widgets` kjører teksten
+med komponentene og modifikatorene som globale navn. `src/lib/__tests__/proteinWidgetLayout.test.tsx`
+gjør det samme: den tegner layouten for gitte props og klokkeslett, finner tekstene,
+knappene og lenkene, og trykker på en knapp slik runtimen gjør. Bruk den som mal for
+en ny widget eller en endring i layouten.
+
+Hva runtimen gjør, står i kilden: `node_modules/expo-widgets/ios/Widgets/AppIntent.swift`
+(trykk) og `node_modules/expo-widgets/bundle/index.ts` (tegning). Det som er lett å
+bomme på:
+
+- iOS tegner en oppføring i tidslinjen bare én gang. Det som avhenger av klokka,
+  endres først når widgeten tegnes på nytt.
+- Et trykk regnes ut på nytt med klokka da trykket skjer, ikke da widgeten ble tegnet.
+  Alt trykket avhenger av (dagen, måltidet), må stå i knappens `target`. Da finner et
+  trykk på en knapp tegnet med en annen dag ingen knapp, og ingenting skjer.
+- `environment.date` er datoen til oppføringen (siste synk), ikke når widgeten ble tegnet.
+- Svaret fra et trykk lagres bare i oppføringen som vises. Med flere oppføringer faller
+  det tilbake ved neste.
+- Ingenting i propsene kan være `null` eller `undefined` (widget-lagringen tar det ikke).
+
+**Bilder av en widget**, når den ikke kan vises i nettleseren: skriv trærne fra
+layouten til JSON i en midlertidig test i en kopi (`git archive` + `node_modules` som
+symlink, så tsc og lint i repoet ikke ser fila). Bruk samme oppsett som testen over,
+og lagre `{ id, title, family, scheme, tree }`, der `tree` er `layout(props, { colorScheme,
+widgetFamily })` uten funksjoner. Gjør trærne om til HTML med `scripts/widgettre.cjs`
+(`--figur` gir ett bilde per scenario, lys over mørk), og ta bildet av `#board` med
+Playwright. Sammenlign med skissene, og si i guiden at skrift og avstander er
+tilnærmet.
+
+## Feil satt inn med vilje
+
+Før reviewen: bytt ut hver vakt endringen legger til (en sjekk, en `try`, et felt), én
+om gangen, og kjør de berørte testene. Feiler ingen test, tester ikke testene vakta.
+Et lite skript med `(fil, fra, til, navn)` som setter fila tilbake i `finally`, holder.
+Kjør det på nytt etter rettelsene fra reviewen, med de nye vaktene lagt til, og skriv
+antallet i guiden («15 feil satt inn med vilje, alle fanget»).
 
 ## Swift
 

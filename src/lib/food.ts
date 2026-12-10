@@ -327,6 +327,14 @@ export type Suggestion = {
 };
 
 /**
+ * Hvilket forslag en føring hører til: matvaren, retten eller tabellraden, og for et raskt tall med
+ * navn navnet og tallene. Widgeten bruker det til å se om et forslag alt er lagt inn i dag.
+ */
+export function suggestionKey(e: Pick<FoodEntry, 'ref' | 'name' | 'protein' | 'kcal'>): string {
+  return e.ref ? refKey(e.ref) : `quick:${e.name.trim().toLowerCase()}:${e.protein}:${e.kcal ?? ''}`;
+}
+
+/**
  * Det man spiser oftest i dette måltidet de siste 30 dagene, så det man har spist oftest ellers.
  * Like mange ganger: det man spiste sist, først. Raske tall med navn er med, med de samme tallene.
  * Matvarer og retter som er slettet, er ikke med.
@@ -342,7 +350,7 @@ export function suggestions(data: FoodData, mealId: string, today: DateKey, limi
       if (e.ref?.kind === 'food' && !foods.has(e.ref.id)) continue;
       if (e.ref?.kind === 'dish' && !dishes.has(e.ref.id)) continue;
       if (!e.ref && !e.name.trim()) continue;
-      const key = e.ref ? refKey(e.ref) : `quick:${e.name.trim().toLowerCase()}:${e.protein}:${e.kcal ?? ''}`;
+      const key = suggestionKey(e);
       const stamp = `${day} ${e.time}`;
       let score = scores.get(key);
       if (!score) {

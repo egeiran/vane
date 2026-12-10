@@ -7,7 +7,7 @@ import type { MoneyData } from './types';
  *
  * - Snarveier kjører «Registrer kjøp» når du betaler. Swift legger kjøpet i køen (`logPurchase`)
  *   og sender et varsel, uten at appen åpnes.
- * - Trykker du på forslaget i varselet, legger Swift et `categorizePurchase` i køen.
+ * - Trykker du på forslaget eller en kategori i varselet, legger Swift et `categorizePurchase` i køen.
  * - Appen tar køen neste gang den kjører. Varselet har også med alt om kjøpet, så åpnes appen fra
  *   varselet, tas kjøpet inn derfra med en gang.
  */
@@ -22,6 +22,8 @@ export const NOTIFICATION_SUGGEST = 'purchase-suggest:';
 export const ACTION_APPROVE = 'purchase-approve';
 export const ACTION_PICK = 'purchase-pick';
 export const ACTION_LATER = 'purchase-later';
+/** Knappene med en kategori i varselet for et nytt sted: `purchase-category:<kategori-id>`. */
+export const ACTION_CATEGORY = 'purchase-category:';
 
 export const purchaseNotificationId = (purchaseId: string) => `purchase:${purchaseId}`;
 
@@ -70,6 +72,11 @@ export function readNotificationData(data: unknown): PurchaseNotificationData | 
 /** Tar inn kjøpet fra varselet, i tilfelle køen ikke er lest ennå. */
 export function importFromNotification(data: MoneyData, n: PurchaseNotificationData): MoneyData {
   return importPurchase(data, { id: n.purchaseId, amountText: n.amount, merchant: n.merchant, at: new Date(n.at) });
+}
+
+/** Kategori-ID-en i en knapp med kategori, ellers null. */
+export function categoryOfAction(actionIdentifier: string | null | undefined): string | null {
+  return actionIdentifier?.startsWith(ACTION_CATEGORY) ? actionIdentifier.slice(ACTION_CATEGORY.length) || null : null;
 }
 
 /** Kategori-ID-en i en varselkategori med forslag, ellers null. */

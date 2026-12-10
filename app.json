@@ -93,13 +93,26 @@
                 ],
                 "initialLayout": "src/widgets/PengerWidget.tsx"
               }
+            },
+            {
+              "name": "ProteinWidget",
+              "displayName": "Protein",
+              "description": "Protein i dag, og ett trykk for det du pleier å spise.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "src/widgets/ProteinWidget.tsx"
+              }
             }
           ]
         }
       ],
       "expo-app-intents",
       "./plugins/withPurchaseNotifications",
-      "expo-localization"
+      "expo-localization",
+      "expo-background-task"
     ],
     "experiments": {
       "typedRoutes": true,

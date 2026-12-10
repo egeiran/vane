@@ -2,11 +2,13 @@ import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import { syncBackgroundRefill } from './backgroundRefill';
 import {
   configureNotifications,
   handleNotificationResponse,
+  hasPermission,
   scheduleNotificationSync,
-  syncNotifications,
+  syncNotificationsNow,
 } from './notifications';
 import { useFood } from './foodStore';
 import { useMoney } from './moneyStore';
@@ -43,8 +45,10 @@ export function useAppEffects() {
     // Appen spør ikke om lov til varsler her. Det gjør oppstarten, etter en forklaring, eller
     // Innstillinger når et varsel slås på.
     syncWidgets().finally(() => {
-      syncNotifications().catch(() => {});
+      syncNotificationsNow().catch(() => {});
     });
+    // Påminnelsene fylles på i bakgrunnen når appen ikke åpnes (#14).
+    hasPermission().then(syncBackgroundRefill, () => {});
     scheduleReviewCheck();
 
     const unsubscribe = useStore.subscribe((state, prev) => {
@@ -72,6 +76,9 @@ export function useAppEffects() {
         syncPurchaseNative();
       }
       if (state.purchases !== prev.purchases) {
+        // Knappene i varselet (de mest brukte kategoriene) og kjedene regnes ut fra kjøpene.
+        // Ingenting sendes når det ikke er endret.
+        syncPurchaseNative();
         noteActivity();
         dismissResolvedNotifications(prev, state);
         scheduleSyncWidgets();
@@ -82,6 +89,16 @@ export function useAppEffects() {
 
     const unsubscribeFood = useFood.subscribe((state, prev) => {
       if (state.entries !== prev.entries) noteActivity();
+      // Protein-widgeten: summen, målet og forslagene (som kommer fra matvarene og rettene).
+      if (
+        state.entries !== prev.entries ||
+        state.goals !== prev.goals ||
+        state.meals !== prev.meals ||
+        state.foods !== prev.foods ||
+        state.dishes !== prev.dishes
+      ) {
+        scheduleSyncWidgets();
+      }
       // Kveldssjekken og måltidsvarslene regnes ut fra det som er logget.
       if (
         state.entries !== prev.entries ||
@@ -100,7 +117,11 @@ export function useAppEffects() {
       appState = status;
       if (status === 'active') {
         syncSett();
+        // De 90 dagene bak knappene i kjøpsvarselet flytter seg med datoen.
+        syncPurchaseNative();
         syncWidgets().finally(() => scheduleNotificationSync(0));
+        // Lov til varsler kan være endret i Innstillinger på telefonen.
+        hasPermission().then(syncBackgroundRefill, () => {});
         // Bare når appen åpnes igjen, ikke etter en systemdialog eller Kontrollsenter.
         if (fromBackground) scheduleReviewCheck();
       } else if (status === 'background') {

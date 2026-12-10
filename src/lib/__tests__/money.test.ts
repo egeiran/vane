@@ -79,6 +79,23 @@ describe('beløp fra Snarveier', () => {
     expect(parseAmount(text)).toEqual({ amount, currency });
   });
 
+  // Teksten Swift lager av beløpet når Snarveier gir det som valutabeløp (`amountText` i PurchaseText.swift).
+  it.each([
+    ['160.00 NOK', 16000, 'NOK'],
+    ['1234.50 EUR', 123450, 'EUR'],
+    ['1000.00 SEK', 100000, 'SEK'],
+    ['0.05 NOK', 5, 'NOK'],
+    ['1500.00 JPY', 150000, 'JPY'],
+    ['160.00', 16000, 'NOK'],
+  ])('valutabeløp: %s', (text, amount, currency) => {
+    expect(parseAmount(text)).toEqual({ amount, currency });
+  });
+
+  it('valutabeløp: koden gjelder selv om hovedvalutaen er en annen', () => {
+    expect(parseAmount('160.00 NOK', 'USD')).toEqual({ amount: 16000, currency: 'NOK' });
+    expect(parseAmount('3.99 USD', 'NOK')).toEqual({ amount: 399, currency: 'USD' });
+  });
+
   it('gir null uten tall', () => {
     expect(parseAmount('')).toBeNull();
     expect(parseAmount('kr')).toBeNull();
@@ -182,14 +199,14 @@ describe('kjøp', () => {
   });
 
   it('husker kategorien fra sist og foreslår den neste gang', () => {
-    let d = importPurchase(EMPTY_MONEY, pay('a', '149', 'REMA 1000'));
+    let d = importPurchase(EMPTY_MONEY, pay('a', '149', 'BAKERIET STORO'));
     expect(suggestionFor(d, d.purchases[0])).toBeNull();
     d = categorize(d, 'a', 'dagligvarer');
-    d = importPurchase(d, pay('b', '89', 'Rema 1000'));
+    d = importPurchase(d, pay('b', '89', 'Bakeriet Storo'));
     const b = d.purchases.find((p) => p.id === 'b')!;
     expect(suggestionFor(d, b)?.id).toBe('dagligvarer');
     d = categorize(d, 'b', 'hjem');
-    d = importPurchase(d, pay('c', '20', 'REMA 1000'));
+    d = importPurchase(d, pay('c', '20', 'BAKERIET STORO'));
     expect(suggestionFor(d, d.purchases.find((p) => p.id === 'c')!)?.id).toBe('hjem');
   });
 

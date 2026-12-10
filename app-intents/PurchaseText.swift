@@ -31,6 +31,19 @@ enum PurchaseText {
     return String(upper.filter { !$0.isWhitespace && !keyPunctuation.contains($0) })
   }
 
+  /// Kjeden et sted hører til (`chainKey` i money.ts): første ord i det rensede navnet, som
+  /// `merchantKey`. Unntakene der (Vipps, «The», byer som «Oslo», bare tall) trengs ikke her, fordi
+  /// de aldri er med i oppslaget appen sender (`chains` i `PurchaseConfig`).
+  ///
+  /// Samme tilfeller som testene i `src/lib/__tests__/chains.test.ts`, for eksempel:
+  /// - «KIWI 312 STORO» → KIWI, «Circle K Ring 3» → CIRCLE, «7-Eleven Majorstuen» → 7ELEVEN
+  /// - «McDonald's Storo» → MCDONALDS, «H&M Storo» → HM, «ELKJØP STORO» → ELKJØP
+  /// - «SUMUP *FUGLEN KAFFEBAR 0123456 NO» → FUGLEN
+  static func chainKey(_ raw: String) -> String {
+    let first = cleanMerchant(raw).split(separator: " ").first.map { String($0) } ?? ""
+    return merchantKey(first)
+  }
+
   /// «SUMUP *KAFE FUGLEN 0123456 NO» blir «Kafe Fuglen».
   static func cleanMerchant(_ raw: String) -> String {
     var s = raw.precomposedStringWithCompatibilityMapping
@@ -138,6 +151,28 @@ enum PurchaseText {
     }
     let number = fraction.isEmpty ? grouped : grouped + "," + fraction
     return number + "\u{00A0}" + (currency == "NOK" ? "kr" : currency)
+  }
+
+  /// Et valutabeløp fra Snarveier som tekst `parseAmount` leser likt her og i appen: «160.00 NOK»,
+  /// «1234.50 EUR», «0.05 NOK». Fortegnet tas bort, slik `parseAmount` gjør med tekst. Uten en gyldig
+  /// valutakode blir det bare tallet, og da gjelder hovedvalutaen. Bare i Swift, men testene for
+  /// `parseAmount` i `src/lib/__tests__/money.test.ts` sjekker at appen leser teksten riktig.
+  static func amountText(_ amount: Decimal, currency code: String) -> String {
+    var hundredths = (amount < 0 ? -amount : amount) * 100
+    var rounded = Decimal()
+    NSDecimalRound(&rounded, &hundredths, 0, .plain)
+    var digits = NSDecimalNumber(decimal: rounded).stringValue
+    // NaN og andre rare verdier gir ikke bare sifre: da er det ikke noe beløp.
+    guard isAsciiDigits(digits) else {
+      return ""
+    }
+    while digits.count < 3 {
+      digits = "0" + digits
+    }
+    let number = "\(digits.dropLast(2)).\(digits.suffix(2))"
+    let currency = code.uppercased()
+    let valid = currency.count == 3 && currency.allSatisfy { $0.isASCII && $0.isLetter }
+    return valid ? number + " " + currency : number
   }
 
   private static func isAsciiDigits(_ s: String) -> Bool {

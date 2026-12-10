@@ -2,7 +2,8 @@ import type { SFSymbol } from 'sf-symbols-typescript';
 
 import { getLang, stringsFor, tr, type Lang } from '@/i18n';
 
-import { daysBetween, formatShort, relativeDayName, type DateKey } from './dates';
+import { CHAIN_LIST, NOT_CHAINS } from './chains';
+import { addDays, daysBetween, formatShort, relativeDayName, type DateKey } from './dates';
 import { getDeviceRegion, showTime } from './region';
 import type { Category, MoneyData, Purchase } from './types';
 
@@ -26,8 +27,17 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'hjem', name: 'Hjem', icon: 'house', color: 'sand', hidden: false },
   { id: 'shopping', name: 'Shopping', icon: 'bag', color: 'rose', hidden: false },
   { id: 'fritid', name: 'Fritid', icon: 'ticket', color: 'lavendel', hidden: false },
+  { id: 'helse', name: 'Helse', icon: 'cross.case', color: 'rose', hidden: false },
   { id: 'annet', name: 'Annet', icon: 'ellipsis.circle', color: 'skifer', hidden: false },
 ];
+
+/**
+ * Helse ble bestemt 26. november 2026 og kom med bygget i desember (#33). De som hadde Penger fra
+ * før, får den skjult (`loadMoney`).
+ */
+export const HEALTH_ID = 'helse';
+/** Navn som betyr at brukeren har en egen helsekategori. Da legges ingen ny til, og startlista bruker den. */
+export const HEALTH_NAMES = ['helse', 'health'];
 
 /** Stedet når et kjøp ikke har noe. Lagres alltid slik, og vises oversatt (`merchantName`). */
 export const UNKNOWN_PLACE = stringsFor('nb').money.unknownPlace;
@@ -278,8 +288,102 @@ export function suggestionForKey(data: MoneyData, key: string): Category | null 
   return c && !c.hidden ? c : null;
 }
 
+/**
+ * Kjeden et sted hører til: første ord i det rensede navnet, skrevet som `merchantKey`. «KIWI 312
+ * STORO» og «Kiwi 505 Bogstadveien» er begge `KIWI`. Tom når ordet ikke sier noe om kjeden
+ * (Vipps, «The», bare tall). `PurchaseText.chainKey` i Swift gjør det samme, uten unntakene.
+ */
+export function chainKey(name: string): string {
+  const key = merchantKey(cleanMerchant(name).split(' ')[0] ?? '');
+  return key.length >= 2 && !/^[0-9]+$/.test(key) && !NOT_CHAINS.has(key) ? key : '';
+}
+
+/**
+ * Hvor mange av brukerens egne steder som må være enige før et ord som ikke står i startlista, blir
+ * en kjede. Ett sted holder ikke: da ville «Oslo Parkering» i Transport gjort «Oslo Sushi» til
+ * Transport, og «Godkjenn alle forslag» ville lagt det der.
+ */
+const OWN_CHAIN_MIN = 2;
+
+/** Regnes ut én gang per versjon av dataene, fordi lista under Venter spør for hvert kjøp. */
+const chainCache = new WeakMap<MoneyData, Record<string, string>>();
+
+/**
+ * Kjede → kategori, slik forslagene bruker det. Har brukeren gitt kategori til steder i kjeden,
+ * gjelder det: har alle samme kategori, foreslås den, ellers ingenting. For en kjede som ikke står i
+ * startlista, må minst to steder være enige (`OWN_CHAIN_MIN`). Ellers brukes startlista
+ * (`CHAIN_LIST`) når kategorien finnes og ikke er skjult. Helse-kjedene får brukerens egen
+ * helsekategori når standardkategorien mangler eller er skjult, ellers Annet.
+ * Bare synlige kategorier er med. Swift får det samme oppslaget (`nativePurchaseConfig`).
+ */
+export function chainCategories(data: MoneyData): Record<string, string> {
+  const cached = chainCache.get(data);
+  if (cached) return cached;
+  const names = new Map<string, string>();
+  for (const p of data.purchases) if (p.merchantKey && !names.has(p.merchantKey)) names.set(p.merchantKey, p.merchant);
+  // Kjede → kategoriene brukerens steder i kjeden har, og hvor mange steder.
+  const own = new Map<string, { ids: Set<string>; places: number }>();
+  for (const [key, m] of Object.entries(data.merchants)) {
+    const name = names.get(key);
+    const chain = m.categoryId && name ? chainKey(name) : '';
+    if (!chain) continue;
+    const entry = own.get(chain) ?? { ids: new Set<string>(), places: 0 };
+    entry.ids.add(m.categoryId!);
+    entry.places++;
+    own.set(chain, entry);
+  }
+  const visible = (id: string) => {
+    const c = categoryById(data, id);
+    return !!c && !c.hidden;
+  };
+  const health = visible(HEALTH_ID)
+    ? HEALTH_ID
+    : (data.categories.find((c) => !c.hidden && HEALTH_NAMES.includes(c.name.trim().toLowerCase()))?.id ??
+      (visible('annet') ? 'annet' : undefined));
+  const result: Record<string, string> = {};
+  for (const [chain, { ids, places }] of own) {
+    const [only] = ids;
+    if (ids.size === 1 && visible(only) && (CHAIN_LIST[chain] || places >= OWN_CHAIN_MIN)) result[chain] = only;
+  }
+  for (const [chain, id] of Object.entries(CHAIN_LIST)) {
+    if (own.has(chain)) continue;
+    const target = id === HEALTH_ID ? health : visible(id) ? id : undefined;
+    if (target) result[chain] = target;
+  }
+  chainCache.set(data, result);
+  return result;
+}
+
+/**
+ * Forslaget for et sted: kategorien man valgte for stedet sist, så den samme kjeden, så startlista.
+ * Et forslag fra kjeden eller lista huskes først når det godkjennes (`remember` i moneyState.ts).
+ */
+export function suggestionForPlace(data: MoneyData, key: string, name: string): Category | null {
+  const own = suggestionForKey(data, key);
+  if (own) return own;
+  const chain = chainKey(name);
+  const id = chain ? chainCategories(data)[chain] : undefined;
+  return id ? (categoryById(data, id) ?? null) : null;
+}
+
 export function suggestionFor(data: MoneyData, p: Purchase): Category | null {
-  return suggestionForKey(data, p.merchantKey);
+  return suggestionForPlace(data, p.merchantKey, p.merchant);
+}
+
+/**
+ * Knappene i varselet for et nytt sted: de `n` kategoriene som er brukt i flest kjøp de siste 90
+ * dagene, og så resten i listerekkefølge. Bare synlige kategorier.
+ */
+export function topCategories(data: MoneyData, today: DateKey, n = 3): Category[] {
+  const from = addDays(today, -89);
+  const counts = new Map<string, number>();
+  for (const p of data.purchases) {
+    if (p.day < from || p.day > today) continue;
+    for (const id of new Set(p.parts.map((part) => part.categoryId))) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  const visible = visibleCategories(data);
+  const order = (c: Category) => visible.indexOf(c);
+  return [...visible].sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0) || order(a) - order(b)).slice(0, n);
 }
 
 /** «I dag 14:32», «I går 09:10», «23. okt 18:00». */
@@ -397,6 +501,8 @@ export function findPurchases(data: MoneyData, filter: PurchaseFilter): Purchase
 export type NativePurchaseConfig = {
   categories: Record<string, string>;
   merchants: Record<string, { name?: string; categoryId?: string }>;
+  /** Kjede → kategori (`chainCategories`), for steder Vane ikke kjenner. Nytt i desember 2026. */
+  chains: Record<string, string>;
   currency: string;
   enabled: boolean;
 };
@@ -410,7 +516,7 @@ export function nativePurchaseConfig(data: MoneyData, enabled = true): NativePur
     if (m.categoryId && categories[m.categoryId]) entry.categoryId = m.categoryId;
     if (entry.name || entry.categoryId) merchants[key] = entry;
   }
-  return { categories, merchants, currency: mainCurrency(data), enabled };
+  return { categories, merchants, chains: chainCategories(data), currency: mainCurrency(data), enabled };
 }
 
 /** Den eldste måneden med et kjøp (eller måneden `today` ligger i). Penger kan ikke bla lenger tilbake. */

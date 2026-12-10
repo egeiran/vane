@@ -8,16 +8,18 @@ import { appear, disappear, reflow } from '@/components/motion';
 import { TimeField } from '@/components/TimeField';
 import { Card, Row, SectionLabel, Segmented, SwitchRow } from '@/components/ui';
 import { tr } from '@/i18n';
+import { lastBackgroundRefill, onRefillChange } from '@/lib/backgroundRefill';
 import { currentGoal, wantsFoodReminders } from '@/lib/food';
 import { useFood } from '@/lib/foodStore';
 import { mainCurrency } from '@/lib/money';
 import { useMoney } from '@/lib/moneyStore';
 import { permissionStatus, requestPermission, scheduleNotificationSync, sendTestNotification, type PermissionStatus } from '@/lib/notifications';
-import { wantsEvening } from '@/lib/reminders';
+import { backgroundRefillText, wantsEvening } from '@/lib/reminders';
 import { WRITE_REVIEW_URL } from '@/lib/review';
 import { appVersion } from '@/lib/reviewPrompt';
 import { useSett } from '@/lib/settStore';
 import { useStore } from '@/lib/store';
+import { useToday } from '@/lib/useToday';
 import { useTheme } from '@/theme';
 
 function usePermission() {
@@ -29,6 +31,22 @@ function usePermission() {
     return () => sub.remove();
   }, []);
   return [status, () => permissionStatus().then(setStatus)] as const;
+}
+
+/** Når påminnelsene sist ble lagt inn i bakgrunnen. Leses på nytt når appen kommer tilbake. */
+function useLastRefill() {
+  const [at, setAt] = useState(lastBackgroundRefill);
+  useEffect(() => {
+    const read = () => setAt(lastBackgroundRefill());
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && read());
+    // Slås varsler av på telefonen, glemmes tidspunktet først etter at appen har sjekket lov.
+    const off = onRefillChange(read);
+    return () => {
+      sub.remove();
+      off();
+    };
+  }, []);
+  return at;
 }
 
 export default function SettingsScreen() {
@@ -46,6 +64,9 @@ export default function SettingsScreen() {
   const foodReminders = useFood((s) => wantsFoodReminders(s, settings));
   const settFound = useSett((s) => s.file !== null);
   const [permission, recheck] = usePermission();
+  const lastRefill = useLastRefill();
+  const today = useToday();
+  const refillText = settings.remindersEnabled ? backgroundRefillText(lastRefill, today) : null;
   // Banneret vises bare når et varsel er slått på, men ikke kan komme.
   const wantsNotifications =
     settings.morningEnabled || settings.remindersEnabled || settings.modules.money || wantsEvening(settings) || foodReminders;
@@ -139,6 +160,7 @@ export default function SettingsScreen() {
           </View>
         </Card>
         <Text style={[styles.footnote, { color: t.sub }]}>{tr.settings.remindersHelp}</Text>
+        {refillText ? <Text style={[styles.footnote, { color: t.sub }]}>{refillText}</Text> : null}
       </Animated.View>
 
       <Animated.View layout={reflow} style={styles.section}>
