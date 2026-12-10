@@ -167,7 +167,7 @@ export function TextButton({
       accessibilityState={{ disabled }}
       hitSlop={8}
       style={({ pressed }) => [styles.textButton, { opacity: disabled ? 0.4 : pressed ? 0.6 : 1 }]}>
-      <Text style={{ fontSize: 17, fontWeight: bold ? '700' : '500', color: color ?? t.text }}>{label}</Text>
+      <Text style={{ fontSize: 17, fontWeight: bold ? '700' : '500', color: color ?? t.accent }}>{label}</Text>
     </Pressable>
   );
 }

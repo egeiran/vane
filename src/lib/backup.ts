@@ -114,6 +114,8 @@ function validHabit(h: unknown): boolean {
   if (!isDay(h.createdAt)) return false;
   const s = h.schedule;
   if (!isObject(s)) return false;
+  // Koblingen til Sett kom senere, så den kan mangle.
+  if (!optional(h.sett, (v) => isObject(v) && (v.routines === null || (Array.isArray(v.routines) && v.routines.length <= 100 && v.routines.every(isId))))) return false;
   if (s.kind === 'daily') return true;
   if (s.kind === 'weekly') return isCount(s.times) && s.times >= 1 && s.times <= 7;
   if (s.kind === 'days') return Array.isArray(s.days) && s.days.length === 7 && s.days.every(isBool);
@@ -148,6 +150,7 @@ function validData(d: unknown): boolean {
     if (!isDay(day) || !validList(list, MAX.goalsPerDay, validGoal)) return false;
   }
   if (!optional(d.goalsSkipped, (v) => isObject(v) && Object.keys(v).every(isDay))) return false;
+  if (!optional(d.settMarks, (v) => isObject(v) && Object.entries(v).every(([day, ids]) => isDay(day) && Array.isArray(ids) && ids.every(isId)))) return false;
   // Dagboken kom etter de første eksportene, så den kan mangle.
   return optional(
     d.journal,

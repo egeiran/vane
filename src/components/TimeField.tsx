@@ -30,7 +30,7 @@ export function TimeField({ value, onChange, min, max }: Props) {
       value={atTime(DAY, value)}
       minimumDate={min ? atTime(DAY, min) : undefined}
       maximumDate={max ? atTime(DAY, max) : undefined}
-      accentColor={t.text}
+      accentColor={t.accent}
       onValueChange={(_, d) => onChange(formatTime({ hour: d.getHours(), minute: d.getMinutes() }))}
     />
   );

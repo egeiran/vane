@@ -19,6 +19,7 @@ export function loadData(persisted: unknown): Data {
     ...p,
     goalsSkipped: p.goalsSkipped ?? {},
     journal: p.journal ?? {},
+    settMarks: p.settMarks ?? {},
     settings: {
       ...DEFAULT_SETTINGS,
       ...settings,
@@ -42,6 +43,8 @@ export function normalizeHabit<T extends HabitInput>(input: T): T {
     unit: input.unit.trim(),
     type,
     target: type === 'count' ? Math.max(2, Math.round(input.target)) : 1,
+    // Sett kan bare huke av ja/nei-vaner.
+    sett: type === 'check' ? input.sett : undefined,
   };
 }
 

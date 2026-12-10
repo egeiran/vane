@@ -15,7 +15,7 @@ export function HeaderSearch({ value, onChange, placeholder }: { value: string; 
       placeholder={placeholder}
       onChangeText={(e) => onChange(e.nativeEvent.text)}
       onCancelButtonPress={() => onChange('')}
-      tintColor={t.text}
+      tintColor={t.accent}
       hideWhenScrolling={false}
     />
   );

@@ -12,6 +12,9 @@ import { Card, TextButton } from '@/components/ui';
 import { tr } from '@/i18n';
 import { currentGoal, decimalInput, formatNumber, MAX_GOAL, parseDecimal } from '@/lib/food';
 import { foodHome, useFood } from '@/lib/foodStore';
+import { settOn } from '@/lib/sett';
+import { useSett } from '@/lib/settStore';
+import { useStore } from '@/lib/store';
 import { useToday } from '@/lib/useToday';
 import { useTheme } from '@/theme';
 
@@ -35,7 +38,14 @@ export default function FoodGoalScreen() {
     allowClose();
     close();
   };
-  const [weight, setWeight] = useState('');
+  // Med Trening fra Sett på fylles vekten ut med den nyeste kroppsvekten derfra (avrundet til 0,1 kg).
+  const settModule = useStore((s) => settOn(s.settings));
+  const settGrams = useSett((s) => s.file?.bodyWeight?.g ?? null);
+  const settWeight = settModule && settGrams ? decimalInput(Math.round(settGrams / 100) / 10) : '';
+  // `null` til man skriver selv, så vekten fra Sett kommer med også når fila leses etter at arket åpnet.
+  const [typed, setWeight] = useState<string | null>(null);
+  const weight = typed ?? settWeight;
+  const fromSett = settWeight !== '' && typed === null;
   const [perKg, setPerKg] = useState(decimalInput(1.6));
 
   const value = parseDecimal(grams);
@@ -86,7 +96,10 @@ export default function FoodGoalScreen() {
               <TextButton label={tr.food.helperUse} bold onPress={() => setGrams(String(Math.min(MAX_GOAL, helped)))} />
             </View>
           ) : null}
-          <Text style={[styles.help, { color: t.sub, paddingHorizontal: 0 }]}>{tr.food.helperNote}</Text>
+          <Text style={[styles.help, { color: t.sub, paddingHorizontal: 0 }]}>
+            {fromSett ? `${tr.food.helperWeightFromSett} ` : ''}
+            {tr.food.helperNote}
+          </Text>
         </Card>
       </ScrollView>
     </Sheet>

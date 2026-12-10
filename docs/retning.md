@@ -91,4 +91,10 @@ UX-runden (#31) ble gjort 22.–23. november 2026, etter en gjennomgang med klik
 
 Siden appen er i App Store, når «Send oppdatering» alle brukerne. En branch testes derfor med et bygg i TestFlight, og oppdateringen sendes fra `main`. Data som ligger på brukernes telefoner, må alltid kunne lastes etter en oppdatering.
 
+Aksentfarge (9. desember 2026): tekst man trykker på (tekstknapper, «Legg til», headerknapper, fanelinja og velgerne) har en egen farge, salvie (`theme.accent`), så den skiller seg fra overskriftene. Navigasjonsrader med pil beholder vanlig tekstfarge, som i iOS Innstillinger.
+
+**Sett** (avgjort 9. desember 2026): treningsloggen blir en egen søsken-app i et eget repo (`egeiran/sett`), ikke en modul i Vane. Den har sine egne faner (Logg, Rutiner, Statistikk, Profil), Live Activity og widgets, og testes i TestFlight før den eventuelt kommer i App Store. Den følger de samme prinsippene (ingen streaks eller feiring, data bare på telefonen). Senere kobles appene sammen gjennom Vane sin App Group (`group.no.egeiran.vane`): Sett skriver en liten fil med økter og kroppsvekt, og Vane kan huke av en vane når en økt (eller en valgt rutine) er gjort, vise økta på I dag og i Oversikt, og bruke vekten i proteinhjelperen. Vane trenger ikke nytt bygg for det.
+
+**Sett-koblingen i Vane** (laget 9. desember 2026, venter på gjennomgang): modulen heter «Trening fra Sett» (`sett`) og er av til man slår den på. Raden i Innstillinger vises bare når Sett har skrevet fila si. En ja/nei-vane kan hukes av av Sett, for alle økter eller bare valgte rutiner. **Unntak fra «bare i dag og i går»:** Sett kan huke av eldre dager (en økt lagt inn i etterkant), innenfor de 400 dagene fila har og aldri før vanen fantes. Vane husker hvilke haker Sett satte (`settMarks`), så bare de tas bort hvis økta slettes, og en hake man selv tok bort, settes ikke på igjen. I dag viser et Trening-kort (dagens økter og en økt som pågår), og proteinhjelperen fylles med den nyeste kroppsvekten. Oversikt har et Trening-kort med dagene du trente (fylt eller tomt, uten mål).
+
 4. **Senere:** Apple Watch.

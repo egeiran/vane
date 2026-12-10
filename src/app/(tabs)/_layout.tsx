@@ -12,7 +12,7 @@ export default function TabLayout() {
   const moneyOn = useStore((s) => s.settings.modules.money);
   const foodOn = useStore((s) => !!s.settings.modules.food);
   return (
-    <NativeTabs tintColor={t.text}>
+    <NativeTabs tintColor={t.accent}>
       {/* I dag og Mat blar sidelengs mellom dagene, med en loddrett ScrollView per dag. iOS skal ikke
           gi den første (vannrette) listen innrykk for fanelinja; det gjør hver dag selv. */}
       <NativeTabs.Trigger name="index" disableAutomaticContentInsets>

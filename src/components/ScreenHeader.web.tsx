@@ -41,7 +41,7 @@ function Buttons({ items }: { items: HeaderItem[] }) {
 function Label({ text, icon, bold }: { text: string; icon?: string; bold?: boolean }) {
   const t = useTheme();
   const glyph = icon ? GLYPHS[icon] : undefined;
-  return <Text style={{ fontSize: glyph ? 28 : 17, lineHeight: glyph ? 30 : 22, color: t.text, fontWeight: bold ? '700' : glyph ? '400' : '500' }}>{glyph ?? text}</Text>;
+  return <Text style={{ fontSize: glyph ? 28 : 17, lineHeight: glyph ? 30 : 22, color: t.accent, fontWeight: bold ? '700' : glyph ? '400' : '500' }}>{glyph ?? text}</Text>;
 }
 
 function Button({ button: b }: { button: HeaderButton }) {

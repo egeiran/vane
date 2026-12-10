@@ -39,7 +39,10 @@ export default function RootLayout() {
     headerShown: true,
     title: '',
     headerBackButtonDisplayMode: 'minimal',
-    headerTintColor: t.text,
+    // Knappene og pila har aksentfargen. Tint farger ellers også tittelen, så den får tekstfargen.
+    headerTintColor: t.accent,
+    headerTitleStyle: { color: t.text },
+    headerLargeTitleStyle: { color: t.text },
     headerShadowVisible: false,
     headerLargeTitleShadowVisible: false,
     // På web: tittelen i midten, som på iPhone (der står den midt i baren når den ikke er stor).
@@ -54,7 +57,8 @@ export default function RootLayout() {
     headerShown: true,
     title: '',
     headerTransparent: false,
-    headerTintColor: t.text,
+    headerTintColor: t.accent,
+    headerTitleStyle: { color: t.text },
     headerShadowVisible: false,
     // På web blir et ark en vanlig side med pil tilbake. Ark har Avbryt eller Ferdig i stedet, som på iPhone.
     ...(process.env.EXPO_OS === 'web' ? ({ headerTitleAlign: 'center', headerLeft: () => null } as const) : {}),
@@ -65,7 +69,7 @@ export default function RootLayout() {
   const base = t.dark ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,
-    colors: { ...base.colors, background: t.bg, card: t.bg, text: t.text, primary: t.text, border: t.hair },
+    colors: { ...base.colors, background: t.bg, card: t.bg, text: t.text, primary: t.accent, border: t.hair },
   };
 
   // Gestene (sveip mellom dager, sveip på rader, dra for å flytte) trenger roten fra Gesture Handler.

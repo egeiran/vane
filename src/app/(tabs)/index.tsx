@@ -9,6 +9,7 @@ import { FoodCard } from '@/components/FoodCard';
 import { GoalsCard } from '@/components/GoalsCard';
 import { HabitRow, WeeklyRow } from '@/components/HabitRow';
 import { JournalCard } from '@/components/JournalCard';
+import { SettCard } from '@/components/SettCard';
 import { Card, IconButton, PrimaryButton, SectionLabel, TextButton } from '@/components/ui';
 import { WeekStrip } from '@/components/WeekStrip';
 import { tr } from '@/i18n';
@@ -18,6 +19,8 @@ import { useFood } from '@/lib/foodStore';
 import { dailyHabitsOn, firstDataDay, frequencyText, isDone, restingHabitsOn, weeklyHabitsOn } from '@/lib/habits';
 import { journalOn } from '@/lib/journal';
 import { showsWeekNumber, weekStartOf } from '@/lib/region';
+import { settActive, settOn, settWorkoutsOn } from '@/lib/sett';
+import { useSett } from '@/lib/settStore';
 import { useStore } from '@/lib/store';
 import { useToday } from '@/lib/useToday';
 import { useTheme } from '@/theme';
@@ -83,6 +86,9 @@ function DayPage({ day, today }: { day: DateKey; today: DateKey }) {
     return !!e && (e.mood !== null || !!e.text.trim());
   });
   const hasFood = useFood((s) => entriesOn(s, day).length > 0);
+  const settModule = useStore((s) => settOn(s.settings));
+  const settFile = useSett((s) => s.file);
+  const hasSett = settModule && (settWorkoutsOn(settFile, day).length > 0 || (isToday && settActive(settFile, today) !== null));
   const daily = dailyHabitsOn(habits, day);
   const resting = restingHabitsOn(habits, day);
   const weekly = weeklyHabitsOn(habits, day);
@@ -141,6 +147,13 @@ function DayPage({ day, today }: { day: DateKey; today: DateKey }) {
             {weekly.map((h) => (
               <WeeklyRow key={h.id} habit={h} day={day} editable={editable} />
             ))}
+          </View>
+        ) : null}
+
+        {/* Trening fra Sett er en modul. Kortet vises bare når det er en økt den dagen (eller en som pågår). */}
+        {hasSett ? (
+          <View style={styles.section}>
+            <SettCard file={settFile} day={day} today={today} />
           </View>
         ) : null}
 

@@ -16,6 +16,7 @@ import { permissionStatus, requestPermission, scheduleNotificationSync, sendTest
 import { wantsEvening } from '@/lib/reminders';
 import { WRITE_REVIEW_URL } from '@/lib/review';
 import { appVersion } from '@/lib/reviewPrompt';
+import { useSett } from '@/lib/settStore';
 import { useStore } from '@/lib/store';
 import { useTheme } from '@/theme';
 
@@ -43,6 +44,7 @@ export default function SettingsScreen() {
   const foodEveningTime = useFood((s) => s.eveningTime);
   const setFoodEvening = useFood((s) => s.setEvening);
   const foodReminders = useFood((s) => wantsFoodReminders(s, settings));
+  const settFound = useSett((s) => s.file !== null);
   const [permission, recheck] = usePermission();
   // Banneret vises bare når et varsel er slått på, men ikke kan komme.
   const wantsNotifications =
@@ -153,8 +155,13 @@ export default function SettingsScreen() {
           ) : null}
           <SwitchRow label={tr.settings.journalModule} value={settings.modules.journal} onChange={(journal) => update({ modules: { ...settings.modules, journal } })} />
           <SwitchRow label={tr.settings.foodModule} value={!!settings.modules.food} onChange={(food) => update({ modules: { ...settings.modules, food } })} />
+          {/* Bare når Sett har skrevet fila si (eller modulen allerede er på). */}
+          {settFound || settings.modules.sett ? (
+            <SwitchRow label={tr.settings.settModule} value={!!settings.modules.sett} onChange={(sett) => update({ modules: { ...settings.modules, sett } })} />
+          ) : null}
         </Card>
         <Text style={[styles.footnote, { color: t.sub }]}>{tr.settings.modulesHelp}</Text>
+        {settFound || settings.modules.sett ? <Text style={[styles.footnote, { color: t.sub }]}>{tr.settings.settModuleHelp}</Text> : null}
       </Animated.View>
 
       {settings.modules.journal ? (
