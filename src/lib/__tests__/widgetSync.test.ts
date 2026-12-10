@@ -1,12 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { todayKey } from '../dates';
+import { addDays, todayKey } from '../dates';
+import { EMPTY_FOOD } from '../food';
+import { useFood } from '../foodStore';
+import * as F from '../foodState';
 import { valueOn } from '../habits';
+import * as Money from '../money';
 import { EMPTY_MONEY } from '../money';
 import { importPurchase } from '../moneyState';
 import { useMoney } from '../moneyStore';
 import { useStore } from '../store';
-import { EMPTY_DATA } from '../types';
+import { EMPTY_DATA, type FoodData } from '../types';
+import * as WidgetProps from '../widgetProps';
 import { scheduleSyncWidgets, syncWidgets } from '../widgetSync';
 
 type Entry = { date: Date; props: any };
@@ -49,6 +54,18 @@ jest.mock('@/widgets/PengerWidget', () => ({
       mockAssertStorable(entries);
       mockPenger.timeline = structuredClone(entries);
     },
+  },
+}));
+
+const mockProtein = { timeline: [] as Entry[] };
+jest.mock('@/widgets/ProteinWidget', () => ({
+  __esModule: true,
+  default: {
+    updateTimeline: (entries: Entry[]) => {
+      mockAssertStorable(entries);
+      mockProtein.timeline = structuredClone(entries);
+    },
+    getTimeline: async () => structuredClone(mockProtein.timeline),
   },
 }));
 
@@ -122,5 +139,128 @@ describe('synk med widgeten', () => {
     expect(mockPenger.timeline[0].props).toMatchObject({ waiting: 0, enabled: false });
     useStore.setState({ settings });
     useMoney.setState(EMPTY_MONEY);
+  });
+});
+
+describe('synk med protein-widgeten', () => {
+  const today = todayKey();
+  const skyr = { kind: 'food' as const, id: 'skyr' };
+  const twoCups = { kind: 'portion' as const, count: 2, label: 'beger', grams: 160 };
+  let settings: ReturnType<typeof useStore.getState>['settings'];
+
+  beforeEach(() => {
+    mockKv.clear();
+    mockProtein.timeline = [];
+    useStore.setState(EMPTY_DATA);
+    settings = useStore.getState().settings;
+    useStore.setState({ settings: { ...settings, modules: { ...settings.modules, food: true } } });
+    // Skyr til mellommåltid i går, så det er forslaget uansett når på dagen testen kjører.
+    let food: FoodData = { ...EMPTY_FOOD, foods: [{ id: 'skyr', name: 'Skyr', portion: { label: 'beger', grams: 160, protein: 176, kcal: 99 }, per100: null, mvtId: null }] };
+    food = F.addEntry(food, addDays(today, -1), { time: '10:30', mealId: 'mellom', name: 'Skyr', protein: 352, kcal: 198, ref: skyr, amount: twoCups }, 'e1');
+    useFood.setState(food);
+  });
+  afterEach(() => {
+    useFood.setState(EMPTY_FOOD);
+    useStore.setState(EMPTY_DATA);
+  });
+
+  /** Hake på skyr i alle måltidene i oppføringen som vises, som om man trykket i det som vises nå. */
+  function tapSkyr() {
+    const props = mockProtein.timeline[0].props;
+    props.meals = props.meals.map((m: any) => ({ ...m, items: m.items.map((i: any) => (i.key === 'food:skyr' && m.id === 'mellom' ? { ...i, added: !i.added } : i)) }));
+  }
+
+  it('får én oppføring for i dag, som kan lagres i widgeten', async () => {
+    await syncWidgets();
+    expect(mockProtein.timeline).toHaveLength(1);
+    expect(mockProtein.timeline[0].props).toMatchObject({ day: today, enabled: true, protein: 0 });
+    const snack = mockProtein.timeline[0].props.meals.find((m: any) => m.id === 'mellom');
+    expect(snack.items[0]).toMatchObject({ key: 'food:skyr', amount: '2 beger', added: false, sent: false });
+  });
+
+  it('et trykk legges inn når appen synker, én gang, og widgeten får hake fra appen', async () => {
+    await syncWidgets();
+    tapSkyr();
+    await syncWidgets();
+    expect(useFood.getState().entries[today]).toEqual([expect.objectContaining({ name: 'Skyr', mealId: 'mellom', protein: 352, amount: twoCups })]);
+    const snack = mockProtein.timeline[0].props.meals.find((m: any) => m.id === 'mellom');
+    expect(snack.items[0]).toMatchObject({ added: true, sent: true });
+    expect(mockProtein.timeline[0].props.protein).toBe(352);
+    // Synker igjen: ingenting dobbelt.
+    await syncWidgets();
+    expect(useFood.getState().entries[today]).toHaveLength(1);
+    // Haken tatt bort i widgeten: borte i appen også.
+    tapSkyr();
+    await syncWidgets();
+    expect(useFood.getState().entries[today] ?? []).toEqual([]);
+  });
+
+  it('en feil i hjemskjerm-widgeten stopper ikke trykkene i protein-widgeten', async () => {
+    await syncWidgets();
+    tapSkyr();
+    // Trykkene i «I dag» kan ikke leses. Skyr fra protein-widgeten skal likevel inn, og ikke overskrives.
+    const broken = jest.spyOn(WidgetProps, 'applyWidgetTaps').mockImplementation(() => {
+      throw new Error('kan ikke leses');
+    });
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await syncWidgets();
+    } finally {
+      broken.mockRestore();
+      warn.mockRestore();
+    }
+    expect(useFood.getState().entries[today]).toEqual([expect.objectContaining({ name: 'Skyr', mealId: 'mellom' })]);
+    expect(mockProtein.timeline[0].props.protein).toBe(352);
+  });
+
+  it('en feil når appen sender, stopper ikke de andre widgetene, og neste synk leser trykkene først', async () => {
+    await syncWidgets();
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      // «I dag» kan ikke bygges: protein-widgeten får likevel sitt.
+      const today_ = jest.spyOn(WidgetProps, 'buildTodayProps').mockImplementation(() => {
+        throw new Error('kan ikke bygges');
+      });
+      tapSkyr();
+      await syncWidgets();
+      today_.mockRestore();
+      expect(mockProtein.timeline[0].props.protein).toBe(352);
+      // Hele synken feiler: neste synk leser likevel trykket først og sender det ikke bort.
+      const money = jest.spyOn(Money, 'pendingPurchases').mockImplementation(() => {
+        throw new Error('kan ikke telles');
+      });
+      await syncWidgets();
+      money.mockRestore();
+      tapSkyr();
+      await syncWidgets();
+      expect(useFood.getState().entries[today] ?? []).toEqual([]);
+      expect(mockProtein.timeline[0].props.protein).toBe(0);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('et trykk i går som widgeten la i `prev` da dagen begynte, tas inn', async () => {
+    const yesterday = addDays(today, -1);
+    // I går var skyr lagt inn to ganger til mellommåltid (e1, og e2 senere). Widgeten viste e1, og
+    // haken ble tatt bort der. Appen ble ikke åpnet, og i dag begynte widgeten på dagen selv med i
+    // går i `prev`.
+    useFood.setState(F.addEntry(useFood.getState(), yesterday, { time: '15:00', mealId: 'mellom', name: 'Skyr', protein: 352, kcal: 198, ref: skyr, amount: twoCups }, 'e2'));
+    await syncWidgets();
+    const props = mockProtein.timeline[0].props;
+    const sentYesterday = { day: yesterday, meals: props.meals.map((m: any) => ({ ...m, items: m.items.map((i: any) => (m.id === 'mellom' && i.key === 'food:skyr' ? { ...i, added: false, sent: true, loggedId: 'e1' } : i)) })) };
+    mockProtein.timeline[0].props = { ...props, prev: sentYesterday };
+    await syncWidgets();
+    // Akkurat den widgeten viste, er borte. Den andre står.
+    expect(useFood.getState().entries[yesterday].map((e) => e.id)).toEqual(['e2']);
+  });
+
+  it('Mat slått av: widgeten sier det, og et trykk gjort før det, blir ikke borte', async () => {
+    await syncWidgets();
+    tapSkyr();
+    useStore.setState({ settings: { ...settings, modules: { ...settings.modules, food: false } } });
+    await syncWidgets();
+    expect(mockProtein.timeline[0].props).toMatchObject({ enabled: false, meals: [] });
+    expect(useFood.getState().entries[today]).toHaveLength(1);
   });
 });

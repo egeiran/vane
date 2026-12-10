@@ -761,5 +761,18 @@ export const en: Strings = {
       add: 'Add purchase',
       off: 'Money is turned off in Vane',
     },
+    protein: {
+      label: 'PROTEIN',
+      today: 'today',
+      added: 'Logged',
+      off: 'Food is turned off in Vane',
+      addMeal: 'Log {meal}',
+      suggestionsFor: 'Suggestions for {meal}',
+      other: 'Something else',
+      addFood: 'Log food',
+      goalReached: 'Goal reached',
+      addItem: 'Log {name}',
+      removeItem: 'Remove {name}',
+    },
   },
 };

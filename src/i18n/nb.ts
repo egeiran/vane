@@ -813,6 +813,24 @@ export const nb = {
       add: 'Legg inn kjøp',
       off: 'Penger er slått av i Vane',
     },
+    protein: {
+      label: 'PROTEIN',
+      today: 'i dag',
+      added: 'Lagt inn',
+      off: 'Mat er slått av i Vane',
+      /** Knappen når måltidet ikke har forslag ennå. Appen fyller inn måltidet med liten forbokstav. */
+      addMeal: 'Legg inn {meal}',
+      /** Under summen i den mellomstore: «Forslag til lunsj». */
+      suggestionsFor: 'Forslag til {meal}',
+      /** Den tomme plassen når måltidet bare har ett forslag. Åpner loggearket. */
+      other: 'Noe annet',
+      /** Før appen har sendt måltidene (rett etter at widgeten er lagt til). Åpner Mat. */
+      addFood: 'Legg inn mat',
+      goalReached: 'Målet er nådd',
+      /** Til skjermlesere. Widgeten fyller inn navnet. */
+      addItem: 'Legg inn {name}',
+      removeItem: 'Ta bort {name}',
+    },
   },
 };
 

@@ -1,6 +1,7 @@
 import { tr } from '@/i18n';
 
-import { amountText, dishSource, foodSource, nutrientsFor, onePortion, proteinText, refKey, takesGrams, type Source } from './food';
+import { amountText, dishSource, foodSource, nutrientsFor, onePortion, proteinText, refKey, takesGrams, type Source, type Suggestion } from './food';
+import type { EntryInput } from './foodState';
 import { tableFood, type TableFood } from './matvaretabellen';
 import type { Amount, Dish, Food, FoodData, FoodRef, Nutrients } from './types';
 
@@ -76,3 +77,16 @@ export function itemForRef(data: FoodData, ref: FoodRef): LogItem | null {
 
 /** Tallene for en mengde, eller `null` når mengden ikke kan regnes ut. */
 export const itemNutrients = (item: LogItem, amount: Amount): Nutrients | null => nutrientsFor(item.source, amount);
+
+/**
+ * Føringen et forslag gir, med mengden man brukte sist: det samme loggearket og widgeten legger
+ * inn. `null` når matvaren eller retten er slettet, eller mengden ikke kan regnes ut.
+ */
+export function suggestionEntry(data: FoodData, s: Suggestion, mealId: string, time: string): EntryInput | null {
+  if (!s.ref) return { time, mealId, name: s.name, protein: s.nutrients.protein, kcal: s.nutrients.kcal, ref: null, amount: null };
+  const item = itemForRef(data, s.ref);
+  if (!item) return null;
+  const amount = s.amount ?? item.amount;
+  const n = itemNutrients(item, amount);
+  return n ? { time, mealId, name: item.name, protein: n.protein, kcal: n.kcal, ref: item.ref, amount } : null;
+}

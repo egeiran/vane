@@ -99,7 +99,7 @@ Mat (#28) ble lagt til 13. november 2026, som en egen modul med fane. Den er lag
 - Ingen snitt, ingen streaks og ingen rødfarge.
 - Som for vanene kan bare i dag og i går endres.
 - Varslene er av som standard.
-- En protein-widget kommer med bygget i desember 2026 (#34). Den følger måltidet og logger med ett trykk. Snarveier og Apple Helse kommer senere.
+- En protein-widget kommer med bygget i desember 2026 (#34). Den følger måltidet og logger med ett trykk. Snarveier og Apple Helse kommer senere. Avgjort 10. desember 2026: widgeten har én tilstand og ingen oppføring for i morgen, fordi iOS tegner en oppføring bare én gang og et trykk bare lagres i den som vises. Måltidet bytter derfor når iOS tegner den på nytt, litt etter måltidsskiftet. Dagsskiftet tar widgeten selv, uten å miste trykk fra dagen før.
 
 UX-runden (#31) ble gjort 22.–23. november 2026, etter en gjennomgang med klikkbare forslag: sveip mellom dager og måneder, Uke/Måned/År i Oversikt, native headere og ark, hold-inne-menyer og sveip på rader, dra for å flytte, iOS sine tidsvelgere, rolige overganger, og en tydeligere Mat-side. Appen var da allerede i App Store, så skjermbildene der (#17) bør tas på nytt etter den.
 

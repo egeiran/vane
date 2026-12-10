@@ -89,6 +89,16 @@ export function useAppEffects() {
 
     const unsubscribeFood = useFood.subscribe((state, prev) => {
       if (state.entries !== prev.entries) noteActivity();
+      // Protein-widgeten: summen, målet og forslagene (som kommer fra matvarene og rettene).
+      if (
+        state.entries !== prev.entries ||
+        state.goals !== prev.goals ||
+        state.meals !== prev.meals ||
+        state.foods !== prev.foods ||
+        state.dishes !== prev.dishes
+      ) {
+        scheduleSyncWidgets();
+      }
       // Kveldssjekken og måltidsvarslene regnes ut fra det som er logget.
       if (
         state.entries !== prev.entries ||

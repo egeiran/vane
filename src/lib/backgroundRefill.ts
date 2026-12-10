@@ -7,6 +7,7 @@ import { useMoney } from './moneyStore';
 import { hasPermission, syncNotificationsNow } from './notifications';
 import { syncSett } from './settStore';
 import { getData, useStore } from './store';
+import { syncWidgets } from './widgetSync';
 
 /**
  * Påminnelsene legges inn noen dager fram, fordi iOS bare holder 64 varsler (`reminders.ts`). Denne
@@ -60,7 +61,8 @@ function hydrated(store: Persisted): Promise<boolean> {
 
 /**
  * Det oppgaven gjør: venter på at dataene er lest inn, leser øktene fra Sett (en vane Sett har huket
- * av, skal ikke få påminnelse) og legger inn varslene på nytt. Gjør ingenting hvis dataene ikke ble
+ * av, skal ikke få påminnelse), leser trykkene i widgetene og gir dem en ny dag (#34: et forslag lagt
+ * inn i protein-widgeten skal ikke gi matvarsel), og legger inn varslene på nytt. Gjør ingenting hvis dataene ikke ble
  * lest (da ser appen ny ut, og varslene ville blitt slettet), oppstarten ikke er fullført eller
  * appen ikke har lov til å sende varsler.
  */
@@ -72,6 +74,11 @@ export async function refillInBackground(now: () => Date = () => new Date()): Pr
     syncSett();
   } catch {
     // Uten øktene fra Sett blir påminnelsene likevel lagt inn.
+  }
+  try {
+    await syncWidgets();
+  } catch {
+    // Widgetene får dagen neste gang appen åpnes.
   }
   await syncNotificationsNow();
   Storage.setItemSync(LAST_REFILL_KEY, now().toISOString());

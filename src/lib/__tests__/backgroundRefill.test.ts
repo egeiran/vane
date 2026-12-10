@@ -35,7 +35,7 @@ jest.mock('expo-background-task', () => ({
 }));
 
 type Scheduled = { identifier: string; content: { title: string; body: string }; trigger: { date?: Date } };
-const mockNotifications = { granted: true, scheduled: [] as Scheduled[], fail: false };
+const mockNotifications = { granted: true, scheduled: [] as Scheduled[], fail: false, order: [] as string[] };
 jest.mock('expo-notifications', () => ({
   IosAuthorizationStatus: { PROVISIONAL: 3 },
   SchedulableTriggerInputTypes: { DAILY: 'daily', DATE: 'date', TIME_INTERVAL: 'timeInterval' },
@@ -46,11 +46,20 @@ jest.mock('expo-notifications', () => ({
   },
   scheduleNotificationAsync: async (n: Scheduled) => {
     if (mockNotifications.fail) throw new Error('iOS sa nei');
+    mockNotifications.order.push('varsel');
     mockNotifications.scheduled = [...mockNotifications.scheduled.filter((s) => s.identifier !== n.identifier), n];
     return n.identifier;
   },
 }));
 jest.mock('expo-router', () => ({ router: { navigate() {} } }));
+
+const mockWidgets = { syncs: 0 };
+jest.mock('../widgetSync', () => ({
+  syncWidgets: async () => {
+    mockWidgets.syncs++;
+    mockNotifications.order.push('widgeter');
+  },
+}));
 
 const mockSett = { reads: 0 };
 jest.mock('../settFile', () => ({
@@ -99,8 +108,10 @@ beforeEach(() => {
   mockTasks.clear();
   mockNotifications.granted = true;
   mockNotifications.scheduled = [];
+  mockNotifications.order = [];
   mockNotifications.fail = false;
   mockSett.reads = 0;
+  mockWidgets.syncs = 0;
   mockRegister.mockClear();
   mockUnregister.mockClear();
   jest.useFakeTimers({ now: NIGHT, doNotFake: ['setTimeout', 'clearTimeout', 'setImmediate', 'nextTick', 'queueMicrotask'] });
@@ -127,6 +138,11 @@ describe('påminnelsene fylles på i bakgrunnen', () => {
     expect(reminders.every((n) => n.trigger.date! > NIGHT)).toBe(true);
     expect(reminders.some((n) => n.identifier.includes('2026-10-25'))).toBe(true);
     expect(mockSett.reads).toBe(1);
+    // Widgetene: trykkene leses inn, og de får dagen i dag. Før varslene, så mat lagt inn i widgeten
+    // er med når matvarslene planlegges.
+    expect(mockWidgets.syncs).toBe(1);
+    expect(mockNotifications.order[0]).toBe('widgeter');
+    expect(mockNotifications.order.slice(1).every((o) => o === 'varsel')).toBe(true);
     expect(mockKv.get('vane-background-refill')).toBe(NIGHT.toISOString());
   });
 
@@ -158,6 +174,7 @@ describe('påminnelsene fylles på i bakgrunnen', () => {
     await jest.advanceTimersByTimeAsync(5000);
     expect(await task).toBe(1);
     expect(mockNotifications.scheduled).toEqual([before]);
+    expect(mockWidgets.syncs).toBe(0);
     expect(mockKv.has('vane-background-refill')).toBe(false);
   });
 

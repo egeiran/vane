@@ -4,11 +4,15 @@ import { Platform } from 'react-native';
 
 import LockWidget from '@/widgets/LockWidget';
 import PengerWidget from '@/widgets/PengerWidget';
+import ProteinWidget from '@/widgets/ProteinWidget';
 import TodayWidget from '@/widgets/TodayWidget';
 
 import { addDays, fromKey, todayKey } from './dates';
 import { pendingPurchases } from './money';
+import { getFood, useFood } from './foodStore';
 import { getMoney } from './moneyStore';
+import { applyProteinTaps, buildProteinProps } from './proteinWidget';
+import { newId } from './state';
 import { getData, useStore } from './store';
 import { applyWidgetTaps, buildLockProps, buildPengerProps, buildTodayProps, lockEntryTimes, pushedValues, type Pushed } from './widgetProps';
 
@@ -25,7 +29,7 @@ function readPushed(): Pushed {
 }
 
 /** Leser trykk gjort i widgeten inn i appen. */
-async function pull() {
+async function pullToday() {
   let entries: Awaited<ReturnType<typeof TodayWidget.getTimeline>>;
   try {
     entries = await TodayWidget.getTimeline();
@@ -35,6 +39,34 @@ async function pull() {
   const data = getData();
   const next = applyWidgetTaps(data, entries.map((e) => e.props ?? {}), readPushed(), todayKey());
   if (next !== data) useStore.setState(next);
+}
+
+/** Leser forslag lagt inn eller tatt bort i protein-widgeten inn i Mat. */
+async function pullProtein() {
+  let entries: Awaited<ReturnType<typeof ProteinWidget.getTimeline>>;
+  try {
+    entries = await ProteinWidget.getTimeline();
+  } catch {
+    return;
+  }
+  const food = getFood();
+  const now = new Date();
+  const next = applyProteinTaps(food, entries.map((e) => e.props ?? {}), todayKey(now), now, () => newId('e'));
+  if (next !== food) useFood.setState(next);
+}
+
+/** Hver widget for seg, så en feil i den ene ikke stopper lesingen av trykkene i den andre. */
+async function pull() {
+  try {
+    await pullToday();
+  } catch (e) {
+    console.warn('[vane] Kunne ikke lese trykk fra hjemskjerm-widgeten', e);
+  }
+  try {
+    await pullProtein();
+  } catch (e) {
+    console.warn('[vane] Kunne ikke lese trykk fra protein-widgeten', e);
+  }
 }
 
 /**
@@ -49,12 +81,12 @@ function push() {
   const now = new Date();
   const today = todayKey(now);
   const tomorrow = addDays(today, 1);
-  const todayEntries = [
-    { date: now, props: buildTodayProps(data, today, now, waiting) },
-    { date: fromKey(tomorrow), props: buildTodayProps(data, tomorrow, fromKey(tomorrow), waiting) },
-  ];
   // Hver widget for seg, så en feil i den ene ikke stopper den andre.
   try {
+    const todayEntries = [
+      { date: now, props: buildTodayProps(data, today, now, waiting) },
+      { date: fromKey(tomorrow), props: buildTodayProps(data, tomorrow, fromKey(tomorrow), waiting) },
+    ];
     TodayWidget.updateTimeline(todayEntries);
     Storage.setItemSync(PUSHED_KEY, JSON.stringify(pushedValues(todayEntries.map((e) => e.props))));
   } catch (e) {
@@ -69,6 +101,14 @@ function push() {
     PengerWidget.updateTimeline([{ date: now, props: buildPengerProps(waiting, moneyOn) }]);
   } catch (e) {
     console.warn('[vane] Kunne ikke oppdatere penger-widgeten', e);
+  }
+  // Bare én oppføring, uten en for i morgen: et trykk lagres bare i oppføringen som vises, og når den
+  // er den siste, ber iOS om ny tidslinje og tegner widgeten på nytt, så måltidet følger klokka.
+  // Dagsskiftet tar widgeten selv (se `ProteinWidget.tsx`).
+  try {
+    ProteinWidget.updateTimeline([{ date: now, props: buildProteinProps(getFood(), data.settings, today) }]);
+  } catch (e) {
+    console.warn('[vane] Kunne ikke oppdatere protein-widgeten', e);
   }
 }
 
@@ -85,7 +125,12 @@ export function syncWidgets(): Promise<void> {
     clearTimeout(timer);
     timer = null;
   }
-  queue = queue.then(pull).then(push, push);
+  // Feiler en synk, må ikke køen bli stående avvist: da ville neste synk hoppet over `pull` og sendt
+  // over trykk som ikke er lest.
+  queue = queue
+    .then(pull)
+    .then(push)
+    .catch((e) => console.warn('[vane] Kunne ikke synke widgetene', e));
   return queue;
 }
 
@@ -103,7 +148,7 @@ export function scheduleSyncWidgets() {
 export function listenToWidgetTaps() {
   if (!supported) return () => {};
   const sub = addUserInteractionListener((event) => {
-    if (event.source === 'TodayWidget') syncWidgets();
+    if (event.source === 'TodayWidget' || event.source === 'ProteinWidget') syncWidgets();
   });
   return () => sub.remove();
 }
