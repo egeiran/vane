@@ -291,6 +291,7 @@ export const en: Strings = {
     habits: 'Habits',
     reminders: 'Habit reminders',
     remindersHelp: 'Reminders only come for habits that aren’t done yet. You choose the time on each habit.',
+    backgroundRefill: (day: string, time: string) => `Reminders were last scheduled in the background: ${day}, ${time}.`,
     money: 'Money',
     categories: 'Categories',
     applePay: 'Purchases from Apple Pay',

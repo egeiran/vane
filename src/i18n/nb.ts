@@ -314,6 +314,8 @@ export const nb = {
     habits: 'Vaner',
     reminders: 'Påminnelser for vaner',
     remindersHelp: 'Påminnelser kommer bare for vaner som ikke er gjort ennå. Tidspunktet velger du på hver vane.',
+    /** Når påminnelsene sist ble lagt inn mens appen var lukket (#14). */
+    backgroundRefill: (day: string, time: string) => `Påminnelsene ble sist lagt inn i bakgrunnen ${day} kl.\u00a0${time}.`,
     money: 'Penger',
     categories: 'Kategorier',
     applePay: 'Kjøp fra Apple Pay',

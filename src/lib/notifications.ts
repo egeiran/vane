@@ -8,8 +8,8 @@ import { tr } from '@/i18n';
 
 import { parseTime, todayKey } from './dates';
 import { canEditFood, foodOn, MAX_FOOD_REMINDERS, planFoodReminders } from './food';
-import { getFood } from './foodStore';
-import { getMoney } from './moneyStore';
+import { getFood, useFood } from './foodStore';
+import { getMoney, useMoney } from './moneyStore';
 import { handlePurchaseResponse } from './purchases';
 import { planRecurringReminders, recurringOn } from './recurring';
 import {
@@ -89,16 +89,37 @@ export function scheduleNotificationSync(delay = 800) {
   if (syncTimer) clearTimeout(syncTimer);
   syncTimer = setTimeout(() => {
     syncTimer = null;
-    syncing = syncing.then(syncNotifications).catch(() => {});
+    syncNotificationsNow().catch(() => {});
   }, delay);
 }
 
 /**
+ * Planlegger varslene etter jobben som eventuelt pågår, og svarer når det er gjort. To jobber
+ * samtidig kunne slette varslene den andre nettopp la inn (oppstarten og bakgrunnsoppgaven kan
+ * komme samtidig, se `backgroundRefill.ts`).
+ */
+export function syncNotificationsNow(): Promise<void> {
+  if (!supported) return Promise.resolve();
+  const run = syncing.then(syncNotifications);
+  syncing = run.catch(() => {});
+  return run;
+}
+
+/**
+ * Om dataene er lest inn. Feiler lesingen (en skadet database), ser appen ny ut: da ville alle
+ * varslene blitt slettet og ingen lagt inn. Gjelder også oppstarten når iOS starter appen bare for
+ * bakgrunnsoppgaven.
+ */
+export function dataLoaded(): boolean {
+  return useStore.persist.hasHydrated() && useMoney.persist.hasHydrated() && useFood.persist.hasHydrated();
+}
+
+/**
  * Legger inn morgenvarselet, kveldsvarselet, påminnelsene for de neste dagene og varslene dagen før
- * faste utgifter på nytt.
+ * faste utgifter på nytt. Rører ingenting hvis dataene ikke er lest inn.
  */
 export async function syncNotifications(): Promise<void> {
-  if (!(await hasPermission())) return;
+  if (!dataLoaded() || !(await hasPermission())) return;
   const data = getData();
   const recurring = planRecurringReminders(getMoney(), data.settings);
   const food = planFoodReminders(getFood(), data.settings).slice(0, MAX_FOOD_REMINDERS);

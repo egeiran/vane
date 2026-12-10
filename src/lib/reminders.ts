@@ -1,8 +1,8 @@
 import { tr } from '@/i18n';
 
-import { addDays, atTime, todayKey, type DateKey } from './dates';
+import { addDays, atTime, daysBetween, formatFull, formatShort, inlineDayName, todayKey, toKey, type DateKey } from './dates';
 import { isDone, isScheduled, isWeekly, valueOn, weekCount, weeklyTarget } from './habits';
-import { weekStartOf } from './region';
+import { showTime, weekStartOf } from './region';
 import type { Data, Habit, Settings } from './types';
 
 export const CATEGORY_CHECK = 'habit-check';
@@ -104,4 +104,24 @@ export function planReminders(data: Data, now: Date = new Date(), max = MAX_REMI
     planned = [...planned.slice(0, -1), { ...last, body: `${last.body} ${tr.notifications.openToContinue}` }];
   }
   return planned;
+}
+
+/**
+ * Linja i Innstillinger om når påminnelsene sist ble lagt inn i bakgrunnen (`backgroundRefill.ts`),
+ * eller null når det ikke har skjedd. `at` er tidspunktet som ISO-tekst. Den siste uka står dagen
+ * som «i dag», «i går» eller ukedagen, ellers datoen (med året hvis det ikke er i år).
+ */
+export function backgroundRefillText(at: string | null, today: DateKey): string | null {
+  if (!at) return null;
+  const d = new Date(at);
+  if (Number.isNaN(d.getTime())) return null;
+  const key = toKey(d);
+  const diff = daysBetween(key, today);
+  // Et tidspunkt fram i tid (klokka er stilt tilbake) sier ingenting.
+  if (diff < 0) return null;
+  // Et år eller mer tilbake trenger året, ellers ser det nytt ut.
+  const sameYear = key.slice(0, 4) === today.slice(0, 4);
+  const day = diff <= 6 ? inlineDayName(key, today) : sameYear ? formatShort(key) : formatFull(key);
+  const time = showTime(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+  return tr.settings.backgroundRefill(day, time);
 }

@@ -2,11 +2,13 @@ import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import { syncBackgroundRefill } from './backgroundRefill';
 import {
   configureNotifications,
   handleNotificationResponse,
+  hasPermission,
   scheduleNotificationSync,
-  syncNotifications,
+  syncNotificationsNow,
 } from './notifications';
 import { useFood } from './foodStore';
 import { useMoney } from './moneyStore';
@@ -43,8 +45,10 @@ export function useAppEffects() {
     // Appen spør ikke om lov til varsler her. Det gjør oppstarten, etter en forklaring, eller
     // Innstillinger når et varsel slås på.
     syncWidgets().finally(() => {
-      syncNotifications().catch(() => {});
+      syncNotificationsNow().catch(() => {});
     });
+    // Påminnelsene fylles på i bakgrunnen når appen ikke åpnes (#14).
+    hasPermission().then(syncBackgroundRefill, () => {});
     scheduleReviewCheck();
 
     const unsubscribe = useStore.subscribe((state, prev) => {
@@ -106,6 +110,8 @@ export function useAppEffects() {
         // De 90 dagene bak knappene i kjøpsvarselet flytter seg med datoen.
         syncPurchaseNative();
         syncWidgets().finally(() => scheduleNotificationSync(0));
+        // Lov til varsler kan være endret i Innstillinger på telefonen.
+        hasPermission().then(syncBackgroundRefill, () => {});
         // Bare når appen åpnes igjen, ikke etter en systemdialog eller Kontrollsenter.
         if (fromBackground) scheduleReviewCheck();
       } else if (status === 'background') {

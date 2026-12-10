@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it } from '@jest/globals';
 
 import { setLang } from '@/i18n';
 
-import { CATEGORY_CHECK, CATEGORY_COUNT, DAYS_AHEAD, MAX_REMINDERS, planReminders } from '../reminders';
+import { NORWEGIAN_REGION, setDeviceRegion } from '../region';
+import { backgroundRefillText, CATEGORY_CHECK, CATEGORY_COUNT, DAYS_AHEAD, MAX_REMINDERS, planReminders } from '../reminders';
 import { addHabit, toggleHabit, updateSettings } from '../state';
 import { EMPTY_DATA, type Data, type HabitInput } from '../types';
 
@@ -125,5 +126,36 @@ describe('påminnelser', () => {
     expect(plan.some((p) => p.data.day === '2026-10-18')).toBe(true);
     // Planen rekker ikke to dager fram, så ingen påminnelse sier fra.
     expect(plan.some((p) => p.body.includes('Åpne Vane'))).toBe(false);
+  });
+});
+
+describe('linja om påminnelser lagt inn i bakgrunnen', () => {
+  afterEach(() => {
+    setLang('nb');
+    setDeviceRegion(NORWEGIAN_REGION);
+  });
+  const at = (d: number, h: number, m: number) => new Date(2026, 9, d, h, m).toISOString();
+
+  it('sier dagen og klokkeslettet, med dato når det er mer enn en uke siden', () => {
+    expect(backgroundRefillText(at(17, 3, 12), '2026-10-17')).toBe('Påminnelsene ble sist lagt inn i bakgrunnen i dag kl.\u00a003:12.');
+    expect(backgroundRefillText(at(16, 23, 5), '2026-10-17')).toBe('Påminnelsene ble sist lagt inn i bakgrunnen i går kl.\u00a023:05.');
+    expect(backgroundRefillText(at(11, 4, 0), '2026-10-17')).toBe('Påminnelsene ble sist lagt inn i bakgrunnen søndag kl.\u00a004:00.');
+    expect(backgroundRefillText(at(10, 4, 0), '2026-10-17')).toBe('Påminnelsene ble sist lagt inn i bakgrunnen 10. okt kl.\u00a004:00.');
+    // Et annet år har året med, så det ikke ser nytt ut.
+    expect(backgroundRefillText(new Date(2025, 9, 17, 4, 0).toISOString(), '2026-10-17')).toBe(
+      'Påminnelsene ble sist lagt inn i bakgrunnen 17. oktober 2025 kl.\u00a004:00.'
+    );
+  });
+
+  it('på engelsk og med 12-timersklokke', () => {
+    setLang('en');
+    setDeviceRegion({ currency: 'USD', weekStart: 'sun', clock24: false });
+    expect(backgroundRefillText(at(17, 3, 12), '2026-10-17')).toBe('Reminders were last scheduled in the background: today, 3:12 AM.');
+  });
+
+  it('ingenting når det ikke har skjedd, ikke kan leses eller er fram i tid', () => {
+    expect(backgroundRefillText(null, '2026-10-17')).toBeNull();
+    expect(backgroundRefillText('tull', '2026-10-17')).toBeNull();
+    expect(backgroundRefillText(at(18, 3, 0), '2026-10-17')).toBeNull();
   });
 });

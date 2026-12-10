@@ -99,7 +99,8 @@
       ],
       "expo-app-intents",
       "./plugins/withPurchaseNotifications",
-      "expo-localization"
+      "expo-localization",
+      "expo-background-task"
     ],
     "experiments": {
       "typedRoutes": true,
