@@ -140,6 +140,28 @@ enum PurchaseText {
     return number + "\u{00A0}" + (currency == "NOK" ? "kr" : currency)
   }
 
+  /// Et valutabeløp fra Snarveier som tekst `parseAmount` leser likt her og i appen: «160.00 NOK»,
+  /// «1234.50 EUR», «0.05 NOK». Fortegnet tas bort, slik `parseAmount` gjør med tekst. Uten en gyldig
+  /// valutakode blir det bare tallet, og da gjelder hovedvalutaen. Bare i Swift, men testene for
+  /// `parseAmount` i `src/lib/__tests__/money.test.ts` sjekker at appen leser teksten riktig.
+  static func amountText(_ amount: Decimal, currency code: String) -> String {
+    var hundredths = (amount < 0 ? -amount : amount) * 100
+    var rounded = Decimal()
+    NSDecimalRound(&rounded, &hundredths, 0, .plain)
+    var digits = NSDecimalNumber(decimal: rounded).stringValue
+    // NaN og andre rare verdier gir ikke bare sifre: da er det ikke noe beløp.
+    guard isAsciiDigits(digits) else {
+      return ""
+    }
+    while digits.count < 3 {
+      digits = "0" + digits
+    }
+    let number = "\(digits.dropLast(2)).\(digits.suffix(2))"
+    let currency = code.uppercased()
+    let valid = currency.count == 3 && currency.allSatisfy { $0.isASCII && $0.isLetter }
+    return valid ? number + " " + currency : number
+  }
+
   private static func isAsciiDigits(_ s: String) -> Bool {
     return !s.isEmpty && s.allSatisfy { $0.isASCII && $0.isNumber }
   }

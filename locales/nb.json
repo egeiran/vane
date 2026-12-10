@@ -4,8 +4,9 @@
     "Localizable.strings": {
       "Registrer kjøp": "Registrer kjøp",
       "Beløp": "Beløp",
+      "Beløp som tekst": "Beløp som tekst",
       "Sted": "Sted",
-      "Registrer ${amount} hos ${merchant}": "Registrer ${amount} hos ${merchant}",
+      "Registrer ${total} hos ${merchant}": "Registrer ${total} hos ${merchant}",
       "Forslag: %@. Hold inne for å svare.": "Forslag: %@. Hold inne for å svare.",
       "Nytt sted. Trykk for å velge kategori.": "Nytt sted. Trykk for å velge kategori.",
       "Trykk for å velge kategori.": "Trykk for å velge kategori.",

@@ -79,6 +79,23 @@ describe('beløp fra Snarveier', () => {
     expect(parseAmount(text)).toEqual({ amount, currency });
   });
 
+  // Teksten Swift lager av beløpet når Snarveier gir det som valutabeløp (`amountText` i PurchaseText.swift).
+  it.each([
+    ['160.00 NOK', 16000, 'NOK'],
+    ['1234.50 EUR', 123450, 'EUR'],
+    ['1000.00 SEK', 100000, 'SEK'],
+    ['0.05 NOK', 5, 'NOK'],
+    ['1500.00 JPY', 150000, 'JPY'],
+    ['160.00', 16000, 'NOK'],
+  ])('valutabeløp: %s', (text, amount, currency) => {
+    expect(parseAmount(text)).toEqual({ amount, currency });
+  });
+
+  it('valutabeløp: koden gjelder selv om hovedvalutaen er en annen', () => {
+    expect(parseAmount('160.00 NOK', 'USD')).toEqual({ amount: 16000, currency: 'NOK' });
+    expect(parseAmount('3.99 USD', 'NOK')).toEqual({ amount: 399, currency: 'USD' });
+  });
+
   it('gir null uten tall', () => {
     expect(parseAmount('')).toBeNull();
     expect(parseAmount('kr')).toBeNull();

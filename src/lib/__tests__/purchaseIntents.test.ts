@@ -33,6 +33,12 @@ describe('køen fra Swift', () => {
     expect(applyInvocation(d, approve)).toBe(d);
   });
 
+  it('tar inn beløpet Swift skriver når Snarveier gir et valutabeløp', () => {
+    const d = applyInvocation(EMPTY_MONEY, { ...log, params: { amount: '160.00 NOK', merchant: 'Flybuss Trondheim Pilo' } });
+    expect(d.purchases[0]).toMatchObject({ amount: 16000, merchant: 'Flybuss Trondheim Pilo' });
+    expect(d.purchases[0].currency ?? 'NOK').toBe('NOK');
+  });
+
   it('tar inn et kjøp uten beløp og sted, så det kan fylles inn i appen', () => {
     const d = applyInvocation(EMPTY_MONEY, { ...log, params: { amount: '', merchant: '' } });
     expect(d.purchases[0]).toMatchObject({ id: 'inv1', amount: 0, merchant: 'Ukjent sted', parts: [] });
