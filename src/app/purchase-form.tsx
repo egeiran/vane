@@ -24,7 +24,7 @@ import {
   parseAmount,
   purchaseWhen,
   suggestionFor,
-  suggestionForKey,
+  suggestionForPlace,
 } from '@/lib/money';
 import { partsAreValid } from '@/lib/moneyState';
 import { useMoney, useMoneyData } from '@/lib/moneyStore';
@@ -153,7 +153,7 @@ export default function PurchaseFormScreen() {
 
   const changeMerchant = (merchant: string) => {
     if (existing || f.picked) return set({ merchant });
-    set({ merchant, categoryId: suggestionForKey(data, merchantKey(merchant))?.id ?? null });
+    set({ merchant, categoryId: suggestionForPlace(data, merchantKey(merchant), merchant)?.id ?? null });
   };
 
   const toggleSplit = (split: boolean) => {

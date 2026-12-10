@@ -7,14 +7,17 @@ import { AppState, Platform } from 'react-native';
 
 import { tr } from '@/i18n';
 
-import { categoryName, isPending, nativePurchaseConfig, visibleCategories } from './money';
+import { toKey } from './dates';
+import { categoryName, isPending, nativePurchaseConfig, topCategories, visibleCategories } from './money';
 import { getMoney, useMoney } from './moneyStore';
 import {
   ACTION_APPROVE,
+  ACTION_CATEGORY,
   ACTION_LATER,
   ACTION_PICK,
   applyInvocation,
   approveFromNotification,
+  categoryOfAction,
   importFromNotification,
   NOTIFICATION_NEW,
   NOTIFICATION_SUGGEST,
@@ -32,9 +35,21 @@ import type { MoneyData } from './types';
 
 const supported = Platform.OS === 'ios';
 
-/** Inline-modulen i `app-intents/AppIntentsSetup.swift`. Finnes ikke før appen er bygget med den. */
-type SetupModule = { setPurchaseConfig(json: string): void };
+/**
+ * Inline-modulen i `app-intents/AppIntentsSetup.swift`. Finnes ikke før appen er bygget med den.
+ * `supportsCategoryButtons` kom i bygget fra desember 2026.
+ */
+type SetupModule = { setPurchaseConfig(json: string): void; supportsCategoryButtons?(): boolean };
 const setup = supported ? requireOptionalNativeModule<SetupModule>('AppIntentsSetup') : null;
+
+/** Tar bygget imot knappene med en kategori? Et eldre bygg får de gamle knappene. */
+function categoryButtons(): boolean {
+  try {
+    return setup?.supportsCategoryButtons?.() === true;
+  } catch {
+    return false;
+  }
+}
 
 let registered = '';
 const OFF = 'off';
@@ -55,7 +70,9 @@ async function clearPurchaseNotifications() {
 }
 
 /**
- * Knappene i kjøpsvarslene. Én varselkategori per kategori, så forslaget kan stå på knappen.
+ * Knappene i kjøpsvarslene. Én varselkategori per kategori, så forslaget kan stå på knappen. Et
+ * nytt sted får de tre kategoriene som er brukt mest (`topCategories`) og «Annen kategori …», når
+ * bygget kan ta imot dem. Ellers «Velg kategori …» og «Senere», som før.
  * Med Penger av registreres ingenting, og Swift sender ingen kjøpsvarsler.
  */
 async function registerNotificationCategories() {
@@ -66,13 +83,23 @@ async function registerNotificationCategories() {
     }
     return;
   }
-  const categories = visibleCategories(getMoney());
-  const signature = categories.map((c) => `${c.id}=${categoryName(c)}`).join('|');
+  const money = getMoney();
+  const categories = visibleCategories(money);
+  const top = categoryButtons() ? topCategories(money, toKey(new Date())) : [];
+  const signature = `${categories.map((c) => `${c.id}=${categoryName(c)}`).join('|')}#${top.map((c) => c.id).join('|')}`;
   if (signature === registered) return;
   registered = signature;
   const pick = (buttonTitle: string) => ({ identifier: ACTION_PICK, buttonTitle, options: { opensAppToForeground: true } });
   const later = { identifier: ACTION_LATER, buttonTitle: tr.notifications.later, options: { opensAppToForeground: false } };
-  await Notifications.setNotificationCategoryAsync(NOTIFICATION_NEW, [pick(tr.notifications.pickCategory), later]);
+  await Notifications.setNotificationCategoryAsync(
+    NOTIFICATION_NEW,
+    top.length
+      ? [
+          ...top.map((c) => ({ identifier: ACTION_CATEGORY + c.id, buttonTitle: categoryName(c), options: { opensAppToForeground: false } })),
+          pick(tr.notifications.otherCategory),
+        ]
+      : [pick(tr.notifications.pickCategory), later],
+  );
   for (const c of categories) {
     await Notifications.setNotificationCategoryAsync(NOTIFICATION_SUGGEST + c.id, [
       { identifier: ACTION_APPROVE, buttonTitle: tr.notifications.approve(categoryName(c)), options: { opensAppToForeground: false } },
@@ -135,9 +162,10 @@ export function handlePurchaseResponse(r: Notifications.NotificationResponse): b
   if (!n) return false;
   const { apply } = useMoney.getState();
   apply((d) => importFromNotification(d, n));
-  if (r.actionIdentifier === ACTION_APPROVE) {
+  const picked = categoryOfAction(r.actionIdentifier);
+  if (r.actionIdentifier === ACTION_APPROVE || picked) {
     // Swift har lagt det samme i køen. Det gjør ikke noe om begge kommer fram.
-    const categoryId = suggestedCategoryOf(content.categoryIdentifier);
+    const categoryId = picked ?? suggestedCategoryOf(content.categoryIdentifier);
     if (categoryId) apply((d) => approveFromNotification(d, n.purchaseId, categoryId));
   } else if ((r.actionIdentifier === ACTION_PICK || r.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER) && moneyOn()) {
     // Med Penger av tas kjøpet inn, men Penger åpnes ikke.

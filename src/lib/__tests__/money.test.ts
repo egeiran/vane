@@ -199,14 +199,14 @@ describe('kjøp', () => {
   });
 
   it('husker kategorien fra sist og foreslår den neste gang', () => {
-    let d = importPurchase(EMPTY_MONEY, pay('a', '149', 'REMA 1000'));
+    let d = importPurchase(EMPTY_MONEY, pay('a', '149', 'BAKERIET STORO'));
     expect(suggestionFor(d, d.purchases[0])).toBeNull();
     d = categorize(d, 'a', 'dagligvarer');
-    d = importPurchase(d, pay('b', '89', 'Rema 1000'));
+    d = importPurchase(d, pay('b', '89', 'Bakeriet Storo'));
     const b = d.purchases.find((p) => p.id === 'b')!;
     expect(suggestionFor(d, b)?.id).toBe('dagligvarer');
     d = categorize(d, 'b', 'hjem');
-    d = importPurchase(d, pay('c', '20', 'REMA 1000'));
+    d = importPurchase(d, pay('c', '20', 'BAKERIET STORO'));
     expect(suggestionFor(d, d.purchases.find((p) => p.id === 'c')!)?.id).toBe('hjem');
   });
 

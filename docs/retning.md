@@ -32,6 +32,8 @@ Brukeren velger moduler i oppstarten («Hva vil du ha oversikt over?») og kan e
 
 Standardkategoriene i Penger er Dagligvarer, Spise ute, Transport, Hjem, Shopping, Fritid, Helse og Annet. Helse kom 26. november 2026 (#33), for apotek, lege, tannlege og trening. De som hadde appen fra før, får den som skjult kategori de kan slå på.
 
+Et nytt sted får forslag fra samme kjede (første ord i navnet), ellers fra en startliste med kjente kjeder (`src/lib/chains.ts`). Uten forslag er de tre kategoriene man har brukt mest de siste 90 dagene knapper rett i varselet. Begge kom med bygget i desember 2026 (#33).
+
 ## Det man har gjort tidligere
 
 Appen skal ikke være tom de første dagene (#36, avgjort 26. november 2026):

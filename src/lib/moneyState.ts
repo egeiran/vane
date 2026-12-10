@@ -1,5 +1,5 @@
 import { formatTime, toKey, type DateKey } from './dates';
-import { cleanMerchant, EMPTY_MONEY, isPending, mainCurrency, merchantKey, parseAmount, suggestionFor, UNKNOWN_PLACE } from './money';
+import { cleanMerchant, DEFAULT_CATEGORIES, EMPTY_MONEY, HEALTH_ID, HEALTH_NAMES, isPending, mainCurrency, merchantKey, parseAmount, suggestionFor, UNKNOWN_PLACE } from './money';
 import { moveItem, newId } from './state';
 import type { Category, ColorKey, MoneyData, Purchase, PurchasePart } from './types';
 
@@ -49,6 +49,18 @@ export type IncomingPurchase = {
 };
 
 /**
+ * Helse kom som standardkategori i desember 2026. Den som hadde kategorier fra før, får den skjult,
+ * foran Annet (eller sist), så ingenting endrer seg før man slår den på. Har man alt en kategori
+ * som heter Helse, legges ingen ny til.
+ */
+function withHealth(categories: Category[]): Category[] {
+  if (categories.some((c) => c.id === HEALTH_ID || HEALTH_NAMES.includes(c.name.trim().toLowerCase()))) return categories;
+  const health = { ...DEFAULT_CATEGORIES.find((c) => c.id === HEALTH_ID)!, hidden: true };
+  const i = categories.findIndex((c) => c.id === 'annet');
+  return i < 0 ? [...categories, health] : [...categories.slice(0, i), health, ...categories.slice(i)];
+}
+
+/**
  * Pengedataene slik de lastes fra telefonen. Alt som ble lagret før hovedvalutaen fantes, var i
  * kroner, så slike data får NOK. Bare en ny installasjon følger telefonen (`null`).
  */
@@ -57,7 +69,7 @@ export function loadMoney(persisted: unknown): MoneyData {
   return {
     ...EMPTY_MONEY,
     ...p,
-    categories: p.categories?.length ? p.categories : EMPTY_MONEY.categories,
+    categories: p.categories?.length ? withHealth(p.categories) : EMPTY_MONEY.categories,
     merchants: p.merchants ?? {},
     imported: p.imported ?? [],
     recurring: p.recurring ?? [],
@@ -154,7 +166,7 @@ export function approveSuggestion(data: MoneyData, id: string): MoneyData {
   return suggestion ? categorize(data, id, suggestion.id) : data;
 }
 
-/** Godkjenner alle forslag. Kjøp fra nye steder blir stående. */
+/** Godkjenner alle forslag: fra stedet, kjeden og startlista. Kjøp uten forslag blir stående. */
 export function approveAllSuggestions(data: MoneyData): MoneyData {
   let next = data;
   for (const p of data.purchases) if (isPending(p)) next = approveSuggestion(next, p.id);

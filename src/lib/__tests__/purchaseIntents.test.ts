@@ -4,6 +4,7 @@ import { EMPTY_MONEY } from '../money';
 import { categorize, updatePurchase } from '../moneyState';
 import {
   applyInvocation,
+  categoryOfAction,
   importFromNotification,
   INTENT_CATEGORIZE,
   INTENT_LOG,
@@ -75,5 +76,13 @@ describe('varselet', () => {
     expect(suggestedCategoryOf('purchase-suggest:dagligvarer')).toBe('dagligvarer');
     expect(suggestedCategoryOf('purchase-new')).toBeNull();
     expect(suggestedCategoryOf(undefined)).toBeNull();
+  });
+
+  it('leser kategorien på en knapp i varselet for et nytt sted', () => {
+    expect(categoryOfAction('purchase-category:dagligvarer')).toBe('dagligvarer');
+    expect(categoryOfAction('purchase-category:c_l8x2')).toBe('c_l8x2');
+    expect(categoryOfAction('purchase-category:')).toBeNull();
+    expect(categoryOfAction('purchase-pick')).toBeNull();
+    expect(categoryOfAction(undefined)).toBeNull();
   });
 });

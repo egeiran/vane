@@ -477,6 +477,7 @@ export const nb = {
     hjem: 'Hjem',
     shopping: 'Shopping',
     fritid: 'Fritid',
+    helse: 'Helse',
     annet: 'Annet',
   } as Record<string, string>,
 

@@ -72,6 +72,9 @@ export function useAppEffects() {
         syncPurchaseNative();
       }
       if (state.purchases !== prev.purchases) {
+        // Knappene i varselet (de mest brukte kategoriene) og kjedene regnes ut fra kjøpene.
+        // Ingenting sendes når det ikke er endret.
+        syncPurchaseNative();
         noteActivity();
         dismissResolvedNotifications(prev, state);
         scheduleSyncWidgets();
@@ -100,6 +103,8 @@ export function useAppEffects() {
       appState = status;
       if (status === 'active') {
         syncSett();
+        // De 90 dagene bak knappene i kjøpsvarselet flytter seg med datoen.
+        syncPurchaseNative();
         syncWidgets().finally(() => scheduleNotificationSync(0));
         // Bare når appen åpnes igjen, ikke etter en systemdialog eller Kontrollsenter.
         if (fromBackground) scheduleReviewCheck();

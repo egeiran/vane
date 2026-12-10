@@ -445,6 +445,7 @@ export const en: Strings = {
     hjem: 'Home',
     shopping: 'Shopping',
     fritid: 'Leisure',
+    helse: 'Health',
     annet: 'Other',
   },
 

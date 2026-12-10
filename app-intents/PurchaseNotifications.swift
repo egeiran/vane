@@ -7,11 +7,12 @@ internal import ExpoNotifications
 
 /// Varselet etter et kjøp, og svarene på knappene i det.
 ///
-/// Knappene («Dagligvarer ✓», «Annen kategori …», «Senere») registreres fra appen med
-/// expo-notifications (`src/lib/purchases.ts`). Svaret på forslaget tas imot her, fordi appens
-/// JavaScript ikke kjører når man svarer uten å åpne appen. Det legges i køen som
-/// `categorizePurchase`, og appen tar det neste gang den kjører. Andre svar (åpne appen) går
-/// videre til expo-notifications som vanlig.
+/// Knappene registreres fra appen med expo-notifications (`src/lib/purchases.ts`): forslaget
+/// («Dagligvarer ✓», «Annen kategori …», «Senere»), og for et nytt sted de tre kategoriene man
+/// bruker mest og «Annen kategori …». Svar med en kategori tas imot her, fordi appens JavaScript
+/// ikke kjører når man svarer uten å åpne appen. Det legges i køen som `categorizePurchase`, og
+/// appen tar det neste gang den kjører. Andre svar (åpne appen) går videre til expo-notifications
+/// som vanlig.
 ///
 /// `install()` kalles fra `AppDelegate` ved oppstart (lagt inn av
 /// `plugins/withPurchaseNotifications.js`), så svaret blir tatt imot også når appen bare startes
@@ -20,6 +21,8 @@ final class PurchaseNotifications: NotificationDelegate {
   static let newCategory = "purchase-new"
   static let suggestPrefix = "purchase-suggest:"
   static let approveAction = "purchase-approve"
+  /// Knappene med en kategori i varselet for et nytt sted: `purchase-category:<kategori-id>`.
+  static let categoryPrefix = "purchase-category:"
   static let laterAction = "purchase-later"
 
   private static let shared = PurchaseNotifications()
@@ -33,7 +36,8 @@ final class PurchaseNotifications: NotificationDelegate {
     NotificationCenterManager.shared.addDelegate(shared)
   }
 
-  /// Sender varselet for et nytt kjøp: med forslag hvis Vane kjenner stedet, ellers «Velg kategori».
+  /// Sender varselet for et nytt kjøp: med forslag hvis Vane kjenner stedet eller kjeden, ellers med
+  /// de mest brukte kategoriene som knapper.
   static func notify(purchaseId: String, amount: String, merchant: String, at date: Date) async {
     let config = PurchaseConfig.load()
     let memory = config.merchants[PurchaseText.merchantKey(merchant)]
@@ -51,16 +55,22 @@ final class PurchaseNotifications: NotificationDelegate {
       amountText = amount.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    // Forslaget: kategorien stedet fikk sist, ellers den samme kjeden (som `suggestionForPlace` i
+    // money.ts). Appen sender bare synlige kategorier, og bare kjeder den vil foreslå.
+    let suggestion = [memory?.categoryId, config.chains?[PurchaseText.chainKey(merchant)]]
+      .compactMap { $0 }
+      .first { config.categories[$0] != nil }
+
     let content = UNMutableNotificationContent()
     content.title = amountText.isEmpty ? name : "\(amountText) · \(name)"
-    if let categoryId = memory?.categoryId, let categoryName = config.categories[categoryId] {
+    if let categoryId = suggestion, let categoryName = config.categories[categoryId] {
       content.body = String(localized: "Forslag: \(categoryName). Hold inne for å svare.")
       content.categoryIdentifier = suggestPrefix + categoryId
     } else {
       content.body =
         memory == nil
-        ? String(localized: "Nytt sted. Trykk for å velge kategori.")
-        : String(localized: "Trykk for å velge kategori.")
+        ? String(localized: "Nytt sted. Hold inne for å velge kategori.")
+        : String(localized: "Hold inne for å velge kategori.")
       content.categoryIdentifier = newCategory
     }
     content.threadIdentifier = "purchases"
@@ -99,6 +109,19 @@ final class PurchaseNotifications: NotificationDelegate {
       return true
     case Self.laterAction:
       return true
+    case let action where action.hasPrefix(Self.categoryPrefix):
+      let categoryId = String(action.dropFirst(Self.categoryPrefix.count))
+      guard let purchaseId = content.userInfo["purchaseId"] as? String, !categoryId.isEmpty else {
+        return true
+      }
+      Self.finishInBackground {
+        WaitingCount.adjust(by: -1)
+        await AppIntentDispatcher.shared.dispatch(
+          name: "categorizePurchase",
+          params: ["purchaseId": .string(purchaseId), "categoryId": .string(categoryId)]
+        )
+      }
+      return true
     default:
       // Åpne appen: expo-notifications sender svaret videre til appen.
       return false
@@ -130,6 +153,9 @@ struct PurchaseConfig: Decodable {
 
   let categories: [String: String]
   let merchants: [String: Merchant]
+  /// Kjede → kategori (`PurchaseText.chainKey`), for steder appen ikke kjenner. Valgfri, så en
+  /// config lagret av en eldre versjon av appen fortsatt kan leses.
+  let chains: [String: String]?
   /// Hovedvalutaen. Valgfri, så en config lagret av en eldre versjon av appen fortsatt kan leses.
   let currency: String?
   /// Penger er slått på i appen. Valgfri som `currency`; mangler den, er Penger på.
@@ -151,7 +177,7 @@ struct PurchaseConfig: Decodable {
       let data = json.data(using: .utf8),
       let config = try? JSONDecoder().decode(PurchaseConfig.self, from: data)
     else {
-      return PurchaseConfig(categories: [:], merchants: [:], currency: nil, enabled: nil)
+      return PurchaseConfig(categories: [:], merchants: [:], chains: nil, currency: nil, enabled: nil)
     }
     return config
   }

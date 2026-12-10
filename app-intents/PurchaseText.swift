@@ -31,6 +31,19 @@ enum PurchaseText {
     return String(upper.filter { !$0.isWhitespace && !keyPunctuation.contains($0) })
   }
 
+  /// Kjeden et sted hører til (`chainKey` i money.ts): første ord i det rensede navnet, som
+  /// `merchantKey`. Unntakene der (Vipps, «The», byer som «Oslo», bare tall) trengs ikke her, fordi
+  /// de aldri er med i oppslaget appen sender (`chains` i `PurchaseConfig`).
+  ///
+  /// Samme tilfeller som testene i `src/lib/__tests__/chains.test.ts`, for eksempel:
+  /// - «KIWI 312 STORO» → KIWI, «Circle K Ring 3» → CIRCLE, «7-Eleven Majorstuen» → 7ELEVEN
+  /// - «McDonald's Storo» → MCDONALDS, «H&M Storo» → HM, «ELKJØP STORO» → ELKJØP
+  /// - «SUMUP *FUGLEN KAFFEBAR 0123456 NO» → FUGLEN
+  static func chainKey(_ raw: String) -> String {
+    let first = cleanMerchant(raw).split(separator: " ").first.map { String($0) } ?? ""
+    return merchantKey(first)
+  }
+
   /// «SUMUP *KAFE FUGLEN 0123456 NO» blir «Kafe Fuglen».
   static func cleanMerchant(_ raw: String) -> String {
     var s = raw.precomposedStringWithCompatibilityMapping
