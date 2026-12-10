@@ -15,7 +15,9 @@ Review-guide med før og etter: <lenke>
 
 Closes #N
 Closes #N
-Del av #N   <!-- når bare en del av issuet er gjort -->
+Del av #N   <!-- når bare en del av issuet er gjort, eller «Ferdig når» bare kan
+               sees på telefonen over tid (som #14: en uke). Si da i «Etter merge»
+               når issuet kan lukkes. -->
 
 ## Før merge
 1. Kjør **Actions → Bygg til iPhone** fra branchen `<branch>` og test punktene

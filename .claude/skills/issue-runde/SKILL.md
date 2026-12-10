@@ -54,7 +54,9 @@ for en runde:
   ingen konto, ingen SDK-er som samler inn data.
 
 `$SKILL` betyr mappa denne fila ligger i. Sett `SKILL=<den stien>` i skallet før
-første kommando. Skriptene ligger i `$SKILL/scripts/`: `skjermbilde.cjs` tar
+første kommando. Beholder ikke skallet variabler mellom kommandoene, setter du dem i
+hver kommando eller skriver hele stien: en `cp fil $SP/x` med tom `$SP` skriver til
+rota av containeren. Skriptene ligger i `$SKILL/scripts/`: `skjermbilde.cjs` tar
 skjermbilder av appen i nettleseren med Playwright, med faste testdata fra
 `testdata.cjs` og fast dato.
 
@@ -309,10 +311,17 @@ issuet ber om, hvilke valg som er bevisste, og hvilken diff de skal se på
 (`git diff <integrasjonsbranch>...issue/<N>-...`). `security-review` bruker
 `origin/HEAD`, som ikke finnes i en skyøkt, så si at den kan se på diffen selv.
 
+Kjører koden i en runtime vi ikke eier (widgetene i `expo-widgets`, Snarveier),
+ber du reviewen lese kilden i `node_modules` og ikke gjette. I runde tre rettet
+reviewen et forslag fra `code-review` etter å ha lest `expo-widgets`: datoen
+forslaget brukte, var ikke den det trodde.
+
 Reviewen finner nesten alltid noe. Ta den før merge, ikke etter.
 
 Rett funnene i egne commits og kjør testene på nytt. Er du uenig i et funn,
-skriver du det og hvorfor i guiden.
+skriver du det og hvorfor i guiden. Endrer rettelsene hvordan noe virker (ikke
+bare en tekst eller en test), sender du dem til en kort review til, med funnene
+og valgene dine.
 
 ### f. Merge inn i integrasjonsbranchen
 
