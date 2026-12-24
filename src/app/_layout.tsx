@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { afterPaint, Opening } from '@/components/Opening';
 import { UndoToast } from '@/components/UndoToast';
 import { useAppEffects } from '@/lib/effects';
 import { getMoney } from '@/lib/moneyStore';
@@ -29,9 +30,7 @@ export default function RootLayout() {
   const onboarded = useStore((s) => s.settings.onboarded);
   const onboarding = firstRun && !onboarded;
 
-  useEffect(() => {
-    SplashScreen.hideAsync();
-  }, []);
+  useEffect(() => afterPaint(() => SplashScreen.hide()), []);
 
   // Undersidene har den native headeren: stor tittel som krymper når man ruller, bare pil tilbake,
   // og knappene (+, Endre) til høyre. Tittel og knapper settes av skjermen selv med `ScreenHeader`.
@@ -112,6 +111,8 @@ export default function RootLayout() {
         </Stack>
         {/* «Slettet … Angre» etter en sletting, over alt annet. */}
         <UndoToast />
+        {/* Startbildet blir levende og lander i ukestripa. Ligger øverst, og tar ikke imot trykk. */}
+        <Opening />
       </ThemeProvider>
     </GestureHandlerRootView>
   );

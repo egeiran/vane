@@ -14,6 +14,10 @@ Målet er ekstra inntekt: noen tusen kroner i måneden, med en app vi er stolte 
 - **Ingen budsjett og ingen rødfarge.** Penger viser hva som har skjedd, ikke hva du burde ha gjort.
 - **Ingen konto og ingen server.** Alt ligger på telefonen og i brukerens egen iCloud. Vi kan ikke se dataene. Det er også et salgsargument: App Store-siden skal kunne si «Data Not Collected».
 
+## Åpningen
+
+Avgjort 24. desember 2026. Logoen er et lite rutenett av dager. Når appen starter på nytt, legger rutene seg på linje som en uke og løfter seg opp i ukestripa på I dag, og ruta som treffer dagen i dag, blir den mørke sirkelen. Det varer under ett sekund, og skjermen er klar under den hele tida. Fra widgetene, et varsel, i oppstarten eller med «Reduser bevegelse» på går man rett inn. Sett har sin egen åpning.
+
 ## Produktet
 
 | Del | Hva | Pris |

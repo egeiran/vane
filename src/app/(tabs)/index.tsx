@@ -60,7 +60,7 @@ export default function TodayScreen() {
         )}
       </View>
 
-      <WeekStrip today={today} selected={day} first={first} weekStart={weekStart} onSelect={pick} />
+      <WeekStrip today={today} selected={day} first={first} weekStart={weekStart} onSelect={pick} landing />
 
       <DayPager days={daysFrom(first, today)} day={day} onChange={pick} renderDay={(d) => <DayPage day={d} today={today} />} />
     </View>

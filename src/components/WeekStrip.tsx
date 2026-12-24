@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 
 import { tr } from '@/i18n';
-import { addDays, compareKeys, fromKey, relativeDayName, startOfWeek, weekdayIndex, weekStarts, type DateKey, type WeekStart } from '@/lib/dates';
+import { addDays, compareKeys, daysBetween, fromKey, relativeDayName, startOfWeek, weekdayIndex, weekStarts, type DateKey, type WeekStart } from '@/lib/dates';
 import { dayStats } from '@/lib/habits';
 import { useData } from '@/lib/store';
+import { STRIP } from '@/lib/opening';
 import { hexToRgba, useTheme } from '@/theme';
+
+import { useLandingStrip } from './Opening';
 
 type Props = {
   today: DateKey;
@@ -17,10 +20,12 @@ type Props = {
   onSelect: (day: DateKey) => void;
   /** Hvor sterk prikken under dagen er, 0–1. Uten den: hvor mye av vanene og målene som ble gjort. */
   dot?: (day: DateKey) => number | null;
+  /** For den første skjermen: her lander rutene i logoen når appen åpnes. */
+  landing?: boolean;
 };
 
-const CIRCLE = 44;
-const PAD = 10;
+const CIRCLE = STRIP.circle;
+const PAD = STRIP.pad;
 const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1);
 
 /**
@@ -29,12 +34,14 @@ const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1);
  * og stripa blar selv til uka når dagen byttes med sveip i innholdet. Alle dagene fra `first` kan
  * leses; bare i dag og i går kan endres (det sjekker skjermene selv). Dager fram i tid er grå.
  */
-export function WeekStrip({ today, selected, first, weekStart, onSelect, dot }: Props) {
+export function WeekStrip({ today, selected, first, weekStart, onSelect, dot, landing = false }: Props) {
   const [width, setWidth] = useState(0);
   const weeks = weekStarts(first, today, weekStart);
   const selWeek = Math.max(0, weeks.indexOf(startOfWeek(selected, weekStart)));
   const list = useRef<FlatList<DateKey>>(null);
   const shownWeek = useRef(selWeek);
+  const strip = useRef<ComponentRef<typeof View>>(null);
+  const waiting = useLandingStrip(strip, daysBetween(startOfWeek(today, weekStart), today), landing);
 
   // Byttes dagen (sveip i innholdet, eller «I dag»), og stripa viser en annen uke, blar den dit.
   useEffect(() => {
@@ -44,7 +51,7 @@ export function WeekStrip({ today, selected, first, weekStart, onSelect, dot }: 
   }, [selected, selWeek, width]);
 
   return (
-    <View onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} style={styles.wrap}>
+    <View ref={strip} onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} style={styles.wrap}>
       {width ? (
         <FlatList
           ref={list}
@@ -66,7 +73,7 @@ export function WeekStrip({ today, selected, first, weekStart, onSelect, dot }: 
           }}
           scrollEventThrottle={32}
           renderItem={({ item }) => (
-            <Week start={item} width={width} today={today} selected={selected} first={first} onSelect={onSelect} dot={dot} />
+            <Week start={item} width={width} today={today} selected={selected} first={first} onSelect={onSelect} dot={dot} waiting={waiting} />
           )}
         />
       ) : (
@@ -76,7 +83,7 @@ export function WeekStrip({ today, selected, first, weekStart, onSelect, dot }: 
   );
 }
 
-function Week({ start, width, today, selected, first, onSelect, dot }: Omit<Props, 'weekStart'> & { start: DateKey; width: number }) {
+function Week({ start, width, today, selected, first, onSelect, dot, waiting }: Omit<Props, 'weekStart' | 'landing'> & { start: DateKey; width: number; waiting: boolean }) {
   const t = useTheme();
   const data = useData();
   const reduced = useReducedMotion();
@@ -93,6 +100,7 @@ function Week({ start, width, today, selected, first, onSelect, dot }: Omit<Prop
             styles.pill,
             {
               backgroundColor: t.inverse,
+              opacity: waiting ? 0 : 1,
               transform: [{ translateX: PAD + col * selIndex + (col - CIRCLE) / 2 }],
               transitionProperty: 'transform',
               transitionDuration: reduced ? 0 : 260,
@@ -143,6 +151,6 @@ const styles = StyleSheet.create({
   day: { alignItems: 'center', gap: 4 },
   letter: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
   num: { width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, alignItems: 'center', justifyContent: 'center' },
-  pill: { position: 'absolute', left: 0, top: 20, width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2 },
+  pill: { position: 'absolute', left: 0, top: STRIP.top, width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2 },
   dot: { width: 5, height: 5, borderRadius: 3 },
 });
