@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DayPager } from '@/components/DayPager';
+import { DayScroll, DayTop } from '@/components/DayTop';
 import { FoodEntryRow } from '@/components/FoodEntryRow';
 import { Icon } from '@/components/Icon';
 import { appear, disappear, reflow } from '@/components/motion';
@@ -12,7 +13,7 @@ import { ProteinBar } from '@/components/ProteinBar';
 import { Card, IconButton, PrimaryButton, TextButton } from '@/components/ui';
 import { WeekStrip } from '@/components/WeekStrip';
 import { tr } from '@/i18n';
-import { daysFrom, formatLong, pickedDay, type DateKey } from '@/lib/dates';
+import { daysFrom, pickedDay, type DateKey } from '@/lib/dates';
 import { canEditFood, entriesOn, firstFoodDay, fractionOn, goalOn, mealGroups, mealName, proteinText, sumEntries } from '@/lib/food';
 import { useFoodData } from '@/lib/foodStore';
 import { weekStartOf } from '@/lib/region';
@@ -21,7 +22,7 @@ import { useToday } from '@/lib/useToday';
 import { useTheme } from '@/theme';
 
 /**
- * Mat-fanen: overskriften og ukestripa står fast, og under ligger én side per dag med protein, det man
+ * Mat-fanen: overskriften og ukestripa øverst (`DayTop`), og under ligger én side per dag med protein, det man
  * har spist per måltid, og + for å legge til. Bla sidelengs mellom dagene, som på I dag.
  */
 export default function FoodScreen() {
@@ -36,32 +37,30 @@ export default function FoodScreen() {
   const day = pickedDay(picked, today, first);
   const pick = (d: DateKey) => setPicked(d === today ? null : d);
   const editable = canEditFood(day, today);
+  const days = daysFrom(first, today);
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
-      <View style={styles.header}>
-        <Animated.View key={day} entering={FadeIn.duration(160)} style={{ gap: 2, flexShrink: 1 }}>
-          <Text style={[styles.date, { color: t.sub }]}>{formatLong(day)}</Text>
-          <Text style={[styles.title, { color: t.text }]} accessibilityRole="header">
-            {tr.food.title}
-          </Text>
-        </Animated.View>
-        {editable ? (
-          <IconButton icon="plus" label={tr.food.add} onPress={() => router.push({ pathname: '/food-log', params: { day } })} />
-        ) : (
-          <TextButton label={tr.today.backToToday} bold onPress={() => setPicked(null)} />
-        )}
-      </View>
-
-      <WeekStrip today={today} selected={day} first={first} weekStart={weekStart} onSelect={pick} dot={(d) => fractionOn(food, d)} />
-
-      <DayPager days={daysFrom(first, today)} day={day} onChange={pick} renderDay={(d) => <FoodDay day={d} today={today} />} />
+      <DayTop
+        day={day}
+        index={days.indexOf(day)}
+        title={tr.food.title}
+        action={
+          editable ? (
+            <IconButton icon="plus" label={tr.food.add} onPress={() => router.push({ pathname: '/food-log', params: { day } })} />
+          ) : (
+            <TextButton label={tr.today.backToToday} bold onPress={() => setPicked(null)} />
+          )
+        }
+        week={<WeekStrip today={today} selected={day} first={first} weekStart={weekStart} onSelect={pick} dot={(d) => fractionOn(food, d)} />}>
+        <DayPager days={days} day={day} onChange={pick} renderDay={(d, i) => <FoodDay day={d} today={today} index={i} />} />
+      </DayTop>
     </View>
   );
 }
 
 /** Én dag på Mat-fanen, med sin egen loddrette rulling. */
-function FoodDay({ day, today }: { day: DateKey; today: DateKey }) {
+function FoodDay({ day, today, index }: { day: DateKey; today: DateKey; index: number }) {
   const t = useTheme();
   const food = useFoodData();
   const editable = canEditFood(day, today);
@@ -73,7 +72,7 @@ function FoodDay({ day, today }: { day: DateKey; today: DateKey }) {
   const open = (mealId?: string) => router.push({ pathname: '/food-log', params: mealId ? { day, meal: mealId } : { day } });
 
   return (
-    <ScrollView style={{ flex: 1 }} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
+    <DayScroll index={index} contentContainerStyle={styles.content}>
       {!food.goals.length ? (
         <Card style={styles.setup}>
           <Text style={[styles.setupTitle, { color: t.text }]}>{tr.food.setupTitle}</Text>
@@ -147,15 +146,12 @@ function FoodDay({ day, today }: { day: DateKey; today: DateKey }) {
           <Icon name="chevron.right" size={14} color={t.faint} />
         </Pressable>
       </Card>
-    </ScrollView>
+    </DayScroll>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: 4, paddingBottom: 40 },
-  header: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 },
-  date: { fontSize: 15, lineHeight: 20, fontWeight: '500' },
-  title: { fontSize: 34, lineHeight: 40, fontWeight: '700', letterSpacing: -0.5 },
+  content: { paddingBottom: 40 },
   setup: { marginHorizontal: 16, marginTop: 18, padding: 20, gap: 10 },
   setupTitle: { fontSize: 19, fontWeight: '700' },
   setupText: { fontSize: 15, lineHeight: 21 },

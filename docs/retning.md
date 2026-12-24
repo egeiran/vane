@@ -18,6 +18,10 @@ Målet er ekstra inntekt: noen tusen kroner i måneden, med en app vi er stolte 
 
 Avgjort 24. desember 2026. Logoen er et lite rutenett av dager. Når appen starter på nytt, legger rutene seg på linje som en uke og løfter seg opp i ukestripa på I dag, og ruta som treffer dagen i dag, blir den mørke sirkelen. Det varer under ett sekund, og skjermen er klar under den hele tida. Fra widgetene, et varsel, i oppstarten eller med «Reduser bevegelse» på går man rett inn. Sett har sin egen åpning.
 
+## Toppen på I dag og Mat
+
+Avgjort 24. desember 2026, etter tre utkast. Når man ruller ned, glir overskriften ut sammen med innholdet, og bare uka blir stående, så man fortsatt kan bytte dag. Streken under uka vises først når noe ligger under den. Er dagen for kort til å rulle så langt, står overskriften. Valgt bort: en overskrift som bare krymper (for lite plass å vinne), og én linje uten uka (man må rulle opp for å bytte dag).
+
 ## Produktet
 
 | Del | Hva | Pris |

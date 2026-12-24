@@ -14,7 +14,7 @@ import { SettCard } from '@/components/SettCard';
 import { Card, IconButton, PrimaryButton, SectionLabel, TextButton } from '@/components/ui';
 import { WeekStrip } from '@/components/WeekStrip';
 import { tr } from '@/i18n';
-import { daysFrom, dayWhen, formatLong, inlineDayName, isoWeek, pickedDay, relativeWeekday, type DateKey } from '@/lib/dates';
+import { daysFrom, dayWhen, inlineDayName, isoWeek, pickedDay, relativeWeekday, type DateKey } from '@/lib/dates';
 import { entriesOn } from '@/lib/food';
 import { useFood } from '@/lib/foodStore';
 import { dailyHabitsOn, firstDataDay, frequencyText, isDone, restingHabitsOn, weeklyHabitsOn } from '@/lib/habits';
@@ -27,8 +27,8 @@ import { useToday } from '@/lib/useToday';
 import { useTheme } from '@/theme';
 
 /**
- * I dag: overskriften og ukestripa står fast, og under ligger én side per dag som man blar mellom
- * sidelengs. Man kan bla tilbake til den første dagen med data. Bare i dag og i går kan endres.
+ * I dag: overskriften og ukestripa øverst (`DayTop`), og under ligger én side per dag som man blar
+ * mellom sidelengs. Man kan bla tilbake til den første dagen med data. Bare i dag og i går kan endres.
  */
 export default function TodayScreen() {
   const t = useTheme();
@@ -49,12 +49,8 @@ export default function TodayScreen() {
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
       <DayTop
         index={days.indexOf(day)}
-        date={formatLong(day)}
-        title={
-          <Text style={[styles.title, { color: t.text }]} accessibilityRole="header" numberOfLines={1}>
-            {isToday ? tr.today.title : when === 'yesterday' ? tr.today.yesterdayTitle : relativeWeekday(day, today)}
-          </Text>
-        }
+        day={day}
+        title={isToday ? tr.today.title : when === 'yesterday' ? tr.today.yesterdayTitle : relativeWeekday(day, today)}
         action={
           isToday ? (
             <IconButton icon="plus" label={tr.today.newHabit} onPress={() => router.push('/habit-form')} />
@@ -62,8 +58,8 @@ export default function TodayScreen() {
             <TextButton label={tr.today.backToToday} bold onPress={() => setPicked(null)} />
           )
         }
-        strip={<WeekStrip today={today} selected={day} first={first} weekStart={weekStart} onSelect={pick} landing />}>
-        <DayPager days={days} day={day} onChange={pick} renderDay={(d) => <DayPage day={d} today={today} index={days.indexOf(d)} />} />
+        week={<WeekStrip today={today} selected={day} first={first} weekStart={weekStart} onSelect={pick} landing />}>
+        <DayPager days={days} day={day} onChange={pick} renderDay={(d, i) => <DayPage day={d} today={today} index={i} />} />
       </DayTop>
     </View>
   );
@@ -99,8 +95,6 @@ function DayPage({ day, today, index }: { day: DateKey; today: DateKey; index: n
   return (
     <DayScroll
       index={index}
-      style={{ flex: 1 }}
-      contentInsetAdjustmentBehavior="automatic"
       // Dagboken har et tekstfelt: tastaturet skal ikke dekke det, og et trykk ved siden av skal virke.
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
@@ -172,17 +166,7 @@ function DayPage({ day, today, index }: { day: DateKey; today: DateKey; index: n
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: 4, paddingBottom: 40 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 8,
-    paddingBottom: 14,
-  },
-  date: { fontSize: 15, lineHeight: 20, fontWeight: '500' },
-  title: { fontSize: 34, lineHeight: 40, fontWeight: '700', letterSpacing: -0.5 },
+  content: { paddingBottom: 40 },
   note: { fontSize: 14, lineHeight: 20, marginHorizontal: 20, marginTop: 4 },
   resting: { marginHorizontal: 4, marginTop: 2 },
   section: { paddingHorizontal: 16, paddingTop: 18, gap: 8 },

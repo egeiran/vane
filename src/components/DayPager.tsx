@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View, type FlatList as RNFlatList, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { View, type FlatList as RNFlatList, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 // Gesture Handler sin liste, så sveip på en rad (SwipeRow) og bladingen ikke slåss om samme drag.
 import { FlatList, type NativeGesture } from 'react-native-gesture-handler';
 
 import type { DateKey } from '@/lib/dates';
-
-import { hexToRgba, useTheme } from '@/theme';
 
 import { useTopPage } from './DayTop';
 import { PagerGestureContext } from './SwipeRow';
@@ -16,8 +14,8 @@ type Props = {
   days: DateKey[];
   day: DateKey;
   onChange: (day: DateKey) => void;
-  /** Innholdet for én dag, med sin egen loddrette ScrollView. */
-  renderDay: (day: DateKey) => ReactNode;
+  /** Innholdet for én dag, i en `DayScroll` med plassen i bladingen. */
+  renderDay: (day: DateKey, index: number) => ReactNode;
 };
 
 /**
@@ -29,7 +27,6 @@ type Props = {
  * uten animasjon over lengre hopp.
  */
 export function DayPager({ days, day, onChange, renderDay }: Props) {
-  const t = useTheme();
   const [width, setWidth] = useState(0);
   // Gesten til lista, så en rad som dras mot venstre (SwipeRow), går foran bladingen.
   const [gesture, setGesture] = useState<NativeGesture | null>(null);
@@ -41,15 +38,12 @@ export function DayPager({ days, day, onChange, renderDay }: Props) {
   // Siden som ligger i ro. Oppdateres når bladingen stopper, og når dagen velges utenfra.
   const shown = useRef(index);
 
+  // Toppen følger bladingen (`DayTop`).
   const page = useTopPage();
-  const track = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    page?.set(e.nativeEvent.contentOffset.x / width);
-    if (process.env.EXPO_OS === 'web') settle(e);
-  };
-
   const settle = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const x = e.nativeEvent.contentOffset.x;
     const i = Math.round(x / width);
+    page?.set(x / width);
     if (Math.abs(x - i * width) > 1 || i === shown.current) return;
     shown.current = i;
     const next = days[i];
@@ -64,7 +58,8 @@ export function DayPager({ days, day, onChange, renderDay }: Props) {
     const near = Math.abs(shown.current - index) === 1;
     shown.current = index;
     list.current?.scrollToIndex({ index, animated: near });
-  }, [index, width]);
+    if (!near) page?.set(index);
+  }, [index, width, page]);
 
   return (
     <View style={{ flex: 1 }} onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}>
@@ -89,16 +84,12 @@ export function DayPager({ days, day, onChange, renderDay }: Props) {
           // Dagen settes når bladingen har stoppet. På web finnes ikke momentum-hendelsen, så der
           // brukes rullingen (en side ligger i ro når den står helt på plass).
           onMomentumScrollEnd={process.env.EXPO_OS === 'web' ? undefined : settle}
-          onScroll={track}
+          onScroll={process.env.EXPO_OS === 'web' ? settle : (e) => page?.set(e.nativeEvent.contentOffset.x / width)}
           scrollEventThrottle={16}
-          renderItem={({ item }) => <View style={{ width, flex: 1 }}>{renderDay(item)}</View>}
+          renderItem={({ item, index: i }) => <View style={{ width, flex: 1 }}>{renderDay(item, i)}</View>}
         />
         </PagerGestureContext>
       ) : null}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  edge: { position: 'absolute', top: 0, left: 0, right: 0, height: 14, borderTopWidth: StyleSheet.hairlineWidth },
-});

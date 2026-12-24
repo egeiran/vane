@@ -1,107 +1,182 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { StyleSheet, View, type ScrollViewProps } from 'react-native';
-import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useDerivedValue, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { StyleSheet, Text, View, type ScrollViewProps } from 'react-native';
+import Animated, {
+  FadeIn,
+  interpolate,
+  scrollTo,
+  useAnimatedRef,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useDerivedValue,
+  useReducedMotion,
+  useSharedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
 
+import type { DateKey } from '@/lib/dates';
+import { formatLong } from '@/lib/dates';
+import { between, GAP, restAt, rolled, type Rolled } from '@/lib/dayTop';
 import { hexToRgba, useTheme } from '@/theme';
 
-/** UTKAST: a = overskriften krymper, b = bare uka blir igjen, c = én linje. */
-const V = (process.env.EXPO_OS === 'web' && new URLSearchParams(globalThis.location?.search).get('v')) || 'b';
-
 type Top = {
-  /** Hvor langt hver side er rullet, etter plassen i bladingen. */
-  offsets: SharedValue<Record<number, number>>;
-  /** Hvor bladingen står: 3.5 er midt mellom side 3 og 4. */
+  /** Hvor langt hver dag er rullet, etter plassen i bladingen. */
+  days: SharedValue<Record<number, Rolled>>;
+  /** Hvor bladingen står: 3.5 er midt mellom dag 3 og 4. */
   page: SharedValue<number>;
   height: number;
+  range: number;
 };
 const TopContext = createContext<Top | null>(null);
-export const useTopPage = () => useContext(TopContext)?.page;
 
+/** Høydene med vanlig skrift. De måles, så toppen passer også med stor skrift. */
 const HEAD = 84;
-const STRIP = 82;
-const ROW = 52;
+const WEEK = 82;
+/** Overskriften er tonet ut når den er skjøvet så langt, før den når klokka. */
+const FADED = 56;
 
-export function DayTop({ index, title, date, action, strip, children }: { index: number; title: ReactNode; date: string; action: ReactNode; strip: ReactNode; children: ReactNode }) {
+type Props = {
+  day: DateKey;
+  /** Plassen til dagen i bladingen. */
+  index: number;
+  title: string;
+  /** Knappen til høyre for overskriften. */
+  action: ReactNode;
+  /** Ukestripa. */
+  week: ReactNode;
+  /** Bladingen (`DayPager`), der hver dag ligger i en `DayScroll`. */
+  children: ReactNode;
+};
+
+/**
+ * Toppen på I dag og Mat. Den ligger over innholdet. Når man ruller, glir overskriften ut sammen med
+ * det, og uka blir stående, så man kan bytte dag. Streken under uka kommer først når noe ruller inn
+ * under den. Blar man til en dag som ikke er rullet, kommer overskriften fram igjen i takt med fingeren.
+ */
+export function DayTop({ day, index, title, action, week, children }: Props) {
   const t = useTheme();
-  const offsets = useSharedValue<Record<number, number>>({});
+  const days = useSharedValue<Record<number, Rolled>>({});
   const page = useSharedValue(index);
   const [head, setHead] = useState(HEAD);
-  const [week, setWeek] = useState(STRIP);
-  const range = V === 'b' ? head - 6 : V === 'a' ? head - ROW : head - ROW + week;
-  const y = useDerivedValue(() => {
-    const i = Math.floor(page.get());
-    const all = offsets.get();
-    return Math.max(0, interpolate(page.get(), [i, i + 1], [all[i] ?? 0, all[i + 1] ?? 0]));
-  });
+  const [strip, setStrip] = useState(WEEK);
+  const range = head - GAP;
+  const now = useDerivedValue(() => between(days.get(), page.get()));
 
-  const slide = useAnimatedStyle(() => ({ transform: [{ translateY: V === 'c' ? 0 : -Math.min(y.get(), range) }] }));
-  const headStyle = useAnimatedStyle(() => {
-    const p = Math.min(1, y.get() / (V === 'b' ? 56 : head - ROW));
-    return V === 'b' ? { opacity: 1 - p } : { transform: [{ translateY: V === 'a' ? Math.min(y.get(), range) : 0 }] };
-  });
-  const dateStyle = useAnimatedStyle(() => ({ opacity: V === 'b' ? 1 : interpolate(y.get(), [0, 20], [1, 0], 'clamp') }));
-  const titleStyle = useAnimatedStyle(() => {
-    if (V === 'b') return {};
-    const p = Math.min(1, y.get() / (head - ROW));
-    return { transformOrigin: 'left center', transform: [{ translateY: -24 * p }, { scale: 1 - 0.36 * p }] };
-  });
-  const actionStyle = useAnimatedStyle(() => {
-    if (V === 'b') return {};
-    const p = Math.min(1, y.get() / (head - ROW));
-    return { transform: [{ translateY: -22 * p }, { scale: 1 - 0.18 * p }] };
-  });
-  const smallDate = useAnimatedStyle(() => ({ opacity: V === 'c' ? interpolate(y.get(), [range - 40, range], [0, 1], 'clamp') : 0 }));
-  const stripStyle = useAnimatedStyle(() => (V === 'c' ? { transform: [{ translateY: -Math.min(y.get(), range) }], opacity: interpolate(y.get(), [4, 40], [1, 0], 'clamp') } : {}));
-  const cover = useAnimatedStyle(() => ({ height: head + week - Math.min(y.get(), range) }));
-  const edge = useAnimatedStyle(() => ({ opacity: interpolate(y.get(), [range, range + 14], [0, 1], 'clamp') }));
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateY: -now.get().up }] }));
+  const fade = useAnimatedStyle(() => ({ opacity: interpolate(now.get().up, [0, FADED], [1, 0], 'clamp') }));
+  const edge = useAnimatedStyle(() => ({ opacity: interpolate(now.get().under, [0, 14], [0, 1], 'clamp') }));
 
   return (
-    <TopContext value={{ offsets, page, height: head + week }}>
+    <TopContext value={{ days, page, height: head + strip, range }}>
       <View style={styles.clip}>
-        <View pointerEvents="box-none" style={styles.top}>
-          <Animated.View style={[StyleSheet.absoluteFill, { bottom: undefined, backgroundColor: t.bg }, cover]}>
-            <Animated.View pointerEvents="none" style={[styles.edge, { borderTopColor: t.separator, backgroundImage: `linear-gradient(to bottom, ${hexToRgba(t.bg, 1)}, ${hexToRgba(t.bg, 0)})` }, edge]} />
-          </Animated.View>
-          <Animated.View pointerEvents="box-none" style={slide}>
-            <Animated.View onLayout={(e) => setHead(Math.round(e.nativeEvent.layout.height))} style={[styles.head, headStyle]}>
-              <View style={{ gap: 2, flexShrink: 1 }}>
-                <Animated.Text style={[styles.date, { color: t.sub }, dateStyle]}>{date}</Animated.Text>
-                <Animated.View style={titleStyle}>{title}</Animated.View>
-              </View>
-              <Animated.Text style={[styles.small, { color: t.sub }, smallDate]}>{date}</Animated.Text>
-              <Animated.View style={actionStyle}>{action}</Animated.View>
+        <Animated.View pointerEvents="box-none" style={[styles.top, slide]}>
+          {/* Bakgrunnen går oppover også, så ingenting vises mellom uka og klokka. */}
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: t.bg }]} />
+          {/* Man kan dra i overskriften for å rulle: bare knappen tar imot trykk. */}
+          <Animated.View pointerEvents="box-none" onLayout={(e) => setHead(Math.round(e.nativeEvent.layout.height))} style={[styles.head, fade]}>
+            {/* Ny dag gir ny tekst, som tones inn. */}
+            <Animated.View key={day} pointerEvents="none" entering={FadeIn.duration(160)} style={styles.texts}>
+              <Text style={[styles.date, { color: t.sub }]}>{formatLong(day)}</Text>
+              <Text style={[styles.title, { color: t.text }]} accessibilityRole="header" numberOfLines={1}>
+                {title}
+              </Text>
             </Animated.View>
-            <Animated.View onLayout={(e) => setWeek(Math.round(e.nativeEvent.layout.height))} style={stripStyle}>
-              {strip}
-            </Animated.View>
+            {action}
           </Animated.View>
-        </View>
+          <View onLayout={(e) => setStrip(Math.round(e.nativeEvent.layout.height))}>{week}</View>
+          {/* En hårlinje, som i Kalender, og en myk toning, så innholdet går tydelig inn under uka. */}
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.edge,
+              { borderTopColor: t.separator, backgroundImage: `linear-gradient(to bottom, ${hexToRgba(t.bg, 1)}, ${hexToRgba(t.bg, 0)})` },
+              edge,
+            ]}
+          />
+        </Animated.View>
         {children}
       </View>
     </TopContext>
   );
 }
 
-/** Den loddrette rullingen til én dag. */
-export function DayScroll({ index, contentContainerStyle, ...props }: ScrollViewProps & { index: number }) {
-  const { offsets, height } = useContext(TopContext)!;
-  const onScroll = useAnimatedScrollHandler((e) => {
-    const y = e.contentOffset.y;
-    offsets.modify((all) => {
-      'worklet';
-      all[index] = y;
-      return all;
-    });
+/** For bladingen: her sier den fra hvor den står, så toppen følger med mellom dagene. */
+export function useTopPage(): SharedValue<number> | undefined {
+  return useContext(TopContext)?.page;
+}
+
+type ScrollProps = Pick<
+  ScrollViewProps,
+  'automaticallyAdjustKeyboardInsets' | 'children' | 'contentContainerStyle' | 'keyboardDismissMode' | 'keyboardShouldPersistTaps'
+> & {
+  /** Plassen til dagen i bladingen. */
+  index: number;
+};
+
+/** Den loddrette rullingen til én dag, med plass til toppen. */
+export function DayScroll({ index, contentContainerStyle, ...props }: ScrollProps) {
+  const top = useContext(TopContext);
+  if (!top) throw new Error('DayScroll må ligge i DayTop');
+  const { days, height, range } = top;
+  const reduced = useReducedMotion();
+  const ref = useAnimatedRef<Animated.ScrollView>();
+  const [view, setView] = useState(0);
+  const [content, setContent] = useState(0);
+  const folds = view > 0 && content - view >= range;
+
+  const settle = (y: number) => {
+    'worklet';
+    const to = restAt(y, folds, range);
+    if (to !== null) scrollTo(ref, 0, to, !reduced);
+  };
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      const next = rolled(e.contentOffset.y, folds, range);
+      days.modify((all) => {
+        'worklet';
+        all[index] = next;
+        return all;
+      });
+    },
+    // Slippes fingeren uten fart, kommer det ingen etterrulling.
+    onEndDrag: (e) => {
+      if (Math.abs(e.velocity?.y ?? 0) < 0.05) settle(e.contentOffset.y);
+    },
+    onMomentumEnd: (e) => settle(e.contentOffset.y),
   });
-  useEffect(() => () => offsets.set((all) => ({ ...all, [index]: 0 })), [offsets, index]);
-  return <Animated.ScrollView {...(props as object)} onScroll={onScroll} scrollEventThrottle={16} scrollIndicatorInsets={{ top: height }} contentContainerStyle={[contentContainerStyle, { paddingTop: height + 4 }]} />;
+  // Dager langt unna tas bort, og står øverst neste gang de vises.
+  useEffect(
+    () => () =>
+      days.modify((all) => {
+        'worklet';
+        delete all[index];
+        return all;
+      }),
+    [days, index]
+  );
+
+  return (
+    <Animated.ScrollView
+      {...props}
+      ref={ref}
+      style={styles.scroll}
+      contentInsetAdjustmentBehavior="automatic"
+      onScroll={onScroll}
+      scrollEventThrottle={16}
+      onLayout={(e) => setView(e.nativeEvent.layout.height)}
+      onContentSizeChange={(_, h) => setContent(h)}
+      scrollIndicatorInsets={{ top: height }}
+      contentContainerStyle={[contentContainerStyle, { paddingTop: height + 4 }]}
+    />
+  );
 }
 
 const styles = StyleSheet.create({
   clip: { flex: 1, overflow: 'hidden' },
   top: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1 },
   head: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 },
+  texts: { gap: 2, flexShrink: 1 },
   date: { fontSize: 15, lineHeight: 20, fontWeight: '500' },
-  small: { position: 'absolute', right: 76, top: 16, fontSize: 15, lineHeight: 20, fontWeight: '500' },
+  title: { fontSize: 34, lineHeight: 40, fontWeight: '700', letterSpacing: -0.5 },
   edge: { position: 'absolute', top: '100%', left: 0, right: 0, height: 14, borderTopWidth: StyleSheet.hairlineWidth },
+  scroll: { flex: 1 },
 });
