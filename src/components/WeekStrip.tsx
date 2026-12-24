@@ -77,7 +77,7 @@ export function WeekStrip({ today, selected, first, weekStart, onSelect, dot, la
           )}
         />
       ) : (
-        <View style={{ height: 72 }} />
+        <View style={{ height: 73 }} />
       )}
     </View>
   );
@@ -146,7 +146,8 @@ function Week({ start, width, today, selected, first, onSelect, dot, waiting }: 
 }
 
 const styles = StyleSheet.create({
-  wrap: { minHeight: 72 },
+  // Prikkene får luft til streken under stripa.
+  wrap: { minHeight: 82, paddingBottom: 9 },
   week: { flexDirection: 'row', paddingHorizontal: PAD },
   day: { alignItems: 'center', gap: 4 },
   letter: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
