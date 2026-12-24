@@ -7,6 +7,7 @@ import type { DateKey } from '@/lib/dates';
 
 import { hexToRgba, useTheme } from '@/theme';
 
+import { useTopPage } from './DayTop';
 import { PagerGestureContext } from './SwipeRow';
 import { tick } from './ui';
 
@@ -39,6 +40,12 @@ export function DayPager({ days, day, onChange, renderDay }: Props) {
   const index = Math.max(0, days.indexOf(day));
   // Siden som ligger i ro. Oppdateres når bladingen stopper, og når dagen velges utenfra.
   const shown = useRef(index);
+
+  const page = useTopPage();
+  const track = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    page?.set(e.nativeEvent.contentOffset.x / width);
+    if (process.env.EXPO_OS === 'web') settle(e);
+  };
 
   const settle = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const x = e.nativeEvent.contentOffset.x;
@@ -82,21 +89,12 @@ export function DayPager({ days, day, onChange, renderDay }: Props) {
           // Dagen settes når bladingen har stoppet. På web finnes ikke momentum-hendelsen, så der
           // brukes rullingen (en side ligger i ro når den står helt på plass).
           onMomentumScrollEnd={process.env.EXPO_OS === 'web' ? undefined : settle}
-          onScroll={process.env.EXPO_OS === 'web' ? settle : undefined}
-          scrollEventThrottle={process.env.EXPO_OS === 'web' ? 16 : undefined}
+          onScroll={track}
+          scrollEventThrottle={16}
           renderItem={({ item }) => <View style={{ width, flex: 1 }}>{renderDay(item)}</View>}
         />
         </PagerGestureContext>
       ) : null}
-      {/* Kanten under ukestripa: en hårlinje, som i Kalender, og en myk toning, så innholdet som
-          rulles opp, går tydelig inn under stripa i stedet for å bli kuttet. */}
-      <View
-        pointerEvents="none"
-        style={[
-          styles.edge,
-          { borderTopColor: t.separator, backgroundImage: `linear-gradient(to bottom, ${hexToRgba(t.bg, 1)}, ${hexToRgba(t.bg, 0)})` },
-        ]}
-      />
     </View>
   );
 }

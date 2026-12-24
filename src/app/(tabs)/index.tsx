@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated';
+import { StyleSheet, Text, View } from 'react-native';
+import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DayPager } from '@/components/DayPager';
+import { DayScroll, DayTop } from '@/components/DayTop';
 import { FoodCard } from '@/components/FoodCard';
 import { GoalsCard } from '@/components/GoalsCard';
 import { HabitRow, WeeklyRow } from '@/components/HabitRow';
@@ -42,33 +43,34 @@ export default function TodayScreen() {
   const pick = (d: DateKey) => setPicked(d === today ? null : d);
   const when = dayWhen(day, today);
   const isToday = when === 'today';
+  const days = daysFrom(first, today);
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
-      <View style={styles.header}>
-        {/* Ny dag gir ny tekst, som tones inn. */}
-        <Animated.View key={day} entering={FadeIn.duration(160)} style={{ gap: 2, flexShrink: 1 }}>
-          <Text style={[styles.date, { color: t.sub }]}>{formatLong(day)}</Text>
+      <DayTop
+        index={days.indexOf(day)}
+        date={formatLong(day)}
+        title={
           <Text style={[styles.title, { color: t.text }]} accessibilityRole="header" numberOfLines={1}>
             {isToday ? tr.today.title : when === 'yesterday' ? tr.today.yesterdayTitle : relativeWeekday(day, today)}
           </Text>
-        </Animated.View>
-        {isToday ? (
-          <IconButton icon="plus" label={tr.today.newHabit} onPress={() => router.push('/habit-form')} />
-        ) : (
-          <TextButton label={tr.today.backToToday} bold onPress={() => setPicked(null)} />
-        )}
-      </View>
-
-      <WeekStrip today={today} selected={day} first={first} weekStart={weekStart} onSelect={pick} landing />
-
-      <DayPager days={daysFrom(first, today)} day={day} onChange={pick} renderDay={(d) => <DayPage day={d} today={today} />} />
+        }
+        action={
+          isToday ? (
+            <IconButton icon="plus" label={tr.today.newHabit} onPress={() => router.push('/habit-form')} />
+          ) : (
+            <TextButton label={tr.today.backToToday} bold onPress={() => setPicked(null)} />
+          )
+        }
+        strip={<WeekStrip today={today} selected={day} first={first} weekStart={weekStart} onSelect={pick} landing />}>
+        <DayPager days={days} day={day} onChange={pick} renderDay={(d) => <DayPage day={d} today={today} index={days.indexOf(d)} />} />
+      </DayTop>
     </View>
   );
 }
 
 /** Én dag: mål, dagbok, vanene og maten. Har sin egen loddrette rulling. */
-function DayPage({ day, today }: { day: DateKey; today: DateKey }) {
+function DayPage({ day, today, index }: { day: DateKey; today: DateKey; index: number }) {
   const t = useTheme();
   const when = dayWhen(day, today);
   const isToday = when === 'today';
@@ -95,7 +97,8 @@ function DayPage({ day, today }: { day: DateKey; today: DateKey }) {
   const doneCount = daily.filter((h) => isDone(h, logs?.[h.id] ?? 0)).length;
 
   return (
-    <ScrollView
+    <DayScroll
+      index={index}
       style={{ flex: 1 }}
       contentInsetAdjustmentBehavior="automatic"
       // Dagboken har et tekstfelt: tastaturet skal ikke dekke det, og et trykk ved siden av skal virke.
@@ -164,7 +167,7 @@ function DayPage({ day, today }: { day: DateKey; today: DateKey }) {
           </View>
         ) : null}
       </LayoutAnimationConfig>
-    </ScrollView>
+    </DayScroll>
   );
 }
 
