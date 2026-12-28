@@ -76,7 +76,7 @@ Når en versjon er godkjent i App Store, tar ikke Apple imot flere bygg med samm
 
 ### Oppdateringer uten nytt bygg (OTA)
 
-Endringer i JavaScript-koden, også i widgetene, kan sendes rett til telefonene: **Actions → Send oppdatering → Run workflow**. Det tar et par minutter. Åpne Vane, lukk den helt og åpne den igjen, så er oppdateringen i bruk.
+Endringer i JavaScript-koden, også i widgetene, kan sendes rett til telefonene: **Actions → Send oppdatering → Run workflow**. Det tar et par minutter. Åpne Vane, lukk den helt og åpne den igjen, så er oppdateringen i bruk. Nederst i Innstillinger står det når oppdateringen som kjører, ble laget. Der kan du også hente den nyeste og ta den i bruk med en gang.
 
 Oppdateringen går til **alle** som har et bygg som passer, både fra App Store og fra TestFlight (de bruker samme kanal, `production`), uten ny gjennomgang hos Apple. Send den derfor fra `main`, etter at endringen er testet. Vil du teste en branch først, bygg den med «Bygg til iPhone» og installer fra TestFlight. Jobben advarer når den sendes fra en annen branch enn `main`.
 

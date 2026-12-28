@@ -1,8 +1,9 @@
 import { tr } from '@/i18n';
 
-import { addDays, atTime, daysBetween, formatFull, formatShort, inlineDayName, todayKey, toKey, type DateKey } from './dates';
+import { addDays, atTime, todayKey, type DateKey } from './dates';
 import { isDone, isScheduled, isWeekly, valueOn, weekCount, weeklyTarget } from './habits';
-import { showTime, weekStartOf } from './region';
+import { pastMoment } from './moment';
+import { weekStartOf } from './region';
 import type { Data, Habit, Settings } from './types';
 
 export const CATEGORY_CHECK = 'habit-check';
@@ -112,16 +113,6 @@ export function planReminders(data: Data, now: Date = new Date(), max = MAX_REMI
  * som «i dag», «i går» eller ukedagen, ellers datoen (med året hvis det ikke er i år).
  */
 export function backgroundRefillText(at: string | null, today: DateKey): string | null {
-  if (!at) return null;
-  const d = new Date(at);
-  if (Number.isNaN(d.getTime())) return null;
-  const key = toKey(d);
-  const diff = daysBetween(key, today);
-  // Et tidspunkt fram i tid (klokka er stilt tilbake) sier ingenting.
-  if (diff < 0) return null;
-  // Et år eller mer tilbake trenger året, ellers ser det nytt ut.
-  const sameYear = key.slice(0, 4) === today.slice(0, 4);
-  const day = diff <= 6 ? inlineDayName(key, today) : sameYear ? formatShort(key) : formatFull(key);
-  const time = showTime(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
-  return tr.settings.backgroundRefill(day, time);
+  const when = at ? pastMoment(new Date(at), today) : null;
+  return when && tr.settings.backgroundRefill(when.day, when.time);
 }

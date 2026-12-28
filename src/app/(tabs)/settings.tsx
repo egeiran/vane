@@ -7,6 +7,7 @@ import { Icon } from '@/components/Icon';
 import { appear, disappear, reflow } from '@/components/motion';
 import { TimeField } from '@/components/TimeField';
 import { Card, Row, SectionLabel, Segmented, SwitchRow } from '@/components/ui';
+import { VersionInfo } from '@/components/VersionInfo';
 import { tr } from '@/i18n';
 import { lastBackgroundRefill, onRefillChange } from '@/lib/backgroundRefill';
 import { currentGoal, wantsFoodReminders } from '@/lib/food';
@@ -16,7 +17,6 @@ import { useMoney } from '@/lib/moneyStore';
 import { permissionStatus, requestPermission, scheduleNotificationSync, sendTestNotification, type PermissionStatus } from '@/lib/notifications';
 import { backgroundRefillText, wantsEvening } from '@/lib/reminders';
 import { WRITE_REVIEW_URL } from '@/lib/review';
-import { appVersion } from '@/lib/reviewPrompt';
 import { useSett } from '@/lib/settStore';
 import { useStore } from '@/lib/store';
 import { useToday } from '@/lib/useToday';
@@ -302,7 +302,7 @@ export default function SettingsScreen() {
         </Card>
       </Animated.View>
 
-      <Text style={[styles.version, { color: t.sub }]}>{tr.settings.version(appVersion())}</Text>
+      <VersionInfo today={today} />
     </ScrollView>
   );
 }
@@ -315,5 +315,4 @@ const styles = StyleSheet.create({
   help: { fontSize: 14, lineHeight: 20, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14, borderTopWidth: StyleSheet.hairlineWidth },
   footnote: { fontSize: 13, lineHeight: 18, paddingHorizontal: 4 },
   block: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, gap: 10, borderTopWidth: StyleSheet.hairlineWidth },
-  version: { textAlign: 'center', fontSize: 13, marginTop: 28 },
 });

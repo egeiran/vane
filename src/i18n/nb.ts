@@ -322,6 +322,15 @@ export const nb = {
     sendTest: 'Send testvarsel',
     rateApp: 'Gi Vane en vurdering',
     version: (version: string) => `Vane · versjon ${version}`,
+    /** Når oppdateringen eller bygget som kjører, ble laget. */
+    updateFrom: (day: string, time: string) => `Oppdatering fra ${day} kl.\u00a0${time}`,
+    buildFrom: (day: string, time: string) => `Bygg fra ${day} kl.\u00a0${time}`,
+    checkUpdate: 'Se etter oppdatering',
+    checkingUpdate: 'Henter det nyeste …',
+    applyUpdate: 'Ta i bruk ny oppdatering',
+    applyUpdateHint: 'Vane starter på nytt',
+    noUpdate: 'Ingen ny oppdatering',
+    updateFailed: 'Fikk ikke sjekket. Prøv igjen',
     weekStart: 'Uka starter',
     /** Følger telefonen. Samme ord som iOS bruker. */
     phone: 'Automatisk',
