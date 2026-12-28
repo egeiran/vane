@@ -4,7 +4,7 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { tr } from '@/i18n';
 import { compareKeys, formatTime, type DateKey } from '@/lib/dates';
-import { amountText, kcalText, mealName, proteinText, visibleMeals } from '@/lib/food';
+import { amountText, foodParams, kcalText, mealName, proteinText, visibleMeals } from '@/lib/food';
 import { useFood } from '@/lib/foodStore';
 import { showTime } from '@/lib/region';
 import type { FoodEntry } from '@/lib/types';
@@ -25,7 +25,7 @@ type Props = {
 
 /**
  * Én ting i matloggen: navn, mengde og klokkeslett, og protein til høyre. Trykk for å endre. Sveip mot
- * venstre for Slett, og hold inne for Endre, Flytt til måltid, Kopier til i dag og Slett. Eldre dager
+ * venstre for Slett, og hold inne for Endre, Flytt til måltid, Kopier til i dag og Slett. En låst dag
  * kan bare kopieres til i dag.
  */
 export function FoodEntryRow({ entry: e, day, showKcal, editable, first }: Props) {
@@ -44,7 +44,7 @@ export function FoodEntryRow({ entry: e, day, showKcal, editable, first }: Props
   const guard = useSwipeGuard();
   const wasDragged = guard.wasDragged;
   const edit = () => {
-    if (!wasDragged()) router.push({ pathname: '/food-entry', params: { day, id: e.id } });
+    if (!wasDragged()) router.push({ pathname: '/food-entry', params: { ...foodParams(day, today), id: e.id } });
   };
 
   const copyToToday = () => {
@@ -98,7 +98,7 @@ export function FoodEntryRow({ entry: e, day, showKcal, editable, first }: Props
 
   return (
     <SwipeRow enabled={editable} onDelete={remove} guard={guard}>
-      <RowMenu href={{ pathname: '/food-entry', params: { day, id: e.id } }} items={items}>
+      <RowMenu href={{ pathname: '/food-entry', params: { ...(editable ? foodParams(day, today) : { day }), id: e.id } }} items={items}>
         <View>
           {editable ? (
             <Pressable

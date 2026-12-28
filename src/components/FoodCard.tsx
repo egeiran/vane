@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { tr } from '@/i18n';
 import type { DateKey } from '@/lib/dates';
-import { canEditFood, entriesOn, goalOn, sumEntries } from '@/lib/food';
+import { entriesOn, foodParams, goalOn, sumEntries } from '@/lib/food';
 import { useFood } from '@/lib/foodStore';
 import { useTheme } from '@/theme';
 
@@ -12,15 +12,14 @@ import { IconButton } from './ui';
 
 /**
  * Proteinet på I dag, under vanene: stolpen, kaloriene (hvis de vises) og + for å legge til mat.
- * Trykk på kortet åpner Mat-fanen. Eldre dager vises uten +.
+ * Trykk på kortet åpner Mat-fanen. Eldre dager vises uten +, til de er åpnet med «Rett».
  */
-export function FoodCard({ day, today }: { day: DateKey; today: DateKey }) {
+export function FoodCard({ day, today, editable }: { day: DateKey; today: DateKey; editable: boolean }) {
   const t = useTheme();
   const entries = useFood((s) => entriesOn(s, day));
   const goal = useFood((s) => goalOn(s, day));
   const showKcal = useFood((s) => s.showKcal);
   const totals = sumEntries(entries);
-  const editable = canEditFood(day, today);
 
   return (
     <View style={[styles.card, { backgroundColor: t.card }]}>
@@ -36,7 +35,7 @@ export function FoodCard({ day, today }: { day: DateKey; today: DateKey }) {
           label={tr.food.add}
           background={t.colors.fersken.soft}
           color={t.colors.fersken.ink}
-          onPress={() => router.push({ pathname: '/food-log', params: { day } })}
+          onPress={() => router.push({ pathname: '/food-log', params: foodParams(day, today) })}
         />
       ) : null}
     </View>

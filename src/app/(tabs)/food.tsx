@@ -6,16 +6,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DayPager } from '@/components/DayPager';
 import { DayScroll, DayTop } from '@/components/DayTop';
+import { FixBar, OlderActions, useFirstDay, useFixDay } from '@/components/FixDay';
 import { FoodEntryRow } from '@/components/FoodEntryRow';
 import { Icon } from '@/components/Icon';
 import { appear, disappear, reflow } from '@/components/motion';
 import { ProteinBar } from '@/components/ProteinBar';
-import { Card, IconButton, PrimaryButton, TextButton } from '@/components/ui';
+import { Card, IconButton, PrimaryButton } from '@/components/ui';
 import { WeekStrip } from '@/components/WeekStrip';
 import { tr } from '@/i18n';
 import { daysFrom, pickedDay, type DateKey } from '@/lib/dates';
-import { canEditFood, entriesOn, firstFoodDay, fractionOn, goalOn, mealGroups, mealName, proteinText, sumEntries } from '@/lib/food';
+import { entriesOn, firstFoodDay, foodParams, fractionOn, goalOn, mealGroups, mealName, proteinText, sumEntries } from '@/lib/food';
 import { useFoodData } from '@/lib/foodStore';
+import { isEditable } from '@/lib/habits';
 import { weekStartOf } from '@/lib/region';
 import { useStore } from '@/lib/store';
 import { useToday } from '@/lib/useToday';
@@ -30,46 +32,49 @@ export default function FoodScreen() {
   const insets = useSafeAreaInsets();
   const today = useToday();
   const food = useFoodData();
-  const first = firstFoodDay(food, today);
+  const first = useFirstDay(firstFoodDay(food, today));
   const weekStart = useStore((s) => weekStartOf(s.settings));
-  // Som på I dag: `null` er alltid i dag. Bare i dag og i går kan endres.
+  // Som på I dag: `null` er alltid i dag. Bare i dag og i går kan endres, og eldre dager etter «Rett».
   const [picked, setPicked] = useState<DateKey | null>(null);
   const day = pickedDay(picked, today, first);
   const pick = (d: DateKey) => setPicked(d === today ? null : d);
-  const editable = canEditFood(day, today);
+  const fix = useFixDay();
+  fix.follow(day);
+  const older = !isEditable(day, today);
+  const fixing = older && fix.fixing === day;
   const days = daysFrom(first, today);
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
+      {fixing ? <FixBar day={day} onDone={fix.stop} /> : null}
       <DayTop
         day={day}
         index={days.indexOf(day)}
         title={tr.food.title}
         action={
-          editable ? (
-            <IconButton icon="plus" label={tr.food.add} onPress={() => router.push({ pathname: '/food-log', params: { day } })} />
+          older && !fixing ? (
+            <OlderActions onFix={() => fix.start(day)} onToday={() => setPicked(null)} />
           ) : (
-            <TextButton label={tr.today.backToToday} bold onPress={() => setPicked(null)} />
+            <IconButton icon="plus" label={tr.food.add} onPress={() => router.push({ pathname: '/food-log', params: foodParams(day, today) })} />
           )
         }
         week={<WeekStrip today={today} selected={day} first={first} weekStart={weekStart} onSelect={pick} dot={(d) => fractionOn(food, d)} />}>
-        <DayPager days={days} day={day} onChange={pick} renderDay={(d, i) => <FoodDay day={d} today={today} index={i} />} />
+        <DayPager days={days} day={day} onChange={pick} renderDay={(d, i) => <FoodDay day={d} today={today} index={i} editable={isEditable(d, today) || (fixing && d === day)} />} />
       </DayTop>
     </View>
   );
 }
 
 /** Én dag på Mat-fanen, med sin egen loddrette rulling. */
-function FoodDay({ day, today, index }: { day: DateKey; today: DateKey; index: number }) {
+function FoodDay({ day, today, index, editable }: { day: DateKey; today: DateKey; index: number; editable: boolean }) {
   const t = useTheme();
   const food = useFoodData();
-  const editable = canEditFood(day, today);
 
   const totals = sumEntries(entriesOn(food, day));
   const goal = goalOn(food, day);
-  // Eldre dager viser bare måltidene der noe er logget. I dag og i går vises også de tomme.
+  // Eldre dager viser bare måltidene der noe er logget. I dag og i går, og etter «Rett», vises også de tomme.
   const groups = mealGroups(food, day).filter((g) => g.entries.length || (editable && !g.meal.hidden));
-  const open = (mealId?: string) => router.push({ pathname: '/food-log', params: mealId ? { day, meal: mealId } : { day } });
+  const open = (mealId?: string) => router.push({ pathname: '/food-log', params: { ...foodParams(day, today), ...(mealId ? { meal: mealId } : {}) } });
 
   return (
     <DayScroll index={index} contentContainerStyle={styles.content}>

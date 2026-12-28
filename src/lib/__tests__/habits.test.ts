@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { addDays, PLAN_DAYS, weekKey } from '../dates';
 import {
+  canChange,
   dailyHabitsOn,
   dayStats,
   firstDataDay,
@@ -34,7 +35,10 @@ import {
   moveHabit,
   moveItem,
   moveWeekGoal,
+  removeGoal,
   removeWeekGoal,
+  restoreGoal,
+  restoreWeekGoal,
   setValue,
   skipGoals,
   toggleGoal,
@@ -197,6 +201,25 @@ describe('retting', () => {
     expect(isEditable('2026-10-16', TODAY)).toBe(true);
     expect(isEditable('2026-10-15', TODAY)).toBe(false);
     expect(isEditable('2026-10-18', TODAY)).toBe(false);
+  });
+
+  it('«Rett» åpner en eldre dag, men aldri en dag fram i tid', () => {
+    expect(canChange(TODAY, TODAY, false)).toBe(true);
+    expect(canChange('2026-10-16', TODAY, false)).toBe(true);
+    expect(canChange('2026-10-15', TODAY, false)).toBe(false);
+    expect(canChange('2026-10-15', TODAY, true)).toBe(true);
+    expect(canChange('2026-10-18', TODAY, true)).toBe(false);
+    expect(canChange('tull', TODAY, true)).toBe(false);
+  });
+
+  it('et slettet mål kan angres, og havner der det sto', () => {
+    let d = addGoal(addGoal(EMPTY_DATA, TODAY, 'En', 'a'), TODAY, 'To', 'b');
+    d = addWeekGoal(d, '2026-10-12', 'Uka', 'u');
+    const [a] = d.goals[TODAY];
+    const [u] = d.weekGoals['2026-10-12'];
+    expect(restoreGoal(removeGoal(d, TODAY, 'a'), TODAY, a, 0)).toEqual(d);
+    expect(restoreGoal(d, TODAY, a, 0)).toEqual(d);
+    expect(restoreWeekGoal(removeWeekGoal(d, '2026-10-12', 'u'), '2026-10-12', u, 0)).toEqual(d);
   });
 
   it('mål kan settes for i dag og fram i tid, ikke for dager som har vært', () => {

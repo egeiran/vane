@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { backupJson, createBackup, readBackup, summarizeBackup } from '../backup';
 import { EMPTY_FOOD } from '../food';
-import { canEditJournal, journalOn, MAX_JOURNAL_TEXT, moodFraction, setJournalText, setMood } from '../journal';
+import { journalOn, MAX_JOURNAL_TEXT, moodFraction, setJournalText, setMood } from '../journal';
 import { EMPTY_MONEY } from '../money';
 import { wantsEvening } from '../reminders';
 import { loadData, updateSettings } from '../state';
@@ -44,13 +44,6 @@ describe('dagbok og humør', () => {
     const text = journalOn(data, TODAY)?.text ?? '';
     expect(text.startsWith('En to tre')).toBe(true);
     expect(text).toHaveLength(MAX_JOURNAL_TEXT);
-  });
-
-  it('kan bare endres i dag og i går, som vanene', () => {
-    expect(canEditJournal(TODAY, TODAY)).toBe(true);
-    expect(canEditJournal('2026-11-03', TODAY)).toBe(true);
-    expect(canEditJournal('2026-11-02', TODAY)).toBe(false);
-    expect(canEditJournal('2026-11-05', TODAY)).toBe(false);
   });
 
   it('gir svak farge for et tungt humør og ingen farge uten humør', () => {

@@ -33,7 +33,16 @@ export const toProtein = (grams: number) => Math.round(grams * PROTEIN_SCALE);
 /** Hele gram protein. */
 export const proteinGrams = (protein: number) => Math.round(protein / PROTEIN_SCALE);
 
+/** Dagene widgeten og varslene kan endre. I appen kan eldre dager åpnes med «Rett» (`canChange`). */
 export const canEditFood = isEditable;
+
+/**
+ * Dagen til matarkene (`food-log`, `food-entry`). En eldre dag kan bare åpnes der etter «Rett», og da
+ * sier `fix` fra om det. Varslene og widgeten sender den ikke, så de treffer aldri en låst dag.
+ */
+export function foodParams(day: DateKey, today: DateKey): { day: DateKey; fix?: string } {
+  return isEditable(day, today) ? { day } : { day, fix: '1' };
+}
 
 /**
  * Standardmåltidene lagres med norske navn, som standardkategoriene i Penger. Mellommåltid har ikke

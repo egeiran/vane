@@ -6,12 +6,13 @@ import { daysBetween, inlineDayName, weekdayIndex, weekKey, type DateKey, type D
 import { goalsTitle, weekGoalsOn, weekName } from '@/lib/habits';
 import { weekStartOf } from '@/lib/region';
 import { useStore } from '@/lib/store';
-import type { Goal } from '@/lib/types';
+import type { Goal, WeekGoal } from '@/lib/types';
 import { useTheme } from '@/theme';
 
 import { CheckButton } from './CheckButton';
 import { Icon } from './Icon';
-import { TextButton, tick } from './ui';
+import { IconButton, TextButton, tick } from './ui';
+import { showUndo } from './UndoToast';
 
 const NO_GOALS: Goal[] = [];
 
@@ -33,9 +34,9 @@ function cardLabel(day: DateKey, today: DateKey, when: DayWhen): string {
 
 /**
  * Dagens mål på I dag-skjermen. For i går kan målene bare hukes av, ikke endres. Eldre dager kan
- * bare leses. Mål for en dag fram i tid kan legges til og fjernes, og hukes av når dagen kommer.
+ * bare leses, men etter «Rett» (`fixing`) kan mål hukes av og slettes, ikke legges til. Mål for en dag fram i tid kan legges til og fjernes, og hukes av når dagen kommer.
  */
-export function GoalsCard({ day, today, when }: { day: DateKey; today: DateKey; when: DayWhen }) {
+export function GoalsCard({ day, today, when, fixing = false }: { day: DateKey; today: DateKey; when: DayWhen; fixing?: boolean }) {
   const isToday = when === 'today';
   const future = when === 'future';
   const canPlan = isToday || future;
@@ -48,21 +49,39 @@ export function GoalsCard({ day, today, when }: { day: DateKey; today: DateKey; 
   const weekStart = useStore((s) => weekStartOf(s.settings));
   const allWeekGoals = useStore((s) => s.weekGoals);
   const toggleWeekGoal = useStore((s) => s.toggleWeekGoal);
-  const weekGoals = weekGoalsOn({ weekGoals: allWeekGoals }, day, weekStart, when !== 'older');
+  const removeGoal = useStore((s) => s.removeGoal);
+  const restoreGoal = useStore((s) => s.restoreGoal);
+  const removeWeekGoal = useStore((s) => s.removeWeekGoal);
+  const restoreWeekGoal = useStore((s) => s.restoreWeekGoal);
+  const week = weekKey(day, weekStart);
+  const weekGoals = weekGoalsOn({ weekGoals: allWeekGoals }, day, weekStart, when !== 'older' || fixing);
+  const locked = when === 'future' || (when === 'older' && !fixing);
+  const deleteGoal = (g: Goal) => {
+    const index = goals.indexOf(g);
+    removeGoal(day, g.id);
+    showUndo(tr.common.deleted(g.text), () => restoreGoal(day, g, index));
+  };
+  const deleteWeekGoal = (g: WeekGoal) => {
+    const index = (allWeekGoals[week] ?? []).indexOf(g);
+    removeWeekGoal(week, g.id);
+    showUndo(tr.common.deleted(g.text), () => restoreWeekGoal(week, g, index));
+  };
 
   // Uka står i samme kort som dagens mål, eller i et eget når dagen ikke har noen. Tallet øverst gjelder bare dagen.
-  const week = weekGoals.length ? (
+  const weekRows = weekGoals.length ? (
     <>
       <View style={[styles.weekHeader, goals.length > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.separator }]}>
         <Text style={[styles.weekLabel, { color: t.sub }]}>{weekName(day, today, weekStart)}</Text>
         {!goals.length && canPlan ? <TextButton label={tr.common.edit} bold onPress={editWeek} /> : null}
       </View>
       {weekGoals.map((g) => (
-        <GoalRow key={g.id} goal={g} when={when} onToggle={() => toggleWeekGoal(weekKey(day, weekStart), g.id, day)} />
+        <GoalRow key={g.id} goal={g} future={future} locked={locked} onToggle={() => toggleWeekGoal(week, g.id, day)} onDelete={fixing ? () => deleteWeekGoal(g) : undefined} />
       ))}
     </>
   ) : null;
-  const weekCard = week ? <View style={[styles.card, { backgroundColor: t.card }]}>{week}</View> : null;
+  // En dag som bare kan leses, er dempet, som vanene.
+  const card = [styles.card, { backgroundColor: t.card, opacity: when === 'older' && !fixing ? 0.6 : 1 }];
+  const weekCard = weekRows ? <View style={card}>{weekRows}</View> : null;
 
   if (!goals.length) {
     // Tidligere dager uten mål viser ingenting (I dag viser ikke kortet da heller).
@@ -100,7 +119,7 @@ export function GoalsCard({ day, today, when }: { day: DateKey; today: DateKey; 
 
   const done = goals.filter((g) => g.done).length;
   return (
-    <View style={[styles.card, { backgroundColor: t.card }]}>
+    <View style={card}>
       <View style={styles.header}>
         <Text style={[styles.label, { color: t.sub }]}>{cardLabel(day, today, when)}</Text>
         <View style={styles.headerRight}>
@@ -109,27 +128,29 @@ export function GoalsCard({ day, today, when }: { day: DateKey; today: DateKey; 
         </View>
       </View>
       {goals.map((g) => (
-        <GoalRow key={g.id} goal={g} when={when} divider onToggle={() => toggleGoal(day, g.id)} />
+        <GoalRow key={g.id} goal={g} future={future} locked={locked} divider onToggle={() => toggleGoal(day, g.id)} onDelete={fixing ? () => deleteGoal(g) : undefined} />
       ))}
-      {week}
+      {weekRows}
     </View>
   );
 }
 
+type RowProps = { goal: Goal; future: boolean; locked: boolean; divider?: boolean; onToggle: () => void; onDelete?: () => void };
+
 /** Ett mål med avhuking. Fram i tid er ringen svak, og kan ikke trykkes på. */
-function GoalRow({ goal, when, divider, onToggle }: { goal: Goal; when: DayWhen; divider?: boolean; onToggle: () => void }) {
+function GoalRow({ goal, future, locked, divider, onToggle, onDelete }: RowProps) {
   const t = useTheme();
-  const future = when === 'future';
   return (
     <View style={[styles.goal, divider && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.separator }]}>
       <Text style={[styles.goalText, { color: goal.done ? t.sub : t.text }]}>{goal.text}</Text>
+      {onDelete ? <IconButton icon="xmark" label={tr.goals.remove(goal.text)} background="transparent" color={t.sub} size={36} onPress={onDelete} /> : null}
       <CheckButton
         size={30}
         done={goal.done}
         color={future ? t.faint : t.inverse}
         checkColor={t.onInverse}
         label={future ? tr.goals.notYet(goal.text) : goal.text}
-        disabled={when === 'older' || future}
+        disabled={locked}
         onPress={() => {
           tick();
           onToggle();

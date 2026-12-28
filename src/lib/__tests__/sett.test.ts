@@ -4,8 +4,8 @@ import { readBackup, backupJson, createBackup } from '../backup';
 import { EMPTY_FOOD } from '../food';
 import { valueOn } from '../habits';
 import { EMPTY_MONEY } from '../money';
-import { applySett, countsFor, readSettFile, settActive, settWorkoutsOn, type SettFile } from '../sett';
-import { addHabit, loadData, setValue, updateHabit } from '../state';
+import { applySett, countsFor, keepOwnChoice, readSettFile, settActive, settWorkoutsOn, type SettFile } from '../sett';
+import { addHabit, loadData, setValue, toggleHabit, updateHabit } from '../state';
 import type { Data, HabitInput } from '../types';
 
 const TODAY = '2026-12-09';
@@ -168,5 +168,32 @@ describe('lagrede data med Sett', () => {
     const json = JSON.parse(backupJson(createBackup(data, EMPTY_MONEY, EMPTY_FOOD, new Date(at(TODAY)))));
     json.data.habits[0].sett = { routines: 'alle' };
     expect(readBackup(JSON.stringify(json)).ok).toBe(false);
+  });
+});
+
+describe('haker man retter selv', () => {
+  const old = '2026-12-04';
+  const sett = file({ [old]: [w('w1')] });
+
+  it('settes ikke på igjen av Sett, heller ikke når man selv hadde satt dem', () => {
+    // Haken var ens egen før Sett så økta.
+    let d = applySett(setValue(withHabit(), 'h1', old, 1), sett, TODAY);
+    expect(d.settMarks).toEqual({});
+    d = keepOwnChoice(toggleHabit(d, 'h1', old), 'h1', old, TODAY);
+    expect(valueOn(applySett(d, sett, TODAY), 'h1', old)).toBe(0);
+  });
+
+  it('blir stående når man setter dem på selv og økta slettes', () => {
+    let d = applySett(withHabit(), sett, TODAY);
+    expect(d.settMarks).toEqual({ [old]: ['h1'] });
+    for (let i = 0; i < 2; i++) d = keepOwnChoice(toggleHabit(d, 'h1', old), 'h1', old, TODAY);
+    expect(valueOn(applySett(d, file({}), TODAY), 'h1', old)).toBe(1);
+  });
+
+  it('gjelder ikke i dag, der økta kan komme senere, og ikke vaner uten Sett', () => {
+    const d = withHabit();
+    expect(keepOwnChoice(d, 'h1', TODAY, TODAY)).toBe(d);
+    const plain = withHabit(check({ sett: undefined }));
+    expect(keepOwnChoice(plain, 'h1', old, TODAY)).toBe(plain);
   });
 });

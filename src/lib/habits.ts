@@ -192,10 +192,22 @@ export function summaryText(s: PeriodSummary): string {
   }
 }
 
-/** Bare i dag og i går kan endres. */
+/**
+ * Bare i dag og i går kan endres fra widgetene, varslene og uten videre i appen. En eldre dag kan
+ * endres etter «Rett» (se `canChange`).
+ */
 export function isEditable(day: DateKey, today: DateKey): boolean {
   const diff = daysBetween(day, today);
   return diff === 0 || diff === 1;
+}
+
+/**
+ * Kan dagen endres nå? I dag og i går alltid, og en eldre dag når den er åpnet med «Rett» (`fixing`).
+ * Aldri en dag fram i tid. `day` kan komme fra en lenke.
+ */
+export function canChange(day: string, today: DateKey, fixing: boolean): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  return isEditable(day, today) || (fixing && compareKeys(day, today) < 0);
 }
 
 /** Vanen gjelder alle dager i uka (hver dag, eller alle sju dagene valgt). */

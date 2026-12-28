@@ -137,6 +137,20 @@ export function moveGoal(data: Data, from: DateKey, to: DateKey, id: string): Da
   return { ...next, goals: { ...next.goals, [to]: [...(next.goals[to] ?? []), goal] } };
 }
 
+/** Setter et slettet mål tilbake der det sto («Angre»). */
+function insert<T extends Goal>(list: T[] | undefined, goal: T, index: number): T[] {
+  const l = list ?? [];
+  return l.some((g) => g.id === goal.id) ? l : [...l.slice(0, index), goal, ...l.slice(index)];
+}
+
+export function restoreGoal(data: Data, day: DateKey, goal: Goal, index: number): Data {
+  return { ...data, goals: { ...data.goals, [day]: insert(data.goals[day], goal, index) } };
+}
+
+export function restoreWeekGoal(data: Data, week: DateKey, goal: WeekGoal, index: number): Data {
+  return setWeek(data, week, insert(data.weekGoals[week], goal, index));
+}
+
 /** Ny liste for én uke. En tom uke tas bort. */
 function setWeek(data: Data, week: DateKey, list: WeekGoal[]): Data {
   const weekGoals = { ...data.weekGoals };

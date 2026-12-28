@@ -129,6 +129,22 @@ export function applySett(data: Data, file: SettFile, today: DateKey): Data {
   return next === data && marks === data.settMarks ? data : { ...next, settMarks: marks };
 }
 
+/**
+ * Etter at brukeren har huket av eller tatt bort haken på en dag som har vært: tar man den bort, skal
+ * Sett ikke sette den på igjen, også når det var en selv som satte den. Setter man den på, er den ens
+ * egen, og blir stående om økta slettes. I dag gjelder ikke dette: da kan økta komme senere.
+ */
+export function keepOwnChoice(data: Data, habitId: string, day: DateKey, today: DateKey): Data {
+  const habit = data.habits.find((h) => h.id === habitId);
+  if (!habit?.sett || compareKeys(day, today) >= 0) return data;
+  const others = (data.settMarks[day] ?? []).filter((id) => id !== habitId);
+  const marks = valueOn(data, habitId, day) < 1 ? [...others, habitId] : others;
+  const settMarks = { ...data.settMarks };
+  if (marks.length) settMarks[day] = marks;
+  else delete settMarks[day];
+  return { ...data, settMarks };
+}
+
 /** Øktene fra Sett en dag. */
 export const settWorkoutsOn = (file: SettFile | null, day: DateKey): SettWorkout[] => file?.days[day] ?? [];
 

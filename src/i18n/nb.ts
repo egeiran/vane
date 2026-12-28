@@ -71,8 +71,8 @@ export const nb = {
     monthYear: (month: string, year: string) => `${month} ${year}`,
     week: (n: number) => `uke ${n}`,
     at: (time: string) => `kl. ${time}`,
-    /** Ukestripa: en eldre dag kan åpnes, men ikke endres. */
-    readOnly: (day: string) => `${day}, kan bare leses`,
+    /** Ukestripa: en eldre dag kan leses, og endres etter «Rett». */
+    readOnly: (day: string) => `${day}, låst`,
     /** Inne i en setning: «Ikke i dag», «Ikke fredag». */
     todayInline: 'i dag',
     yesterdayInline: 'i går',
@@ -119,6 +119,12 @@ export const nb = {
     yesterdayTitle: 'I går',
     newHabit: 'Ny vane',
     backToToday: 'Til i dag',
+    /** Knappen på en eldre dag, som ellers er låst. */
+    fix: 'Rett',
+    fixLabel: 'Rett denne dagen',
+    /** Linja øverst mens en eldre dag er åpen: «Du retter fredag 18. desember». `day` er `formatLong`. */
+    fixing: 'Du retter ',
+    fixingDay: (day: string) => day.toLowerCase(),
     emptyTitle: 'Ingen vaner ennå',
     emptyText: 'Start med én liten ting du vil gjøre hver dag. Du kan alltid legge til flere senere.',
     addFirst: 'Legg til en vane',
@@ -701,8 +707,8 @@ export const nb = {
     entryTitle: 'Endre',
     entryMissing: 'Føringen finnes ikke lenger',
     entryMissingText: 'Den kan ha blitt slettet.',
-    entryLocked: 'Denne dagen kan ikke endres',
-    entryLockedText: 'Bare i dag og i går kan endres. Eldre dager kan leses på Mat-fanen.',
+    entryLocked: 'Denne dagen er låst',
+    entryLockedText: 'Bla til dagen på Mat-fanen og trykk «Rett» for å endre den.',
     time: 'Klokkeslett',
     deleteEntry: 'Slett',
     moveToMeal: 'Flytt til måltid',

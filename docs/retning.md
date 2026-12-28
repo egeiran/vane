@@ -46,16 +46,16 @@ Et nytt sted får forslag fra samme kjede (første ord i navnet), ellers fra en 
 
 Appen skal ikke være tom de første dagene (#36, avgjort 26. november 2026):
 - Når en vane lages, i oppstarten eller i «Ny vane», kan man merke dagene man har gjort den tidligere, i en kalender som blar så langt bakover man vil. Vanen regnes fra den første merkede dagen, og dager uten merke etter det telles som ikke gjort. Tellevaner telles opp med ett trykk om gangen.
-- Etterpå gjelder regelen om at bare i dag og i går kan endres, som før. Kalenderen er et unntak bare når vanen lages.
+- Etterpå kan i dag og i går endres som før, og eldre dager med «Rett». Kalenderen er bare for når vanen lages.
 - I oppstarten kan Penger fylles med en kontoutskrift fra nettbanken (CSV). Steget «Hvordan vil du få inn kjøpene?» viser Apple Pay, nettbanken og for hånd.
 
 ## Planlegging og retting
 
-Avgjort 28. desember 2026. Sendes i små deler. Laget: mål for en dag fram, «Ta med til i dag» og mål for uka.
+Avgjort og laget 28. desember 2026.
 
 - **Fram i tid (#40):** små mål for en dag, opptil et år fram, og mål for uka uten fast dag. De hukes av når dagen eller uka kommer. Målene for uka står i samme kort som dagens mål, telles for seg og vises på dagen de ble gjort. De er ikke i widgetene ennå. Vaner kan ikke hukes av på forhånd, så en dag fram i tid viser dem i én kort linje under målene. Det skal være små mål, ikke en gjøremålsliste med forfalte oppgaver.
 - **Det man ikke rakk:** Vane spør dagen etter, eller første dag i den nye uka, om målet skal tas med videre. Da flyttes det. Ingenting flyttes av seg selv, og spørsmålet er borte dagen etter.
-- **Bakover (#41):** en eldre dag er låst til man trykker «Rett». Da kan vaner, dagbok og mat endres, og mål kan hukes av og slettes, men ikke legges til. En vane vises bare fra dagen den ble laget. Til dette er laget, gjelder regelen om bare i dag og i går.
+- **Bakover (#41):** en eldre dag er låst til man trykker «Rett». En sandfarget linje øverst sier hvilken dag man retter, og dagen låses når man trykker «Ferdig» eller går til en annen dag. Da kan vaner, dagbok og mat endres, og mål kan hukes av og slettes, men ikke legges til. En vane vises bare fra dagen den ble laget. Tar man bort en hake Sett har satt, setter ikke Sett den på igjen. Widgetene og varslene kan fortsatt bare endre i dag og i går.
 
 ## Koblinger
 
@@ -126,7 +126,7 @@ Faste utgifter (#21) ble også gjort tidligere, 9. november 2026. De er en egen 
 Mat (#28) ble lagt til 13. november 2026, som en egen modul med fane. Den er laget for å få i seg nok protein, og følger de samme prinsippene som resten av appen:
 - Protein har et fast mål i gram. Kalorier har ingen mål, bare en sum som kan skjules.
 - Ingen snitt, ingen streaks og ingen rødfarge.
-- Som for vanene kan bare i dag og i går endres.
+- Som for vanene kan i dag og i går endres, og eldre dager med «Rett».
 - Varslene er av som standard.
 - En protein-widget kommer med bygget i desember 2026 (#34). Den følger måltidet og logger med ett trykk. Snarveier og Apple Helse kommer senere. Avgjort 10. desember 2026: widgeten har én tilstand og ingen oppføring for i morgen, fordi iOS tegner en oppføring bare én gang og et trykk bare lagres i den som vises. Måltidet bytter derfor når iOS tegner den på nytt, litt etter måltidsskiftet. Dagsskiftet tar widgeten selv, uten å miste trykk fra dagen før.
 

@@ -3,22 +3,20 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { tr } from '@/i18n';
 import { weekdayIndex, type DateKey, type DayWhen } from '@/lib/dates';
-import { canEditJournal, journalOn, MAX_JOURNAL_TEXT, MOODS } from '@/lib/journal';
+import { journalOn, MAX_JOURNAL_TEXT, MOODS } from '@/lib/journal';
 import { useStore } from '@/lib/store';
-import { useToday } from '@/lib/useToday';
 import { shade, useTheme } from '@/theme';
 
 import { tick } from './ui';
 
 /**
- * Dagboken på I dag: ett humør og én setning. I dag og i går kan endres, som vanene. Ingen tall,
+ * Dagboken på I dag: ett humør og én setning. I dag og i går kan endres, og eldre dager
+ * etter «Rett», som vanene (`editable`). Ingen tall,
  * ingen trend og ingen ros. Teksten lagres litt etter at man har sluttet å skrive, når feltet
  * mister fokus, og når kortet forsvinner, så ikke hvert tastetrykk lagrer alle dataene.
  */
-export function JournalCard({ day, when }: { day: DateKey; when: DayWhen }) {
+export function JournalCard({ day, when, editable }: { day: DateKey; when: DayWhen; editable: boolean }) {
   const t = useTheme();
-  const today = useToday();
-  const editable = canEditJournal(day, today);
   const entry = useStore((s) => journalOn(s, day));
   const setMood = useStore((s) => s.setMood);
   const setText = useStore((s) => s.setJournalText);

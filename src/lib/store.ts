@@ -2,12 +2,12 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { useShallow } from 'zustand/react/shallow';
 
-import type { DateKey } from './dates';
+import { toKey, type DateKey } from './dates';
 import { kvStorage } from './kvStorage';
 import * as J from './journal';
-import { applySett, type SettFile } from './sett';
+import { applySett, keepOwnChoice, type SettFile } from './sett';
 import * as S from './state';
-import { EMPTY_DATA, type Data, type HabitInput, type Mood, type Settings } from './types';
+import { EMPTY_DATA, type Data, type Goal, type HabitInput, type Mood, type Settings, type WeekGoal } from './types';
 
 type Actions = {
   addHabit: (input: HabitInput, today: DateKey) => string;
@@ -22,6 +22,9 @@ type Actions = {
   addGoal: (day: DateKey, text: string) => void;
   toggleGoal: (day: DateKey, id: string) => void;
   removeGoal: (day: DateKey, id: string) => void;
+  /** «Angre» etter `removeGoal`. */
+  restoreGoal: (day: DateKey, goal: Goal, index: number) => void;
+  restoreWeekGoal: (week: DateKey, goal: WeekGoal, index: number) => void;
   /** «Ta med til i dag»: flytter et mål som ikke ble gjort. */
   moveGoal: (from: DateKey, to: DateKey, id: string) => void;
   /** Mål for uka. `week` er mandagen i uka (`weekKey`). */
@@ -64,13 +67,15 @@ export const useStore = create<Store>()(
         updateHabit: (id, input) => apply((d) => S.updateHabit(d, id, input)),
         deleteHabit: (id) => apply((d) => S.deleteHabit(d, id)),
         moveHabit: (id, to) => apply((d) => S.moveHabit(d, id, to)),
-        toggle: (habitId, day) => apply((d) => S.toggleHabit(d, habitId, day)),
+        toggle: (habitId, day) => apply((d) => keepOwnChoice(S.toggleHabit(d, habitId, day), habitId, day, toKey(new Date()))),
         increment: (habitId, day, delta) => apply((d) => S.incrementHabit(d, habitId, day, delta)),
         setValue: (habitId, day, value) => apply((d) => S.setValue(d, habitId, day, value)),
         complete: (habitId, day) => apply((d) => S.completeHabit(d, habitId, day)),
         addGoal: (day, text) => apply((d) => S.addGoal(d, day, text)),
         toggleGoal: (day, id) => apply((d) => S.toggleGoal(d, day, id)),
         removeGoal: (day, id) => apply((d) => S.removeGoal(d, day, id)),
+        restoreGoal: (day, goal, index) => apply((d) => S.restoreGoal(d, day, goal, index)),
+        restoreWeekGoal: (week, goal, index) => apply((d) => S.restoreWeekGoal(d, week, goal, index)),
         moveGoal: (from, to, id) => apply((d) => S.moveGoal(d, from, to, id)),
         addWeekGoal: (week, text) => apply((d) => S.addWeekGoal(d, week, text)),
         toggleWeekGoal: (week, id, day) => apply((d) => S.toggleWeekGoal(d, week, id, day)),

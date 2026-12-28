@@ -12,11 +12,10 @@ import { Sheet } from '@/components/Sheet';
 import { Icon } from '@/components/Icon';
 import { Card, Chip, IconButton, PrimaryButton, SectionLabel, TextButton, tick } from '@/components/ui';
 import { tr } from '@/i18n';
-import { dayWhen, relativeWeekday, type DateKey } from '@/lib/dates';
+import { dayWhen, formatShort, relativeWeekday, type DateKey } from '@/lib/dates';
 import {
   amountText,
-  canEditFood,
-  decimalInput,
+    decimalInput,
   entryTime,
   mealById,
   mealName,
@@ -33,6 +32,7 @@ import {
 } from '@/lib/food';
 import { dishItem, foodItem, itemForRef, itemNutrients, suggestionEntry, tableItem, type LogItem } from '@/lib/foodItems';
 import { foodHome, useFood, useFoodData } from '@/lib/foodStore';
+import { canChange } from '@/lib/habits';
 import { search, tableFoods } from '@/lib/matvaretabellen';
 import type { Amount, FoodRef, Nutrients } from '@/lib/types';
 import { useToday } from '@/lib/useToday';
@@ -53,9 +53,9 @@ export default function FoodLogScreen() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const today = useToday();
-  const params = useLocalSearchParams<{ day?: string; meal?: string }>();
+  const params = useLocalSearchParams<{ day?: string; meal?: string; fix?: string }>();
   // Dagen ligger fast mens arket er åpent, også over midnatt, så «Angre» alltid treffer riktig dag.
-  const [day] = useState<DateKey>(() => (params.day && canEditFood(params.day, today) ? params.day : today));
+  const [day] = useState<DateKey>(() => (params.day && canChange(params.day, today, params.fix === '1') ? params.day : today));
   const data = useFoodData();
   const addEntry = useFood((s) => s.addEntry);
   const removeEntry = useFood((s) => s.removeEntry);
@@ -119,7 +119,7 @@ export default function FoodLogScreen() {
   const table = q ? search(tableFoods(), q, 40).map((f) => tableItem(data, f)) : [];
   const often = q ? [] : suggestions(data, mealId, today);
 
-  const title = when === 'today' ? tr.food.logTitle : `${tr.food.logTitle} · ${relativeWeekday(day, today)}`;
+  const title = when === 'today' ? tr.food.logTitle : `${tr.food.logTitle} · ${when === 'older' ? formatShort(day) : relativeWeekday(day, today)}`;
 
   return (
     <Sheet>

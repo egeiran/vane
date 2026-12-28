@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DayPager } from '@/components/DayPager';
 import { DayScroll, DayTop } from '@/components/DayTop';
+import { FixBar, OlderActions, useFirstDay, useFixDay } from '@/components/FixDay';
 import { FoodCard } from '@/components/FoodCard';
 import { GoalsCard } from '@/components/GoalsCard';
 import { HabitRow, WeeklyRow } from '@/components/HabitRow';
@@ -30,13 +31,13 @@ import { useTheme } from '@/theme';
 /**
  * I dag: overskriften og ukestripa øverst (`DayTop`), og under ligger én side per dag som man blar
  * mellom sidelengs. Man kan bla tilbake til den første dagen med data, og et år fram for å planlegge.
- * Bare i dag og i går kan endres. Dager fram i tid har bare målene, som hukes av når dagen kommer.
+ * Bare i dag og i går kan endres, og eldre dager etter «Rett». Dager fram i tid har bare målene, som hukes av når dagen kommer.
  */
 export default function TodayScreen() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const today = useToday();
-  const first = useStore((s) => firstDataDay(s, today));
+  const first = useFirstDay(useStore((s) => firstDataDay(s, today)));
   const weekStart = useStore((s) => weekStartOf(s.settings));
   // `null` er alltid i dag, også når appen har ligget i bakgrunnen over midnatt (for eksempel når
   // kveldsvarselet åpner den). Andre dager velges i ukestripa eller med sveip.
@@ -45,13 +46,17 @@ export default function TodayScreen() {
   if (picked === today) setPicked(null);
   const last = addDays(today, PLAN_DAYS);
   const day = pickedDay(picked, today, first, last);
+  const fix = useFixDay();
+  fix.follow(day);
   const pick = (d: DateKey) => setPicked(d === today ? null : d);
   const when = dayWhen(day, today);
   const isToday = when === 'today';
+  const fixing = when === 'older' && fix.fixing === day;
   const days = daysFrom(first, last);
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
+      {fixing ? <FixBar day={day} onDone={fix.stop} /> : null}
       <DayTop
         index={days.indexOf(day)}
         day={day}
@@ -59,23 +64,26 @@ export default function TodayScreen() {
         action={
           isToday ? (
             <IconButton icon="plus" label={tr.today.newHabit} onPress={() => router.push('/habit-form')} />
+          ) : fixing ? null : when === 'older' ? (
+            <OlderActions onFix={() => fix.start(day)} onToday={() => setPicked(null)} />
           ) : (
             <TextButton label={tr.today.backToToday} bold onPress={() => setPicked(null)} />
           )
         }
         week={<WeekStrip today={today} selected={day} first={first} last={last} weekStart={weekStart} onSelect={pick} landing />}>
-        <DayPager days={days} day={day} onChange={pick} renderDay={(d, i) => (compareKeys(d, today) > 0 ? <PlanPage day={d} today={today} index={i} /> : <DayPage day={d} today={today} index={i} />)} />
+        <DayPager days={days} day={day} onChange={pick} renderDay={(d, i) => (compareKeys(d, today) > 0 ? <PlanPage day={d} today={today} index={i} /> : <DayPage day={d} today={today} index={i} fixing={fixing && d === day} />)} />
       </DayTop>
     </View>
   );
 }
 
 /** Én dag: mål, dagbok, vanene og maten. Har sin egen loddrette rulling. */
-function DayPage({ day, today, index }: { day: DateKey; today: DateKey; index: number }) {
+function DayPage({ day, today, index, fixing }: { day: DateKey; today: DateKey; index: number; fixing: boolean }) {
   const t = useTheme();
   const when = dayWhen(day, today);
   const isToday = when === 'today';
-  const editable = when !== 'older';
+  // En eldre dag er låst til man trykker «Rett».
+  const editable = when !== 'older' || fixing;
 
   const habits = useStore((s) => s.habits);
   const journalModule = useStore((s) => s.settings.modules.journal);
@@ -109,7 +117,7 @@ function DayPage({ day, today, index }: { day: DateKey; today: DateKey; index: n
       <LayoutAnimationConfig skipEntering>
         {isToday || hasGoals ? (
           <View style={styles.section}>
-            <GoalsCard day={day} today={today} when={when} />
+            <GoalsCard day={day} today={today} when={when} fixing={fixing} />
             {isToday ? <LeftoverGoals today={today} /> : null}
           </View>
         ) : null}
@@ -118,7 +126,7 @@ function DayPage({ day, today, index }: { day: DateKey; today: DateKey; index: n
             kan den fortsatt skrives i; eldre dager viser den bare når noe er skrevet. */}
         {journalModule && (editable || hasJournal) ? (
           <View style={styles.section}>
-            <JournalCard day={day} when={when} />
+            <JournalCard day={day} when={when} editable={editable} />
           </View>
         ) : null}
 
@@ -163,7 +171,7 @@ function DayPage({ day, today, index }: { day: DateKey; today: DateKey; index: n
         {/* Mat er en modul. Er den av, er kortet borte, men det som er logget, ligger der. */}
         {foodOn && (editable || hasFood) ? (
           <View style={styles.section}>
-            <FoodCard day={day} today={today} />
+            <FoodCard day={day} today={today} editable={editable} />
           </View>
         ) : null}
       </LayoutAnimationConfig>

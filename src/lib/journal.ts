@@ -1,9 +1,9 @@
-import { addDays, type DateKey } from './dates';
+import type { DateKey } from './dates';
 import type { Data, JournalEntry, Mood } from './types';
 
 /**
- * Dagbok og humør: én setning og ett humør per dag. Ren logikk. Som for vanene kan bare i dag og
- * i går endres (se «Åpne spørsmål» i docs/retning.md). Ingen snitt, ingen trend og ingen vurdering:
+ * Dagbok og humør: én setning og ett humør per dag. Ren logikk. I dag og i går kan endres, og
+ * eldre dager etter «Rett», som vanene (`canChange`). Ingen snitt, ingen trend og ingen vurdering:
  * Vane viser hva man skrev, ikke hva det betyr.
  */
 
@@ -17,8 +17,6 @@ export const isMood = (v: unknown): v is Mood => v === 1 || v === 2 || v === 3 |
 export function journalOn(data: Pick<Data, 'journal'>, day: DateKey): JournalEntry | undefined {
   return Object.prototype.hasOwnProperty.call(data.journal, day) ? data.journal[day] : undefined;
 }
-
-export const canEditJournal = (day: DateKey, today: DateKey) => day === today || day === addDays(today, -1);
 
 /** En dag uten humør og uten tekst har ingen oppføring. */
 function put(data: Data, day: DateKey, entry: JournalEntry): Data {

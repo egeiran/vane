@@ -11,9 +11,10 @@ import { Field } from '@/components/Field';
 import { TimeField } from '@/components/TimeField';
 import { Card, Chip, Row, TextButton } from '@/components/ui';
 import { tr } from '@/i18n';
-import { canEditFood, decimalInput, entriesOn, mealById, mealName, parseKcal, parseProtein, PROTEIN_SCALE, visibleMeals } from '@/lib/food';
+import { decimalInput, entriesOn, mealById, mealName, parseKcal, parseProtein, PROTEIN_SCALE, visibleMeals } from '@/lib/food';
 import { itemForRef, itemNutrients } from '@/lib/foodItems';
 import { foodHome, useFood, useFoodData } from '@/lib/foodStore';
+import { canChange } from '@/lib/habits';
 import type { Amount } from '@/lib/types';
 import { useToday } from '@/lib/useToday';
 import { useTheme } from '@/theme';
@@ -28,7 +29,7 @@ export default function FoodEntryScreen() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const today = useToday();
-  const { day = today, id } = useLocalSearchParams<{ day?: string; id?: string }>();
+  const { day = today, id, fix } = useLocalSearchParams<{ day?: string; id?: string; fix?: string }>();
   const data = useFoodData();
   const updateEntry = useFood((s) => s.updateEntry);
   const removeEntry = useFood((s) => s.removeEntry);
@@ -53,7 +54,7 @@ export default function FoodEntryScreen() {
 
   // Slettet, eller en dag som ikke kan endres lenger (for eksempel åpnet fra et gammelt varsel).
   if (deleted) return <View style={{ flex: 1, backgroundColor: t.bg }} />;
-  if (!entry || !canEditFood(day, today)) {
+  if (!entry || !canChange(day, today, fix === '1')) {
     return (
       <View style={[styles.missing, { backgroundColor: t.bg }]}>
         <Text style={[styles.missingTitle, { color: t.text }]}>{entry ? tr.food.entryLocked : tr.food.entryMissing}</Text>
