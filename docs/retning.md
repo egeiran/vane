@@ -12,7 +12,7 @@ Målet er ekstra inntekt: noen tusen kroner i måneden, med en app vi er stolte 
 
 - **Ingen streaks, poeng eller feiring.** Ingen rekker, merker eller konfetti, heller ikke for å selge mer.
 - **Ingen budsjett og ingen rødfarge.** Penger viser hva som har skjedd, ikke hva du burde ha gjort.
-- **Ingen konto og ingen server.** Alt ligger på telefonen og i brukerens egen iCloud. Vi kan ikke se dataene. Det er også et salgsargument: App Store-siden skal kunne si «Data Not Collected».
+- **Ingen konto og ingen server.** (Kan bli vurdert på nytt for Vane på nett, se «Plattform».) Alt ligger på telefonen og i brukerens egen iCloud. Vi kan ikke se dataene. Det er også et salgsargument: App Store-siden skal kunne si «Data Not Collected».
 
 ## Åpningen
 
@@ -27,7 +27,7 @@ Avgjort 24. desember 2026, etter tre utkast. Når man ruller ned, glir overskrif
 | Del | Hva | Pris |
 | --- | --- | --- |
 | Vaner | Daglige og ukentlige vaner, dagens mål, oversikt, påminnelser, widgets | Gratis opptil 3 vaner, ubegrenset med Vane+ |
-| Penger | Kjøp lagt inn for hånd, kategorier, månedssum, søk, import fra nettbanken (CSV) | Gratis (bankimporten avgjøres i #13, anbefalt gratis) |
+| Penger | Kjøp lagt inn for hånd, kategorier, månedssum, søk, import fra nettbanken (CSV) | Gratis (bankimporten avgjøres i #12, anbefalt gratis) |
 | Penger: Apple Pay | Automatiseringen i Snarveier med varsel, kategoriforslag og kategoriknapper i varselet | Vane+ |
 | Dagbok og humør | En setning og et humør per dag, vist i Oversikt | Gratis |
 | Apple Helse | Skritt, søvn, trening og lignende huker av vaner automatisk | Vane+ |
@@ -49,7 +49,25 @@ Appen skal ikke være tom de første dagene (#36, avgjort 26. november 2026):
 - Etterpå gjelder regelen om at bare i dag og i går kan endres, som før. Kalenderen er et unntak bare når vanen lages.
 - I oppstarten kan Penger fylles med en kontoutskrift fra nettbanken (CSV). Steget «Hvordan vil du få inn kjøpene?» viser Apple Pay, nettbanken og for hånd.
 
+## Planlegging og retting
+
+Avgjort 28. desember 2026. Ikke laget ennå.
+
+- **Fram i tid (#40):** små mål for en dag, så langt fram man vil, og mål for uka uten fast dag. De hukes av når dagen eller uka kommer. Vaner kan ikke hukes av på forhånd. Det skal være små mål, ikke en gjøremålsliste med forfalte oppgaver.
+- **Det man ikke rakk:** Vane spør neste morgen, eller første dag i den nye uka, om målet skal tas med videre. Ingenting flyttes av seg selv.
+- **Bakover (#41):** en eldre dag er låst til man trykker «Rett». Da kan vaner, dagbok og mat endres, og mål kan hukes av og slettes, men ikke legges til. En vane vises bare fra dagen den ble laget. Til dette er laget, gjelder regelen om bare i dag og i går.
+
+## Koblinger
+
+Avgjort 28. desember 2026. Alt samles i #43, og tas én del om gangen.
+
+- **Google Kalender** leses gjennom iOS når kontoen er lagt til på iPhonen, så Vane trenger ingen egen innlogging. Vane viser avtalene når man planlegger, lar brukeren velge kalendere, og kan lage en avtale av et mål.
+- **Apple Påminnelser**, **Snarveier og NFC**, **planlagte økter fra Sett**, **Siri** og **Apple Helse**.
+- Ikke Notion, Todoist eller åpen bank.
+
 ## Vane+
+
+Kommer sist i rekkefølgen (avgjort 28. desember 2026).
 
 - **Priser i Norge:** 39 kr i måneden, 249 kr i året eller 499 kr for livstid. Apple regner om til andre land.
 - **14 dager gratis** på abonnementet (introduksjonstilbud i App Store).
@@ -61,6 +79,7 @@ Appen skal ikke være tom de første dagene (#36, avgjort 26. november 2026):
 ## Data
 
 - Lokalt i SQLite, som i dag.
+- Synken holdes adskilt fra iCloud, så lageret kan byttes med en annen sky senere (#11, #42).
 - **iCloud (CloudKit, privat database)** for synk og sikkerhetskopi. Ingen innlogging, fordi Apple-ID-en brukes.
 - Eksport og import av fil (JSON for alt, CSV for kjøp).
 - Ingen deling med andre foreløpig. Vane er personlig.
@@ -69,14 +88,15 @@ Appen skal ikke være tom de første dagene (#36, avgjort 26. november 2026):
 
 - **Norsk og engelsk fra start.**
 - For hele verden: valuta, ukestart, datoformat og 12/24-timersklokke følger telefonen og kan endres.
-- Vane er i App Store (status 23. november 2026). Fra 26. november 2026 betyr «lansering» at markedsføringen starter, rundt nyttår, fordi vaneapper får flest nedlastinger tidlig i januar. Det som står under «Neste» i rekkefølgen under, skal være ute før det, som oppdateringer.
-- Planen for desember 2026 er to bygg: det første sendes til Apple rundt 7. desember (det som trenger Swift i #33 og #34, og #14), det andre rundt 14. desember (Vane+, #12 og #13). Resten sendes som OTA.
+- Vane er i App Store (versjon 1.0.1 per 28. desember 2026). Fra 26. november 2026 betyr «lansering» at markedsføringen starter, rundt nyttår, fordi vaneapper får flest nedlastinger tidlig i januar. Når den faktisk starter, er åpent (se «Åpne spørsmål»).
+- Versjon 1.0.2 har vært i TestFlight siden 11. desember 2026, men ligger ikke i App Store per 28. desember. Den har ny native kode, så nye oppdateringer når ikke dem som har 1.0.1.
 
 ## Plattform
 
 - iPhone.
 - Apple Watch er ønsket, men venter til vi kan teste på en klokke.
-- Ikke Android, iPad eller web nå.
+- **Mac og nett (#42):** ønsket, med alt fra telefonen og mer etter hvert (avgjort 28. desember 2026). Første vei er en nettside med Apple-ID mot brukerens egen iCloud. Den prøves i det små først. Virker det dårlig, eller skal Vane utover iPhone, velger vi en valgfri sky der dataene krypteres på enheten, så vi ikke kan lese dem. Appen skal fortsatt virke uten konto.
+- Ikke Android eller iPad nå.
 
 ## KI
 
@@ -84,24 +104,25 @@ Bare Apples språkmodell på telefonen. Ingenting sendes ut. Krever en iPhone me
 
 ## Åpne spørsmål
 
-- **Retting av eldre dager.** I dag kan bare i dag og i går rettes. Siden 22. november 2026 (#31) kan man bla tilbake til den første dagen med data og lese den, men ikke endre den. Unntaket er kalenderen når en vane lages (se «Det man har gjort tidligere»). Det er ikke et ufravikelig prinsipp, men vi venter med å endre det mer. Alternativer: siste 7 dager for alle, eller eldre dager med Vane+.
-- **Mat og Vane+.** Om Mat er gratis, eller om for eksempel søk i Matvaretabellen og «Som i går» krever Vane+, avgjøres sammen med #13. Anbefalingen er at Mat er gratis, også «Som i går» og protein-widgeten.
-- **Vane+ i Penger (#33).** Alt bygges uten grense til #13 er ferdig. Anbefalingen er at knappene og forslagene i kjøpsvarselet krever Vane+, fordi de hører til Apple Pay-automatiseringen, mens bankimporten er gratis, fordi den fyller appen fra første dag.
-- **Strekkode i Mat.** Kommer etter markedsføringen, hvis Open Food Facts har nok norske proteinprodukter. Det sjekkes først med 20 vanlige varer.
+- **Hva som krever Vane+ av det nye.** Vane på nett og koblingene avgjøres i #12.
+- **Når markedsføringen starter.** Den var planlagt rundt nyttår, sammen med Vane+. Nå kommer Vane+ sist.
+- **Mat og Vane+.** Om Mat er gratis, eller om for eksempel søk i Matvaretabellen og «Som i går» krever Vane+, avgjøres i #12. Anbefalingen er at Mat er gratis, også «Som i går» og protein-widgeten.
+- **Vane+ i Penger (#33).** Alt bygges uten grense til #12 er ferdig. Anbefalingen er at knappene og forslagene i kjøpsvarselet krever Vane+, fordi de hører til Apple Pay-automatiseringen, mens bankimporten er gratis, fordi den fyller appen fra første dag.
+- **Strekkode i Mat.** Kommer senere, hvis Open Food Facts har nok norske proteinprodukter. Det sjekkes først med 20 vanlige varer. Open Food Facts er gratis og uten nøkkel, men kvaliteten varierer, og strekkoden sendes ut, så personvernmerket må sjekkes. Oppslag skjer bare når man skanner, svaret blir en egen matvare som kan endres, og kilden vises. Kassalapp er norsk, men krever en nøkkel som ikke kan ligge trygt i appen. Strekkode krever kamera og nytt bygg.
 - **Matvaretabellen i en betalt app.** Mattilsynet ber om at tabellen oppgis som kilde, og sier at dataene kan lagres lokalt. Det står ingen egen lisens for API-et. Før Vane+ kommer, bør vi spørre matvaretabellen@mattilsynet.no om bruk i en app man betaler for.
-- **Kategori i App Store:** Produktivitet eller Helse og trening.
+- **Kategori i App Store:** Helse og trening i dag. Produktivitet er alternativet.
 
 ## Rekkefølge
 
-Veikartet er [issue #4](https://github.com/egeiran/vane/issues/4), med en sjekkliste over alle issuene i den rekkefølgen de bør gjøres (#5–#36).
+Veikartet er [issue #4](https://github.com/egeiran/vane/issues/4), med en sjekkliste over alle issuene i den rekkefølgen de bør gjøres. 28. desember 2026 ble issuene ryddet: #13 ligger i #12, #16 i #17, og #18 og #20 i #43. #22 og #23 er parkert.
 
 1. **Grunnmur:** test på ekte iPhone, språk (norsk og engelsk), valuta og ukestart, moduler.
-2. **Neste** (het «Før lansering» til appen kom i App Store): oppstart, eksport og import, iCloud, Vane+ og grenser, påminnelser i bakgrunnen, vurdering i App Store, personvern, færre trykk i Penger og bankimport (#33), ett trykk i Mat og protein-widget (#34), det man har gjort tidligere (#36) og App Store-siden. Etiketten er `2 neste`. Alt dette skal være ute når markedsføringen starter.
-3. **Etter lansering**, det vil si etter at markedsføringen har startet: Siri og Action-knappen, Apple Helse, faste utgifter, KI, strekkode i Mat.
+2. **Neste**, i denne rekkefølgen (avgjort 28. desember 2026): få ut 1.0.2 og prøve påminnelsene i bakgrunnen (#14), planlegging (#40) og «Rett» (#41), iCloud (#11), Vane på nett (#42), koblinger (#43), resten av Penger, Mat og «Legg inn tidligere» (#33, #34, #36), og til slutt App Store-siden (#17) og Vane+ (#12). Planleggingen kommer før iCloud, så formatet for mål er bestemt før det synkes.
+3. **Senere:** KI på telefonen (#22), Apple Watch (#23) og strekkode i Mat.
 
 Dagbok og humør (#19) ble gjort tidligere, i samme runde som oppstarten. Kveldsvarselet er av som standard, og kommer hver kveld når det er på, som morgenvarselet.
 
-Faste utgifter (#21) ble også gjort tidligere, 9. november 2026. De er en egen linje i Penger. Fra 23. november 2026 kan de tas med i månedens sum med en bryter (av som standard): trekkene som har gått ut, blir en egen rad i månedskortet, og et trekk som alt er logget som kjøp fra samme sted samme måned, telles ikke to ganger. Modulen ligger under Penger og er av til man slår den på. Varselet dagen før kommer kl. 09 og er av som standard. Den er gratis til Vane+ finnes, og #13 legger den bak Vane+ som i tabellen over.
+Faste utgifter (#21) ble også gjort tidligere, 9. november 2026. De er en egen linje i Penger. Fra 23. november 2026 kan de tas med i månedens sum med en bryter (av som standard): trekkene som har gått ut, blir en egen rad i månedskortet, og et trekk som alt er logget som kjøp fra samme sted samme måned, telles ikke to ganger. Modulen ligger under Penger og er av til man slår den på. Varselet dagen før kommer kl. 09 og er av som standard. Den er gratis til Vane+ finnes, og #12 legger den bak Vane+ som i tabellen over.
 Mat (#28) ble lagt til 13. november 2026, som en egen modul med fane. Den er laget for å få i seg nok protein, og følger de samme prinsippene som resten av appen:
 - Protein har et fast mål i gram. Kalorier har ingen mål, bare en sum som kan skjules.
 - Ingen snitt, ingen streaks og ingen rødfarge.
@@ -118,5 +139,3 @@ Aksentfarge (9. desember 2026): tekst man trykker på (tekstknapper, «Legg til�
 **Sett** (avgjort 9. desember 2026): treningsloggen blir en egen søsken-app i et eget repo (`egeiran/sett`), ikke en modul i Vane. Den har sine egne faner (Logg, Rutiner, Statistikk, Profil), Live Activity og widgets, og testes i TestFlight før den eventuelt kommer i App Store. Den følger de samme prinsippene (ingen streaks eller feiring, data bare på telefonen). Senere kobles appene sammen gjennom Vane sin App Group (`group.no.egeiran.vane`): Sett skriver en liten fil med økter og kroppsvekt, og Vane kan huke av en vane når en økt (eller en valgt rutine) er gjort, vise økta på I dag og i Oversikt, og bruke vekten i proteinhjelperen. Vane trenger ikke nytt bygg for det.
 
 **Sett-koblingen i Vane** (laget 9. desember 2026, venter på gjennomgang): modulen heter «Trening fra Sett» (`sett`) og er av til man slår den på. Raden i Innstillinger vises bare når Sett har skrevet fila si. En ja/nei-vane kan hukes av av Sett, for alle økter eller bare valgte rutiner. **Unntak fra «bare i dag og i går»:** Sett kan huke av eldre dager (en økt lagt inn i etterkant), innenfor de 400 dagene fila har og aldri før vanen fantes. Vane husker hvilke haker Sett satte (`settMarks`), så bare de tas bort hvis økta slettes, og en hake man selv tok bort, settes ikke på igjen. I dag viser et Trening-kort (dagens økter og en økt som pågår), og proteinhjelperen fylles med den nyeste kroppsvekten. Oversikt har et Trening-kort med dagene du trente (fylt eller tomt, uten mål).
-
-4. **Senere:** Apple Watch.
