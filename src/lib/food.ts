@@ -3,6 +3,7 @@ import { getLang, stringsFor, tr, type Lang } from '@/i18n';
 import { addDays, atTime, compareKeys, firstDay, formatTime, minutesOf, todayKey, type DateKey } from './dates';
 import { isEditable } from './habits';
 import { tableFood } from './matvaretabellen';
+import { CATEGORY_MEAL, CATEGORY_MEAL_SAME } from './reminders';
 import type { Amount, Dish, Food, FoodData, FoodEntry, FoodRef, Meal, Nutrients, Portion, Settings } from './types';
 
 /**
@@ -298,6 +299,15 @@ export function parseKcal(text: string): number | null {
   return n === null ? null : Math.round(Math.min(n, MAX_KCAL_INPUT));
 }
 
+/**
+ * Tallene i et raskt tall. 0 g protein er lov når det står kalorier (brus og juice), ellers må det
+ * være protein. `kcal` er `null` når kaloriene ikke vises eller ikke er skrevet inn.
+ */
+export function quickNutrients(protein: string, kcal: number | null): Nutrients | null {
+  const p = parseProtein(protein);
+  return p !== null && (p > 0 || (kcal ?? 0) > 0) ? { protein: p, kcal } : null;
+}
+
 /** En vekt i gram fra et tekstfelt: et helt tall fra 1 til `MAX_GRAMS`, eller `null` når den mangler. */
 export function parseGrams(text: string): number | null {
   const n = parseDecimal(text);
@@ -407,6 +417,27 @@ export function previousMeal(data: Pick<FoodData, 'entries'>, day: DateKey, meal
   return entriesOn(data, addDays(day, -1)).filter((e) => e.mealId === mealId);
 }
 
+/** «32 g · Skyr, Havregryn»: proteinet først, så det synes også når navnene ikke får plass. */
+export const mealText = (entries: FoodEntry[]): string => `${proteinText(sumEntries(entries).protein)} · ${entryNames(entries)}`;
+
+/** Måltidet som en rett: navnet på måltidet, og det som er logget. */
+export function dishFromMeal(data: Pick<FoodData, 'entries' | 'meals'>, day: DateKey, mealId: string): Omit<Dish, 'id'> | null {
+  const meal = mealById(data, mealId);
+  const items = entriesOn(data, day)
+    .filter((e) => e.mealId === mealId)
+    .map((e) => ({ name: e.name || tr.food.quickName, protein: e.protein, kcal: e.kcal, ref: e.ref, amount: e.amount }));
+  return items.length ? { name: meal ? mealName(meal) : '', items } : null;
+}
+
+/**
+ * Om «Lagre som rett» vises på et måltid: når det har minst to ting, og ingen rett har akkurat de
+ * samme fra før.
+ */
+export function canSaveAsDish(data: Pick<FoodData, 'dishes'>, entries: FoodEntry[]): boolean {
+  const key = (list: { name: string }[]) => JSON.stringify(list.map((x) => x.name || tr.food.quickName).sort());
+  return entries.length > 1 && !data.dishes.some((d) => key(d.items) === key(entries));
+}
+
 /** «Skyr, Havregryn» */
 export const entryNames = (entries: FoodEntry[]): string => entries.map((e) => e.name || tr.food.quickName).join(', ');
 
@@ -435,7 +466,18 @@ export type PlannedFoodReminder = {
   title: string;
   body: string;
   data: { kind: 'food'; day: DateKey; mealId?: string };
+  /** Knappene på måltidsvarselet. Kveldssjekken har ingen. */
+  category?: string;
 };
+
+/** «Om 1 time» på et måltidsvarsel får en ID med dette foran, så det ikke planlegges bort med de andre. */
+export const MEAL_SNOOZE = 'mealsnooze:';
+
+/** Om et utsatt måltidsvarsel fortsatt gjelder: ikke når måltidet er logget eller varselet er slått av. */
+export function keepMealSnooze(data: Pick<FoodData, 'entries' | 'meals'>, settings: Pick<Settings, 'modules'>, day: DateKey, mealId: string, today: DateKey): boolean {
+  const meal = mealById(data, mealId);
+  return foodOn(settings) && !!meal?.remind && !meal.hidden && canEditFood(day, today) && !entriesOn(data, day).some((e) => e.mealId === mealId);
+}
 
 /** Varsel for måltider kan bare legges på et måltid med tidsrom. */
 export const canRemindMeal = (m: Meal) => m.start !== null && m.end !== null;
@@ -457,12 +499,15 @@ export function planFoodReminders(data: FoodData, settings: Pick<Settings, 'modu
       const date = atTime(day, m.end!);
       if (date.getTime() <= now.getTime()) continue;
       if (entries.some((e) => e.mealId === m.id)) continue;
+      // «Som i går» vises bare når måltidet hadde noe dagen før.
+      const before = previousMeal(data, day, m.id);
       out.push({
         id: `food:meal:${m.id}:${day}`,
         date,
         title: tr.notifications.mealTitle(mealName(m)),
-        body: tr.notifications.mealBody,
+        body: before.length ? tr.notifications.mealBodySame(mealText(before)) : tr.notifications.mealBody,
         data: { kind: 'food', day, mealId: m.id },
+        category: before.length ? CATEGORY_MEAL_SAME : CATEGORY_MEAL,
       });
     }
     const goal = goalOn(data, day);

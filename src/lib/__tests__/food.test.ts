@@ -19,8 +19,12 @@ import {
   parseGrams,
   parseProtein,
   planFoodReminders,
+  canSaveAsDish,
   copiedText,
+  dishFromMeal,
   entryNames,
+  keepMealSnooze,
+  quickNutrients,
   previousMeal,
   proteinText,
   suggestions,
@@ -331,10 +335,66 @@ describe('mat: varsler', () => {
     expect(plan[0].date).toEqual(new Date(2026, 10, 13, 19, 0));
   });
 
+  it('måltidsvarselet får «Som i går» bare når måltidet hadde noe dagen før', () => {
+    let d: FoodData = { ...base, eveningEnabled: false };
+    d = F.updateMeal(d, 'lunsj', { remind: true });
+    d = F.updateMeal(d, 'middag', { remind: true });
+    d = withEntries('2026-11-12', [entry('Skyr', 'middag', 200), entry('Gryn', 'middag', 120)], d);
+    d = withEntries('2026-11-13', [entry('Suppe', 'lunsj', 90)], d);
+    const plan = planFoodReminders(d, ON, now);
+    expect(plan.slice(0, 3).map((p) => [p.id, p.category, p.body.replace(/\u00A0/g, ' ')])).toEqual([
+      ['food:meal:middag:2026-11-13', 'foodMealSame', 'I går: 32 g · Skyr, Gryn'],
+      ['food:meal:lunsj:2026-11-14', 'foodMealSame', 'I går: 9 g · Suppe'],
+      ['food:meal:middag:2026-11-14', 'foodMeal', 'Trykk for å legge det inn.'],
+    ]);
+    expect(planFoodReminders(base, ON, now)[0].category).toBeUndefined();
+  });
+
+  it('et utsatt måltidsvarsel faller bort når måltidet er logget eller varselet er av', () => {
+    const d = F.updateMeal(base, 'lunsj', { remind: true });
+    const keep = (x: FoodData, settings = ON, today = '2026-11-13') => keepMealSnooze(x, settings, '2026-11-13', 'lunsj', today);
+    expect(keep(d)).toBe(true);
+    expect(keep(d, ON, '2026-11-14')).toBe(true); // utsatt over midnatt
+    expect(keep(d, ON, '2026-11-15')).toBe(false);
+    expect(keep(d, OFF)).toBe(false);
+    expect(keep(base)).toBe(false);
+    expect(keep(withEntries('2026-11-13', [entry('a', 'lunsj', 100)], d))).toBe(false);
+  });
+
   it('ingen varsler uten modulen, uten mål eller når de er av', () => {
     expect(planFoodReminders(base, OFF, now)).toEqual([]);
     expect(planFoodReminders({ ...base, goals: [] }, ON, now)).toEqual([]);
     expect(planFoodReminders({ ...base, eveningEnabled: false }, ON, now)).toEqual([]);
+  });
+});
+
+describe('mat: raskt tall og «Lagre som rett»', () => {
+  it('0 g protein er lov bare når det står kalorier', () => {
+    expect(quickNutrients('0', 140)).toEqual({ protein: 0, kcal: 140 });
+    expect(quickNutrients('12,5', null)).toEqual({ protein: 125, kcal: null });
+    expect(quickNutrients('0', null)).toBeNull();
+    expect(quickNutrients('0', 0)).toBeNull();
+    expect(quickNutrients('', 140)).toBeNull();
+  });
+
+  it('et måltid blir en rett med de samme tallene, og tilbys ikke igjen etterpå', () => {
+    const ref = { kind: 'food' as const, id: 'skyr' };
+    const amount = { kind: 'portion' as const, count: 1, label: 'beger', grams: 160 };
+    let d = withEntries('2026-11-13', [entry('Skyr', 'frokost', 170, { kcal: 99, ref, amount }), entry('2', 'frokost', 50, { name: '' }), entry('Suppe', 'lunsj', 90)]);
+    const dish = dishFromMeal(d, '2026-11-13', 'frokost')!;
+    expect(dish).toEqual({
+      name: 'Frokost',
+      items: [
+        { name: 'Skyr', protein: 170, kcal: 99, ref, amount },
+        { name: 'Raskt tall', protein: 50, kcal: null, ref: null, amount: null },
+      ],
+    });
+    expect(dishFromMeal(d, '2026-11-13', 'middag')).toBeNull();
+    const [a, b, lunsj] = d.entries['2026-11-13'];
+    expect(canSaveAsDish(d, [a, b])).toBe(true);
+    expect(canSaveAsDish(d, [lunsj])).toBe(false);
+    d = F.addDish(d, dish, 'r1');
+    expect(canSaveAsDish(d, [b, a])).toBe(false);
   });
 });
 

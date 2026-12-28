@@ -16,7 +16,7 @@ import { Card, IconButton, PrimaryButton } from '@/components/ui';
 import { WeekStrip } from '@/components/WeekStrip';
 import { tr } from '@/i18n';
 import { daysFrom, pickedDay, type DateKey } from '@/lib/dates';
-import { entriesOn, firstFoodDay, foodParams, fractionOn, goalOn, mealGroups, mealName, proteinText, sumEntries } from '@/lib/food';
+import { canSaveAsDish, entriesOn, firstFoodDay, foodParams, fractionOn, goalOn, mealGroups, mealName, proteinText, sumEntries } from '@/lib/food';
 import { useFoodData } from '@/lib/foodStore';
 import { isEditable } from '@/lib/habits';
 import { weekStartOf } from '@/lib/region';
@@ -121,14 +121,25 @@ function FoodDay({ day, today, index, editable }: { day: DateKey; today: DateKey
                   </Animated.View>
                 ))}
                 {editable ? (
-                  <Pressable
-                    onPress={() => open(meal.id)}
-                    accessibilityRole="button"
-                    accessibilityLabel={tr.food.addToMeal(name)}
-                    style={({ pressed }) => [styles.addRow, { borderTopColor: t.separator, opacity: pressed ? 0.6 : 1 }]}>
-                    <Icon name="plus" size={14} color={t.accent} />
-                    <Text style={{ fontSize: 15, color: t.accent, fontWeight: '500' }}>{tr.common.add}</Text>
-                  </Pressable>
+                  <View style={[styles.footer, { borderTopColor: t.separator }]}>
+                    <Pressable
+                      onPress={() => open(meal.id)}
+                      accessibilityRole="button"
+                      accessibilityLabel={tr.food.addToMeal(name)}
+                      style={({ pressed }) => [styles.addRow, { opacity: pressed ? 0.6 : 1 }]}>
+                      <Icon name="plus" size={14} color={t.accent} />
+                      <Text style={{ fontSize: 15, color: t.accent, fontWeight: '500' }}>{tr.common.add}</Text>
+                    </Pressable>
+                    {canSaveAsDish(food, entries) ? (
+                      <Pressable
+                        onPress={() => router.push({ pathname: '/dish-form', params: { day, meal: meal.id } })}
+                        accessibilityRole="button"
+                        accessibilityLabel={tr.food.saveMealAsDish(name)}
+                        style={({ pressed }) => [styles.saveDish, { opacity: pressed ? 0.6 : 1 }]}>
+                        <Text style={{ fontSize: 15, color: t.sub, fontWeight: '500' }}>{tr.food.saveAsDish}</Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
                 ) : null}
               </Card>
             </Animated.View>
@@ -158,7 +169,9 @@ const styles = StyleSheet.create({
   mealHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, paddingTop: 14, paddingBottom: 6, paddingHorizontal: 14 },
   mealName: { fontSize: 19, fontWeight: '700', flexShrink: 1 },
   mealSum: { fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  addRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, marginLeft: 14, paddingRight: 14 },
+  footer: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, marginLeft: 14 },
+  addRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  saveDish: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14 },
   linkCard: { marginHorizontal: 16, marginTop: 24 },
   linkRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 },
 });

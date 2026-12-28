@@ -8,7 +8,7 @@ import { useDiscardGuard } from '@/components/useDiscardGuard';
 import { FoodPicker } from '@/components/FoodPicker';
 import { Card, IconButton, TextButton } from '@/components/ui';
 import { tr } from '@/i18n';
-import { amountText, dishTotals, kcalText, proteinText } from '@/lib/food';
+import { amountText, dishFromMeal, dishTotals, kcalText, proteinText } from '@/lib/food';
 import { MAX_FOOD_NAME } from '@/lib/foodState';
 import { foodHome, useFood, useFoodData } from '@/lib/foodStore';
 import type { DishItem } from '@/lib/types';
@@ -19,18 +19,22 @@ function close() {
   else router.replace(foodHome());
 }
 
-/** Ny rett, eller endre en (?id=…): et navn og det den består av. */
+/**
+ * Ny rett, eller endre en (?id=…): et navn og det den består av. «Lagre som rett» på et måltid fyller
+ * inn det som er logget (?day=…&meal=…).
+ */
 export default function DishFormScreen() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, day, meal } = useLocalSearchParams<{ id?: string; day?: string; meal?: string }>();
   const data = useFoodData();
   const existing = id ? data.dishes.find((d) => d.id === id) : undefined;
   const addDish = useFood((s) => s.addDish);
   const updateDish = useFood((s) => s.updateDish);
   const removeDish = useFood((s) => s.removeDish);
-  const [name, setName] = useState(existing?.name ?? '');
-  const [items, setItems] = useState<DishItem[]>(existing?.items ?? []);
+  const [start] = useState(() => existing ?? (day && meal ? dishFromMeal(data, day, meal) : null));
+  const [name, setName] = useState(start?.name ?? '');
+  const [items, setItems] = useState<DishItem[]>(start?.items ?? []);
   // Endringer som ikke er lagret: spør før arket lukkes (Avbryt, sveip ned eller tilbake).
   const [initial] = useState(() => JSON.stringify({ name, items }));
   const allowClose = useDiscardGuard(JSON.stringify({ name, items }) !== initial);
@@ -38,7 +42,7 @@ export default function DishFormScreen() {
     allowClose();
     close();
   };
-  const [picking, setPicking] = useState(!existing);
+  const [picking, setPicking] = useState(!start);
 
   const total = dishTotals({ items });
   const canSave = !!name.trim() && items.length > 0;

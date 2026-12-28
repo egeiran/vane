@@ -11,6 +11,10 @@ export const CATEGORY_COUNT = 'habit-count';
 export const ACTION_DONE = 'done';
 export const ACTION_INC = 'inc';
 export const ACTION_SNOOZE = 'snooze';
+/** Knappene på «Har du logget lunsj?»: «Som i går» (bare når det finnes noe) og «Om 1 time». */
+export const CATEGORY_MEAL = 'foodMeal';
+export const CATEGORY_MEAL_SAME = 'foodMealSame';
+export const ACTION_SAME = 'foodSame';
 
 /**
  * Hvor mange dager fram påminnelser kan legges inn. Appen fyller på hver gang den åpnes. Har man

@@ -2,14 +2,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { tr } from '@/i18n';
 import type { DateKey } from '@/lib/dates';
-import { copiedText, entriesOn, entryNames, entryTime, mealName, previousMeal, proteinText, sumEntries } from '@/lib/food';
+import { mealName, mealText, previousMeal } from '@/lib/food';
 import { useFood } from '@/lib/foodStore';
 import type { Meal } from '@/lib/types';
 import { useTheme } from '@/theme';
 
 import { Icon } from './Icon';
-import { IconButton, PressableScale, tick } from './ui';
-import { showUndo } from './UndoToast';
+import { addSameAsBefore } from './foodActions';
+import { IconButton, PressableScale } from './ui';
 
 /**
  * Et tomt måltid på Mat-fanen: en stiplet plassholder som åpner loggearket. Hadde måltidet noe dagen
@@ -18,8 +18,6 @@ import { showUndo } from './UndoToast';
 export function EmptyMeal({ meal, day, today, onOpen }: { meal: Meal; day: DateKey; today: DateKey; onOpen: () => void }) {
   const t = useTheme();
   const entries = useFood((s) => s.entries);
-  const copyMeal = useFood((s) => s.copyMeal);
-  const removeEntry = useFood((s) => s.removeEntry);
   const name = mealName(meal);
   const before = previousMeal({ entries }, day, meal.id);
 
@@ -39,15 +37,7 @@ export function EmptyMeal({ meal, day, today, onOpen }: { meal: Meal; day: DateK
     );
   }
 
-  const copy = () => {
-    // Et raskt trykk nummer to, eller mens raden tones ut, skal ikke legge til det samme igjen.
-    if (entriesOn(useFood.getState(), day).some((e) => e.mealId === meal.id)) return;
-    tick();
-    const ids = copyMeal(day, meal.id, entryTime(day, meal));
-    showUndo(copiedText(before), () => ids.forEach((id) => removeEntry(day, id)));
-  };
-  // Proteinet først, så det synes også når navnene ikke får plass.
-  const what = `${proteinText(sumEntries(before).protein)} · ${entryNames(before)}`;
+  const what = mealText(before);
   const label = day === today ? tr.food.sameAsYesterday : tr.food.sameAsDayBefore;
 
   return (
@@ -62,7 +52,7 @@ export function EmptyMeal({ meal, day, today, onOpen }: { meal: Meal; day: DateK
         </Text>
       </Pressable>
       <PressableScale
-        onPress={copy}
+        onPress={() => addSameAsBefore(day, meal.id)}
         accessibilityRole="button"
         accessibilityLabel={`${name}. ${label}: ${what}`}
         hitSlop={4}

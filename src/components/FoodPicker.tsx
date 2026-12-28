@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { tr } from '@/i18n';
-import { parseKcal, parseProtein } from '@/lib/food';
+import { parseKcal, quickNutrients } from '@/lib/food';
 import { foodItem, itemNutrients, tableItem, type LogItem } from '@/lib/foodItems';
 import { search, tableFoods } from '@/lib/matvaretabellen';
 import type { Amount, FoodData, FoodRef, Nutrients } from '@/lib/types';
@@ -43,15 +43,15 @@ export function FoodPicker({ data, onPick, onCancel }: Props) {
   }
 
   if (quick) {
-    const p = parseProtein(quick.protein);
-    const ok = !!quick.name.trim() && p !== null && p > 0;
+    const n = quickNutrients(quick.protein, data.showKcal ? parseKcal(quick.kcal) : null);
+    const ok = !!quick.name.trim() && n !== null;
     return (
       <Card style={styles.card}>
         <Text style={[styles.title, { color: t.text }]}>{tr.food.quick}</Text>
         <Field label={tr.common.name} value={quick.name} onChange={(name) => setQuick({ ...quick, name })} placeholder={tr.food.foodNamePlaceholder} />
         <Field label={tr.food.proteinField} value={quick.protein} onChange={(protein) => setQuick({ ...quick, protein })} placeholder="0" keyboardType="decimal-pad" autoFocus />
         {data.showKcal ? <Field label={tr.food.kcalField} value={quick.kcal} onChange={(kcal) => setQuick({ ...quick, kcal })} placeholder={tr.food.optional} keyboardType="number-pad" /> : null}
-        <PrimaryButton label={tr.common.add} disabled={!ok} onPress={() => ok && onPick(quick.name.trim(), { protein: p, kcal: data.showKcal ? parseKcal(quick.kcal) : null }, null, null)} />
+        <PrimaryButton label={tr.common.add} disabled={!ok} onPress={() => ok && onPick(quick.name.trim(), n, null, null)} />
         <View style={{ alignItems: 'center' }}>
           <TextButton label={tr.common.back} color={t.sub} onPress={() => setQuick(null)} />
         </View>

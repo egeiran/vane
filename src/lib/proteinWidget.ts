@@ -21,7 +21,11 @@ export function buildProteinProps(food: FoodData, settings: Pick<Settings, 'modu
   const T = tr.widgets.protein;
   const meals: ProteinWidgetMeal[] = enabled
     ? visibleMeals(food).map((m) => {
-        const items: ProteinWidgetItem[] = suggestions(food, m.id, day, WIDGET_SUGGESTIONS).map((s) => {
+        const items: ProteinWidgetItem[] = suggestions(food, m.id, day, 50)
+          // Brus og juice uten protein hører ikke hjemme i protein-widgeten.
+          .filter((s) => s.nutrients.protein > 0)
+          .slice(0, WIDGET_SUGGESTIONS)
+          .map((s) => {
           const logged = entries.filter((e) => e.mealId === m.id && suggestionKey(e) === s.key);
           const added = logged.length > 0;
           // Et trykk som tar bort, fjerner den siste føringen (se `applyProteinTaps`), og widgeten trekker fra den.

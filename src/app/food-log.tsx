@@ -22,10 +22,10 @@ import {
   mealById,
   mealName,
   parseKcal,
-  parseProtein,
   previousMeal,
   PROTEIN_SCALE,
   proteinText,
+  quickNutrients,
   suggestions,
   suggestMeal,
   sumEntries,
@@ -330,9 +330,7 @@ function QuickForm({
   const [protein, setProtein] = useState(initial.protein);
   const [kcal, setKcal] = useState(initial.kcal);
   const [name, setName] = useState(initial.name);
-  const p = parseProtein(protein);
-  const k = showKcal ? parseKcal(kcal) : null;
-  const ok = p !== null && p > 0;
+  const n = quickNutrients(protein, showKcal ? parseKcal(kcal) : null);
 
   return (
     <Card style={styles.panel}>
@@ -340,7 +338,7 @@ function QuickForm({
       <Field label={tr.food.proteinField} value={protein} onChange={setProtein} placeholder="25" autoFocus keyboardType="decimal-pad" />
       {showKcal ? <Field label={tr.food.kcalField} value={kcal} onChange={setKcal} placeholder={tr.food.optional} keyboardType="number-pad" /> : null}
       <Field label={tr.food.nameOptional} value={name} onChange={setName} placeholder={tr.food.quickNamePlaceholder} />
-      <PrimaryButton label={tr.common.add} disabled={!ok} onPress={() => ok && onAdd(name.trim(), { protein: p, kcal: k })} />
+      <PrimaryButton label={tr.common.add} disabled={!n} onPress={() => n && onAdd(name.trim(), n)} />
     </Card>
   );
 }

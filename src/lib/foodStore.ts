@@ -3,7 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { useShallow } from 'zustand/react/shallow';
 
 import type { DateKey } from './dates';
-import { EMPTY_FOOD, foodOn, previousMeal } from './food';
+import { EMPTY_FOOD, entriesOn, entryTime, foodOn, mealById, previousMeal } from './food';
 import * as F from './foodState';
 import { kvStorage } from './kvStorage';
 import { newId } from './state';
@@ -109,6 +109,17 @@ export const getFood = (): FoodData => pickFood(useFood.getState());
 /** Erstatter alle matdataene, for eksempel fra en sikkerhetskopi (se `backup.ts`). */
 export function replaceFood(food: FoodData) {
   useFood.setState(pickFood(food));
+}
+
+/**
+ * «Som i går» fra Mat-fanen, I dag og varselet: legger inn det samme som dagen før, men bare når
+ * måltidet er tomt, så to raske trykk eller et gammelt varsel aldri gir dobbelt.
+ */
+export function logSameAsBefore(day: DateKey, mealId: string): { ids: string[]; entries: FoodEntry[] } | null {
+  const food = getFood();
+  const entries = previousMeal(food, day, mealId);
+  if (!entries.length || entriesOn(food, day).some((e) => e.mealId === mealId)) return null;
+  return { ids: useFood.getState().copyMeal(day, mealId, entryTime(day, mealById(food, mealId))), entries };
 }
 
 /** Alle matdata som et stabilt objekt (rendrer bare på nytt når noe faktisk endres). */

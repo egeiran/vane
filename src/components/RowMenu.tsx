@@ -31,14 +31,14 @@ function renderItems(items: MenuItem[]) {
  * Raden ligger i en egen View. `Link` med `asChild` gir barnet sin egen `style` (som er tom), så en
  * rad som var barnet direkte, mistet bakgrunnen og ble lagt i kolonne på iPhone.
  */
-export function RowMenu({ href, items, children }: { href: Href; items: MenuItem[]; children: ReactElement }) {
+export function RowMenu({ href, items, title, children }: { href: Href; items: MenuItem[]; title?: string; children: ReactElement }) {
   if (!items.length) return children;
   return (
     <Link href={href} asChild>
       <Link.Trigger>
         <View collapsable={false}>{children}</View>
       </Link.Trigger>
-      <Link.Menu>{renderItems(items)}</Link.Menu>
+      <Link.Menu title={title}>{renderItems(items)}</Link.Menu>
     </Link>
   );
 }

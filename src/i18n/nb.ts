@@ -502,6 +502,8 @@ export const nb = {
     /** «Har du logget lunsj?» Navnet er som brukeren ser det. */
     mealTitle: (meal: string) => `Har du logget ${meal.toLowerCase()}?`,
     mealBody: 'Trykk for å legge det inn.',
+    /** «I går: 32 g · Skyr, Havregryn». Knappen «Som i går» legger inn det samme. */
+    mealBodySame: (what: string) => `I går: ${what}`,
     foodEveningTitle: 'Protein i dag',
     foodEveningBody: (value: string, goal: string) => `${value} av ${goal}\u00A0g så langt.`,
     foodEveningEmpty: (goal: string) => `Ingenting logget ennå. Målet er ${goal}\u00A0g.`,
@@ -714,6 +716,8 @@ export const nb = {
     portionsUnit: 'porsjoner',
     cannotCount: 'Velg en mengde.',
     saveAsOwn: 'Lagre som egen matvare',
+    saveAsDish: 'Lagre som rett',
+    saveMealAsDish: (meal: string) => `Lagre ${meal} som rett`,
     // Raskt tall
     proteinField: 'Protein (g)',
     kcalField: 'Kalorier (kcal)',

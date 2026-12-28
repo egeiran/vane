@@ -10,6 +10,7 @@ import { tr } from '@/i18n';
 import { toKey } from './dates';
 import { categoryName, isPending, nativePurchaseConfig, topCategories, visibleCategories } from './money';
 import { getMoney, useMoney } from './moneyStore';
+import { setCategory } from './notificationCategories';
 import {
   ACTION_APPROVE,
   ACTION_CATEGORY,
@@ -91,17 +92,17 @@ async function registerNotificationCategories() {
   registered = signature;
   const pick = (buttonTitle: string) => ({ identifier: ACTION_PICK, buttonTitle, options: { opensAppToForeground: true } });
   const later = { identifier: ACTION_LATER, buttonTitle: tr.notifications.later, options: { opensAppToForeground: false } };
-  await Notifications.setNotificationCategoryAsync(
+  await setCategory(
     NOTIFICATION_NEW,
     top.length
       ? [
           ...top.map((c) => ({ identifier: ACTION_CATEGORY + c.id, buttonTitle: categoryName(c), options: { opensAppToForeground: false } })),
           pick(tr.notifications.otherCategory),
         ]
-      : [pick(tr.notifications.pickCategory), later],
+      : [pick(tr.notifications.pickCategory), later]
   );
   for (const c of categories) {
-    await Notifications.setNotificationCategoryAsync(NOTIFICATION_SUGGEST + c.id, [
+    await setCategory(NOTIFICATION_SUGGEST + c.id, [
       { identifier: ACTION_APPROVE, buttonTitle: tr.notifications.approve(categoryName(c)), options: { opensAppToForeground: false } },
       pick(tr.notifications.otherCategory),
       later,

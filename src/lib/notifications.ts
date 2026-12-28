@@ -7,17 +7,21 @@ import { Platform } from 'react-native';
 import { tr } from '@/i18n';
 
 import { parseTime, todayKey } from './dates';
-import { canEditFood, foodOn, MAX_FOOD_REMINDERS, planFoodReminders } from './food';
-import { getFood, useFood } from './foodStore';
+import { canEditFood, foodOn, keepMealSnooze, MAX_FOOD_REMINDERS, MEAL_SNOOZE, planFoodReminders } from './food';
+import { getFood, logSameAsBefore, useFood } from './foodStore';
 import { getMoney, useMoney } from './moneyStore';
+import { setCategory } from './notificationCategories';
 import { handlePurchaseResponse } from './purchases';
 import { planRecurringReminders, recurringOn } from './recurring';
 import {
   ACTION_DONE,
   ACTION_INC,
+  ACTION_SAME,
   ACTION_SNOOZE,
   CATEGORY_CHECK,
   CATEGORY_COUNT,
+  CATEGORY_MEAL,
+  CATEGORY_MEAL_SAME,
   EVENING,
   MAX_REMINDERS,
   MORNING,
@@ -40,12 +44,17 @@ export function configureNotifications() {
     }),
   });
   const snooze = { identifier: ACTION_SNOOZE, buttonTitle: tr.notifications.snooze, options: { opensAppToForeground: false } };
-  Notifications.setNotificationCategoryAsync(CATEGORY_CHECK, [
+  setCategory(CATEGORY_CHECK, [
     { identifier: ACTION_DONE, buttonTitle: tr.notifications.done, options: { opensAppToForeground: false } },
     snooze,
   ]).catch(() => {});
-  Notifications.setNotificationCategoryAsync(CATEGORY_COUNT, [
+  setCategory(CATEGORY_COUNT, [
     { identifier: ACTION_INC, buttonTitle: '+1', options: { opensAppToForeground: false } },
+    snooze,
+  ]).catch(() => {});
+  setCategory(CATEGORY_MEAL, [snooze]).catch(() => {});
+  setCategory(CATEGORY_MEAL_SAME, [
+    { identifier: ACTION_SAME, buttonTitle: tr.food.sameAsYesterday, options: { opensAppToForeground: false } },
     snooze,
   ]).catch(() => {});
 }
@@ -124,6 +133,12 @@ export async function syncNotifications(): Promise<void> {
   const recurring = planRecurringReminders(getMoney(), data.settings);
   const food = planFoodReminders(getFood(), data.settings).slice(0, MAX_FOOD_REMINDERS);
 
+  // Et måltid som er utsatt med «Om 1 time», blir stående til det er logget.
+  const doneSnooze = (n: Notifications.NotificationRequest) => {
+    const { day, mealId } = (n.content.data ?? {}) as ResponseData;
+    return n.identifier.startsWith(MEAL_SNOOZE) && !(day && mealId && keepMealSnooze(getFood(), data.settings, day, mealId, todayKey()));
+  };
+
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
     scheduled
@@ -133,7 +148,8 @@ export async function syncNotifications(): Promise<void> {
           n.identifier === EVENING.id ||
           n.identifier.startsWith('habit:') ||
           n.identifier.startsWith('recurring:') ||
-          n.identifier.startsWith('food:')
+          n.identifier.startsWith('food:') ||
+          doneSnooze(n)
       )
       .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier))
   );
@@ -166,10 +182,10 @@ export async function syncNotifications(): Promise<void> {
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.date },
       })
     ),
-    ...[...recurring, ...food].map((r) =>
+    ...[...recurring.map((r) => ({ ...r, category: undefined })), ...food].map((r) =>
       Notifications.scheduleNotificationAsync({
         identifier: r.id,
-        content: { title: r.title, body: r.body, data: r.data },
+        content: { title: r.title, body: r.body, data: r.data, ...(r.category ? { categoryIdentifier: r.category } : {}) },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.date },
       })
     ),
@@ -214,6 +230,26 @@ function navigate(href: Href) {
   }, 50);
 }
 
+/**
+ * Knappene på «Har du logget lunsj?». «Som i går» legger bare inn når måltidet fortsatt er tomt, og
+ * «Om 1 time» gjør ingenting når det er logget i mellomtiden.
+ */
+function answerMeal(r: Notifications.NotificationResponse, { day, mealId }: ResponseData) {
+  const { settings } = getData();
+  if (!day || !mealId || !foodOn(settings) || !canEditFood(day, todayKey())) return;
+  if (r.actionIdentifier === ACTION_SAME) {
+    logSameAsBefore(day, mealId);
+    return;
+  }
+  if (!keepMealSnooze(getFood(), settings, day, mealId, todayKey())) return;
+  const { title, body, data, categoryIdentifier } = r.notification.request.content;
+  Notifications.scheduleNotificationAsync({
+    identifier: `${MEAL_SNOOZE}${mealId}:${day}`,
+    content: { title: title ?? '', body: body ?? '', data, categoryIdentifier: categoryIdentifier ?? CATEGORY_MEAL },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3600 },
+  }).catch(() => {});
+}
+
 type ResponseData = { kind?: string; habitId?: string; day?: string; mealId?: string };
 
 export function handleNotificationResponse(r: Notifications.NotificationResponse) {
@@ -239,6 +275,7 @@ export function handleNotificationResponse(r: Notifications.NotificationResponse
   }
   // Matvarslene åpner loggearket for dagen og måltidet, så lenge dagen fortsatt kan endres.
   if (data.kind === 'food') {
+    if (r.actionIdentifier === ACTION_SAME || r.actionIdentifier === ACTION_SNOOZE) return answerMeal(r, data);
     if (!opened) return;
     if (!foodOn(getData().settings)) return navigate('/');
     if (!data.day || !canEditFood(data.day, todayKey())) return navigate('/food');

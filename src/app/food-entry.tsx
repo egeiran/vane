@@ -11,7 +11,7 @@ import { Field } from '@/components/Field';
 import { TimeField } from '@/components/TimeField';
 import { Card, Chip, Row, TextButton } from '@/components/ui';
 import { tr } from '@/i18n';
-import { decimalInput, entriesOn, mealById, mealName, parseKcal, parseProtein, PROTEIN_SCALE, visibleMeals } from '@/lib/food';
+import { decimalInput, entriesOn, mealById, mealName, parseKcal, PROTEIN_SCALE, quickNutrients, visibleMeals } from '@/lib/food';
 import { itemForRef, itemNutrients } from '@/lib/foodItems';
 import { foodHome, useFood, useFoodData } from '@/lib/foodStore';
 import { canChange } from '@/lib/habits';
@@ -66,9 +66,9 @@ export default function FoodEntryScreen() {
 
   const amountChanged = !!item && !!amount && JSON.stringify(amount) !== JSON.stringify(entry.amount);
   const fromItem = item && amount ? itemNutrients(item, amount) : null;
-  const p = parseProtein(protein);
+  const quick = quickNutrients(protein, data.showKcal ? parseKcal(kcal) : entry.kcal);
   // Bare en ny mengde må kunne regnes ut. Måltid og klokkeslett kan alltid endres.
-  const canSave = item ? !amountChanged || !!fromItem : p !== null && p > 0;
+  const canSave = item ? !amountChanged || !!fromItem : !!quick;
   const meal = mealById(data, mealId);
   const meals = visibleMeals(data).some((m) => m.id === mealId) || !meal ? visibleMeals(data) : [...visibleMeals(data), meal];
 
@@ -78,7 +78,7 @@ export default function FoodEntryScreen() {
       ? amountChanged && fromItem
         ? { protein: fromItem.protein, kcal: fromItem.kcal }
         : {}
-      : { protein: p!, kcal: data.showKcal ? parseKcal(kcal) : entry.kcal };
+      : quick!;
     // Mengden sendes bare med når den er endret, så mengden Vane husker for matvaren, ikke byttes ut.
     updateEntry(day, entry.id, { ...nutrients, ...(item ? (amountChanged ? { amount: amount! } : {}) : { name: name.trim() }), mealId, time });
     done();
