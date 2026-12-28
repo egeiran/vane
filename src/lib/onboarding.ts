@@ -13,11 +13,11 @@ export function needsOnboarding(data: Data, money: MoneyData): boolean {
 }
 
 /**
- * Hvor oppstarten begynner. Ble appen lukket etter at vanene var lagt til, fortsetter den med
- * varslene, så ingen vaner legges til to ganger og spørsmålet om varsler ikke blir borte.
+ * Hvor oppstarten begynner. Ble appen lukket etter at vanene var lagt til, fortsetter den med dagene
+ * man har gjort dem før, så ingen vaner legges til to ganger og ingen av stegene etterpå blir borte.
  */
 export function onboardingStart(data: Data): OnboardingStep {
-  return data.habits.length > 0 ? 'notifications' : 'welcome';
+  return data.habits.length > 0 ? 'past' : 'welcome';
 }
 
 export type SuggestionKey = 'walk' | 'water' | 'read' | 'exercise' | 'stretch' | 'phone';
@@ -84,7 +84,7 @@ function suggestion(key: SuggestionKey) {
   return s;
 }
 
-export type OnboardingStep = 'welcome' | 'modules' | 'habits' | 'notifications' | 'widgets' | 'applePay';
+export type OnboardingStep = 'welcome' | 'modules' | 'habits' | 'past' | 'notifications' | 'widgets' | 'applePay';
 
 export type OnboardingProgress = { step: OnboardingStep; chosen: FirstHabit[]; setupOpened: boolean };
 

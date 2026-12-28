@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { applyPast } from '../backfill';
 import { addDays } from '../dates';
 import { EMPTY_MONEY } from '../money';
 import { addPurchase } from '../moneyState';
@@ -62,7 +63,7 @@ describe('når Vane spør om en vurdering', () => {
       for (let i = 0; i < 10; i++) data = setValue(data, 'h2', addDays(TODAY, -i), 1);
       return data;
     };
-    expect(checkOffs(twoHabits(13))).toBe(20);
+    expect(checkOffs(twoHabits(13), '2026-01-01')).toBe(20);
     expect(ask(twoHabits(13))).toBe(false);
     expect(ask(twoHabits(14))).toBe(true);
   });
@@ -94,8 +95,19 @@ describe('når Vane spør om en vurdering', () => {
     expect(firstUseDay(EMPTY_REVIEW, old, TODAY)).toBe(addDays(TODAY, -60));
   });
 
+  it('teller ikke dagene man merket fra før man fikk appen', () => {
+    // Startet i dag, og merket 30 dager i oppstarten.
+    const past = { target: 1, days: Object.fromEntries(Array.from({ length: 30 }, (_, i) => [addDays(TODAY, -i), 1])) };
+    const data = applyPast(user(0, 0), 'h1', past, TODAY);
+    expect(ask(data, EMPTY_MONEY, { firstUse: TODAY, askedVersion: null })).toBe(false);
+    // 14 dager i bruk, men bare 15 egne avhukinger av de 30.
+    expect(ask(data, EMPTY_MONEY, { firstUse: addDays(TODAY, -14), askedVersion: null })).toBe(false);
+    expect(ask(data, EMPTY_MONEY, { firstUse: addDays(TODAY, -19), askedVersion: null })).toBe(true);
+  });
+
   it('teller avhukinger og kjøp med kategori', () => {
-    expect(checkOffs(user(10, 7))).toBe(7);
+    expect(checkOffs(user(10, 7), '2026-01-01')).toBe(7);
+    expect(checkOffs(user(10, 7), addDays(TODAY, -2))).toBe(3);
     expect(categorizedPurchases(purchases(3, true))).toBe(3);
     expect(categorizedPurchases(purchases(3, false))).toBe(0);
   });

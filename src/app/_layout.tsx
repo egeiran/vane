@@ -106,6 +106,8 @@ export default function RootLayout() {
           <Stack.Protected guard={onboarding}>
             <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
           </Stack.Protected>
+          {/* Kalenderen for en ny vane, fra «Ny vane» og fra oppstarten. */}
+          <Stack.Screen name="habit-past" options={sheet([0.75, 1])} />
           {/* Oppstarten åpner veiviseren for Apple Pay. */}
           <Stack.Screen name="money-setup" options={{ presentation: 'modal' }} />
         </Stack>

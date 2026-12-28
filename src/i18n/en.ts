@@ -211,6 +211,18 @@ export const en: Strings = {
     time: 'Time',
   },
 
+  past: {
+    row: 'Have you done it before?',
+    rowHelp: 'Mark the days in a calendar',
+    since: (n: number, day: string) => `${n} ${times(n)} since ${day}`,
+    countsFrom: (day: string, n: number) => `Counts from ${day} · ${n} ${times(n)}`,
+    empty: 'Tap the days you did it',
+    help: 'The habit counts from the first day you mark. Unmarked days after that count as not done.',
+    countHelp: (target: number) => `Each tap adds one, up to ${target}.`,
+    dayAmount: (day: string, value: number, target: number) => `${day}: ${value} of ${target}`,
+    openCalendar: (name: string) => `Open the calendar for ${name}`,
+  },
+
   habitDetail: {
     missing: 'This habit no longer exists.',
     todayAmount: (amount: string) => `Today ${amount}`,
@@ -289,6 +301,9 @@ export const en: Strings = {
       phone: 'Put the phone away tonight',
     },
     suggestionUnits: { water: 'glasses' },
+    pastTitle: 'Have you done any of this lately?',
+    pastLead: 'Tap the days you remember, so Overview isn’t empty when you start. Tap a habit to go further back.',
+    pastNote: 'If you haven’t, just continue.',
     notificationsTitle: 'Only the notifications you want',
     notificationsLead: 'Vane sends few notifications. These are all of them:',
     morningPoint: (time: string) => `In the morning ${time}, Vane asks what you want to get done today.`,

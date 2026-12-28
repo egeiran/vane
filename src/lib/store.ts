@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { useShallow } from 'zustand/react/shallow';
 
+import { applyPast, type Past } from './backfill';
 import { toKey, type DateKey } from './dates';
 import { kvStorage } from './kvStorage';
 import * as J from './journal';
@@ -10,7 +11,10 @@ import * as S from './state';
 import { EMPTY_DATA, type Data, type Goal, type HabitInput, type Mood, type Settings, type WeekGoal } from './types';
 
 type Actions = {
-  addHabit: (input: HabitInput, today: DateKey) => string;
+  /** `past` er dagene man har gjort vanen før (se `backfill.ts`). */
+  addHabit: (input: HabitInput, today: DateKey, past?: Past) => string;
+  /** Merkene fra oppstarten, for en vane som nettopp er laget. */
+  setPast: (id: string, past: Past, today: DateKey) => void;
   updateHabit: (id: string, input: HabitInput) => void;
   deleteHabit: (id: string) => void;
   /** Ny rekkefølge: vanen `id` flyttes til plass `to`. */
@@ -59,11 +63,15 @@ export const useStore = create<Store>()(
       const apply = (fn: (d: Data) => Data) => set((s) => fn(pickData(s)));
       return {
         ...EMPTY_DATA,
-        addHabit: (input, today) => {
+        addHabit: (input, today, past) => {
           const id = S.newId('h');
-          apply((d) => S.addHabit(d, input, today, id));
+          apply((d) => {
+            const next = S.addHabit(d, input, today, id);
+            return past ? applyPast(next, id, past, today) : next;
+          });
           return id;
         },
+        setPast: (id, past, today) => apply((d) => applyPast(d, id, past, today)),
         updateHabit: (id, input) => apply((d) => S.updateHabit(d, id, input)),
         deleteHabit: (id) => apply((d) => S.deleteHabit(d, id)),
         moveHabit: (id, to) => apply((d) => S.moveHabit(d, id, to)),

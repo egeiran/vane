@@ -242,6 +242,19 @@ export const nb = {
     time: 'Klokkeslett',
   },
 
+  /** Dagene man har gjort en ny vane før (#36). */
+  past: {
+    row: 'Har du gjort det tidligere?',
+    rowHelp: 'Merk dagene i en kalender',
+    since: (n: number, day: string) => `${n} ${ganger(n)} siden ${day}`,
+    countsFrom: (day: string, n: number) => `Regnes fra ${day} · ${n} ${ganger(n)}`,
+    empty: 'Trykk på dagene du har gjort det',
+    help: 'Vanen regnes fra den første dagen du merker. Dager uten merke etter det telles som ikke gjort.',
+    countHelp: (target: number) => `Hvert trykk legger til én, opp til ${target}.`,
+    dayAmount: (day: string, value: number, target: number) => `${day}: ${value} av ${target}`,
+    openCalendar: (name: string) => `Åpne kalenderen for ${name}`,
+  },
+
   habitDetail: {
     missing: 'Vanen finnes ikke lenger.',
     todayAmount: (amount: string) => `I dag ${amount}`,
@@ -322,6 +335,9 @@ export const nb = {
     },
     /** Enheten for forslagene som telles. */
     suggestionUnits: { water: 'glass' },
+    pastTitle: 'Har du gjort noe av dette i det siste?',
+    pastLead: 'Trykk på dagene du husker, så er ikke Oversikt tom når du starter. Trykk på vanen for å gå lenger tilbake.',
+    pastNote: 'Har du ikke det, går du bare videre.',
     notificationsTitle: 'Varsler, bare de du vil ha',
     notificationsLead: 'Vane sender få varsler. Dette er alle:',
     morningPoint: (time: string) => `Om morgenen ${time} spør Vane hva du vil få til i dag.`,

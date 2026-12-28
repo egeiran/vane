@@ -1,12 +1,15 @@
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
 import { Icon } from '@/components/Icon';
+import { PastWeeks, WeekdayLetters } from '@/components/PastDays';
 import { Card, PrimaryButton, Row, TextButton } from '@/components/ui';
 import { tr } from '@/i18n';
+import { fitPast, NO_PAST, pastOf, pastSummary } from '@/lib/backfill';
+import { weekRows } from '@/lib/grid';
 import { frequencyText } from '@/lib/habits';
 import { useMoney } from '@/lib/moneyStore';
 import { requestPermission, scheduleNotificationSync } from '@/lib/notifications';
@@ -23,8 +26,10 @@ import {
   type OnboardingProgress,
   type OnboardingStep,
 } from '@/lib/onboarding';
+import { usePast } from '@/lib/pastStore';
 import { showTime, weekStartOf } from '@/lib/region';
 import { getData, useStore } from '@/lib/store';
+import type { DateKey, WeekStart } from '@/lib/dates';
 import type { Habit } from '@/lib/types';
 import { useToday } from '@/lib/useToday';
 import { useTheme } from '@/theme';
@@ -32,7 +37,7 @@ import { useTheme } from '@/theme';
 type Step = OnboardingStep;
 
 /**
- * Første gang appen åpnes: hva Vane er, moduler, de første vanene, varsler (forklart før iOS spør),
+ * Første gang appen åpnes: hva Vane er, moduler, de første vanene, dagene man har gjort dem før, varsler (forklart før iOS spør),
  * widgetene og Apple Pay hvis Penger er valgt. Hvert steg lagres når man går videre, og «Hopp over»
  * avslutter med det som er valgt så langt. Alt kan endres i Innstillinger.
  */
@@ -43,6 +48,7 @@ export default function OnboardingScreen() {
   const settings = useStore((s) => s.settings);
   const update = useStore((s) => s.updateSettings);
   const addHabit = useStore((s) => s.addHabit);
+  const setPast = useStore((s) => s.setPast);
   const weekStart = useStore((s) => weekStartOf(s.settings));
   const markSetupSeen = useMoney((s) => s.markSetupSeen);
 
@@ -71,7 +77,9 @@ export default function OnboardingScreen() {
     setSetupOpenedState(v);
   };
 
-  const steps: Step[] = ['welcome', 'modules', 'habits', 'notifications', 'widgets', ...(money ? (['applePay'] as const) : [])];
+  // Uten vaner er det ingenting å merke.
+  const withPast = !['notifications', 'widgets', 'applePay'].includes(step) || getData().habits.length > 0;
+  const steps: Step[] = ['welcome', 'modules', 'habits', ...(withPast ? (['past'] as const) : []), 'notifications', 'widgets', ...(money ? (['applePay'] as const) : [])];
   const index = steps.indexOf(step);
   const last = index === steps.length - 1;
 
@@ -89,7 +97,20 @@ export default function OnboardingScreen() {
   };
   const saveHabits = () => {
     for (const input of firstHabitInputs(chosen, tr.onboarding)) addHabit(input, today);
-    next();
+    setStep(chosen.length ? 'past' : 'notifications');
+  };
+  // Merkene legges inn når man går videre, også med «Hopp over».
+  const savePast = () => {
+    const { marks, forget } = usePast.getState();
+    for (const h of getData().habits) {
+      if (!marks[h.id]) continue;
+      setPast(h.id, marks[h.id], today);
+      forget(h.id);
+    }
+  };
+  const skip = () => {
+    if (step === 'past') savePast();
+    finish();
   };
   const allowNotifications = async () => {
     if (await requestPermission()) scheduleNotificationSync(0);
@@ -265,6 +286,24 @@ export default function OnboardingScreen() {
       primary = { label: tr.onboarding.next, onPress: saveHabits };
       break;
 
+    case 'past':
+      content = (
+        <>
+          <Title>{tr.onboarding.pastTitle}</Title>
+          <Lead>{tr.onboarding.pastLead}</Lead>
+          <PastHabits today={today} weekStart={weekStart} />
+          <Note>{tr.onboarding.pastNote}</Note>
+        </>
+      );
+      primary = {
+        label: tr.onboarding.next,
+        onPress: () => {
+          savePast();
+          next();
+        },
+      };
+      break;
+
     case 'notifications':
       content = (
         <>
@@ -320,7 +359,7 @@ export default function OnboardingScreen() {
           ))}
         </View>
         {!last ? (
-          <Pressable onPress={finish} accessibilityRole="button" accessibilityLabel={tr.onboarding.skipLabel} hitSlop={8} style={styles.skip}>
+          <Pressable onPress={skip} accessibilityRole="button" accessibilityLabel={tr.onboarding.skipLabel} hitSlop={8} style={styles.skip}>
             <Text style={{ fontSize: 16, fontWeight: '500', color: t.sub }}>{tr.onboarding.skip}</Text>
           </Pressable>
         ) : null}
@@ -340,6 +379,41 @@ export default function OnboardingScreen() {
       </View>
     </KeyboardAvoidingView>
   );
+}
+
+/** Vanene som nettopp ble valgt, med forrige uke og denne uka. Et trykk på navnet åpner kalenderen. */
+function PastHabits({ today, weekStart }: { today: DateKey; weekStart: WeekStart }) {
+  const t = useTheme();
+  const habits = useStore((s) => s.habits);
+  const marks = usePast((s) => s.marks);
+  const show = usePast((s) => s.show);
+  // Ble oppstarten avbrutt etter dette steget, vises det som ble merket da.
+  useEffect(() => {
+    const { marks: known, setMarks } = usePast.getState();
+    for (const h of getData().habits) if (!known[h.id]) setMarks(h.id, pastOf(getData(), h));
+  }, []);
+  const open = (h: Habit) => {
+    show(h.id, h);
+    router.push('/habit-past');
+  };
+
+  return habits.map((h) => {
+    const text = pastSummary(fitPast(marks[h.id] ?? NO_PAST, h, today), today) ?? frequencyText(h, weekStart);
+    return (
+      <Card key={h.id} style={styles.past}>
+        <Pressable onPress={() => open(h)} accessibilityRole="button" accessibilityLabel={`${tr.past.openCalendar(h.name)}, ${text}`} style={styles.pastHeader}>
+          <View style={[styles.pastDot, { backgroundColor: t.colors[h.color].solid }]} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[styles.rowTitle, { color: t.text }]}>{h.name}</Text>
+            <Text style={[styles.rowSub, { color: t.sub }]}>{text}</Text>
+          </View>
+          <Icon name="chevron.right" size={14} color={t.sub} />
+        </Pressable>
+        <WeekdayLetters weekStart={weekStart} />
+        <PastWeeks id={h.id} habit={h} rows={weekRows(today, 2, weekStart)} today={today} />
+      </Card>
+    );
+  });
 }
 
 function Title({ children }: { children: string }) {
@@ -397,6 +471,9 @@ const styles = StyleSheet.create({
   badgeNumber: { fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] },
   pointText: { flex: 1, fontSize: 16, lineHeight: 22 },
   list: { overflow: 'hidden', marginTop: 8 },
+  past: { padding: 14, gap: 8 },
+  pastHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
+  pastDot: { width: 12, height: 12, borderRadius: 6 },
   rowText: { flex: 1, gap: 2, paddingVertical: 8 },
   rowTitle: { fontSize: 16, fontWeight: '600' },
   rowSub: { fontSize: 13, lineHeight: 18 },

@@ -44,7 +44,7 @@ Et nytt sted får forslag fra samme kjede (første ord i navnet), ellers fra en 
 
 ## Det man har gjort tidligere
 
-Appen skal ikke være tom de første dagene (#36, avgjort 26. november 2026):
+Appen skal ikke være tom de første dagene (#36, avgjort 26. november 2026). Delen om vaner er laget 28. desember 2026. Kontoutskriften i oppstarten venter på bankimporten (#33):
 - Når en vane lages, i oppstarten eller i «Ny vane», kan man merke dagene man har gjort den tidligere, i en kalender som blar så langt bakover man vil. Vanen regnes fra den første merkede dagen, og dager uten merke etter det telles som ikke gjort. Tellevaner telles opp med ett trykk om gangen.
 - Etterpå kan i dag og i går endres som før, og eldre dager med «Rett». Kalenderen er bare for når vanen lages.
 - I oppstarten kan Penger fylles med en kontoutskrift fra nettbanken (CSV). Steget «Hvordan vil du få inn kjøpene?» viser Apple Pay, nettbanken og for hånd.

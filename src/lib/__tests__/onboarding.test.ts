@@ -47,12 +47,12 @@ describe('når oppstarten vises', () => {
     expect(needsOnboarding(loadData(undefined), money)).toBe(false);
   });
 
-  it('fortsetter med varslene når appen ble lukket etter at vanene var lagt til', () => {
+  it('fortsetter med dagene fra før når appen ble lukket etter at vanene var lagt til', () => {
     const fresh = loadData(undefined);
     expect(onboardingStart(fresh)).toBe('welcome');
     const withHabit = addHabit(fresh, habit, '2026-11-04');
     expect(needsOnboarding(withHabit, EMPTY_MONEY)).toBe(true);
-    expect(onboardingStart(withHabit)).toBe('notifications');
+    expect(onboardingStart(withHabit)).toBe('past');
   });
 
   it('vises ikke etter at den er ferdig eller hoppet over', () => {

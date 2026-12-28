@@ -1,20 +1,24 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/Icon';
 import { appear, disappear, reflow } from '@/components/motion';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useDiscardGuard } from '@/components/useDiscardGuard';
 import { TimeField } from '@/components/TimeField';
 import { Card, Chip, Row, Segmented, Stepper, SwitchRow } from '@/components/ui';
 import { tr } from '@/i18n';
+import { fitPast, NO_PAST, pastSummary, type PastHabit } from '@/lib/backfill';
 import { weekOrder } from '@/lib/dates';
 import { requestPermission, scheduleNotificationSync } from '@/lib/notifications';
+import { usePast } from '@/lib/pastStore';
 import { weekStartOf } from '@/lib/region';
 import { settOn } from '@/lib/sett';
 import { useSett } from '@/lib/settStore';
+import { newId } from '@/lib/state';
 import { useStore } from '@/lib/store';
 import type { ColorKey, Habit, HabitInput, Schedule } from '@/lib/types';
 import { useToday } from '@/lib/useToday';
@@ -61,7 +65,13 @@ export default function HabitFormScreen() {
   const set = (patch: Partial<typeof f>) => setF((prev) => ({ ...prev, ...patch }));
   // Endringer som ikke er lagret: spør før arket lukkes (Avbryt, sveip ned eller tilbake).
   const [initial] = useState(() => JSON.stringify(initialForm(existing)));
-  const allowClose = useDiscardGuard(JSON.stringify(f) !== initial);
+  // Dagene man har gjort en ny vane før, delt med kalenderarket.
+  const [pastKey] = useState(() => newId('ny'));
+  const marks = usePast((s) => s.marks[pastKey]) ?? NO_PAST;
+  const showPast = usePast((s) => s.show);
+  const forgetPast = usePast((s) => s.forget);
+  useEffect(() => () => forgetPast(pastKey), [forgetPast, pastKey]);
+  const allowClose = useDiscardGuard(JSON.stringify(f) !== initial || Object.keys(marks.days).length > 0);
   const done = () => {
     allowClose();
     close();
@@ -79,10 +89,18 @@ export default function HabitFormScreen() {
   };
   const canSave = f.name.trim().length > 0 && (f.freq !== 'days' || f.days.some(Boolean));
 
+  const schedule: Schedule =
+    f.freq === 'daily' ? { kind: 'daily' } : f.freq === 'days' ? { kind: 'days', days: f.days } : { kind: 'weekly', times: f.times };
+  const pastHabit: PastHabit = { name: f.name, color: f.color, type: f.type, target: f.target, schedule };
+  const pastText = pastSummary(fitPast(marks, pastHabit, today), today);
+  const openPast = () => {
+    Keyboard.dismiss();
+    showPast(pastKey, pastHabit);
+    router.push('/habit-past');
+  };
+
   const save = () => {
     if (!canSave) return;
-    const schedule: Schedule =
-      f.freq === 'daily' ? { kind: 'daily' } : f.freq === 'days' ? { kind: 'days', days: f.days } : { kind: 'weekly', times: f.times };
     const input: HabitInput = {
       name: f.name,
       color: f.color,
@@ -94,7 +112,7 @@ export default function HabitFormScreen() {
       sett: f.settOn ? { routines: f.settRoutines } : undefined,
     };
     if (existing) updateHabit(existing.id, input);
-    else addHabit(input, today);
+    else addHabit(input, today, marks);
     // En påminnelse trenger lov til å sende varsler. iOS spør bare hvis den ikke har spurt før.
     if (input.reminder) requestPermission().then((ok) => ok && scheduleNotificationSync(0)).catch(() => {});
     done();
@@ -237,6 +255,23 @@ export default function HabitFormScreen() {
           </Animated.View>
         ) : null}
 
+        {/* Bare for en ny vane. Etterpå rettes eldre dager med «Rett» på I dag. */}
+        {!existing ? (
+          <Animated.View layout={reflow}>
+            <Card style={{ overflow: 'hidden' }}>
+              <Pressable onPress={openPast} accessibilityRole="button" accessibilityLabel={`${tr.past.row} ${pastText ?? tr.past.rowHelp}`}>
+                <Row first>
+                  <View style={styles.pastText}>
+                    <Text style={{ fontSize: 16, color: t.text }}>{tr.past.row}</Text>
+                    <Text style={{ fontSize: 13, lineHeight: 18, color: t.sub }}>{pastText ?? tr.past.rowHelp}</Text>
+                  </View>
+                  <Icon name="chevron.right" size={14} color={t.sub} />
+                </Row>
+              </Pressable>
+            </Card>
+          </Animated.View>
+        ) : null}
+
         {showSett ? (
           <Animated.View entering={appear} exiting={disappear} layout={reflow}>
             <Card style={{ overflow: 'hidden' }}>
@@ -285,6 +320,7 @@ const styles = StyleSheet.create({
   dayChip: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   inline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   inlineLabel: { fontSize: 16 },
+  pastText: { flex: 1, gap: 2, paddingVertical: 8 },
   routines: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 14 },
   footnote: { fontSize: 13, lineHeight: 18, paddingHorizontal: 4, marginTop: 6 },
   unit: { width: 140, height: 44, borderRadius: 10, paddingHorizontal: 12, fontSize: 16, textAlign: 'right' },
