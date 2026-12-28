@@ -407,6 +407,15 @@ export function previousMeal(data: Pick<FoodData, 'entries'>, day: DateKey, meal
   return entriesOn(data, addDays(day, -1)).filter((e) => e.mealId === mealId);
 }
 
+/** «Skyr, Havregryn» */
+export const entryNames = (entries: FoodEntry[]): string => entries.map((e) => e.name || tr.food.quickName).join(', ');
+
+/** Bekreftelsen etter «Som i går»: «La til Skyr · 20 g», eller «La til 3 ting · 32 g». */
+export function copiedText(entries: FoodEntry[]): string {
+  const protein = proteinText(sumEntries(entries).protein, true);
+  return entries.length === 1 ? tr.food.added(entryNames(entries), protein) : tr.food.addedMany(entries.length, protein);
+}
+
 // ---------------------------------------------------------------------------------------------
 // Varsler
 

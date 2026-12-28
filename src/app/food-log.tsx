@@ -15,7 +15,9 @@ import { tr } from '@/i18n';
 import { dayWhen, formatShort, relativeWeekday, type DateKey } from '@/lib/dates';
 import {
   amountText,
-    decimalInput,
+  copiedText,
+  decimalInput,
+  entryNames,
   entryTime,
   mealById,
   mealName,
@@ -102,8 +104,7 @@ export default function FoodLogScreen() {
   const copyPrevious = () => {
     tick();
     const ids = copyMeal(day, mealId, entryTime(day, meal));
-    const protein = sumEntries(sameAsBefore).protein;
-    setAdded({ ids, text: sameAsBefore.length === 1 ? tr.food.added(sameAsBefore[0].name || tr.food.quickName, proteinText(protein, true)) : tr.food.addedMany(ids.length, proteinText(protein, true)) });
+    setAdded({ ids, text: copiedText(sameAsBefore) });
   };
 
   const undo = () => {
@@ -192,7 +193,7 @@ export default function FoodLogScreen() {
                     first
                     icon="arrow.uturn.backward"
                     title={when === 'today' ? tr.food.sameAsYesterday : tr.food.sameAsDayBefore}
-                    sub={`${sameAsBefore.map((e) => e.name || tr.food.quickName).join(', ')} · ${tr.food.proteinOf(proteinText(sumEntries(sameAsBefore).protein))}`}
+                    sub={`${entryNames(sameAsBefore)} · ${tr.food.proteinOf(proteinText(sumEntries(sameAsBefore).protein))}`}
                     onPress={copyPrevious}
                   />
                 ) : null}

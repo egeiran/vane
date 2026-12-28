@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DayPager } from '@/components/DayPager';
 import { DayScroll, DayTop } from '@/components/DayTop';
 import { FixBar, OlderActions, useFirstDay, useFixDay } from '@/components/FixDay';
+import { EmptyMeal } from '@/components/EmptyMeal';
 import { FoodEntryRow } from '@/components/FoodEntryRow';
 import { Icon } from '@/components/Icon';
 import { appear, disappear, reflow } from '@/components/motion';
@@ -100,17 +101,7 @@ function FoodDay({ day, today, index, editable }: { day: DateKey; today: DateKey
           if (!entries.length) {
             return (
               <Animated.View key={meal.id} entering={appear} exiting={disappear} layout={reflow}>
-                <Pressable
-                  onPress={() => open(meal.id)}
-                  accessibilityRole="button"
-                  accessibilityLabel={tr.food.addToMeal(name)}
-                  style={({ pressed }) => [styles.emptyMeal, { borderColor: t.border, opacity: pressed ? 0.6 : 1 }]}>
-                  <Text style={[styles.emptyMealName, { color: t.sub }]}>{name}</Text>
-                  <View style={styles.emptyMealAdd}>
-                    <Icon name="plus" size={13} color={t.accent} />
-                    <Text style={{ fontSize: 15, fontWeight: '600', color: t.accent }}>{tr.common.add}</Text>
-                  </View>
-                </Pressable>
+                <EmptyMeal meal={meal} day={day} today={today} onOpen={() => open(meal.id)} />
               </Animated.View>
             );
           }
@@ -168,9 +159,6 @@ const styles = StyleSheet.create({
   mealName: { fontSize: 19, fontWeight: '700', flexShrink: 1 },
   mealSum: { fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] },
   addRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, marginLeft: 14, paddingRight: 14 },
-  emptyMeal: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 16, marginTop: 10, minHeight: 50, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed' },
-  emptyMealName: { fontSize: 17, fontWeight: '600' },
-  emptyMealAdd: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   linkCard: { marginHorizontal: 16, marginTop: 24 },
   linkRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 },
 });

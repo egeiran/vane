@@ -19,6 +19,8 @@ import {
   parseGrams,
   parseProtein,
   planFoodReminders,
+  copiedText,
+  entryNames,
   previousMeal,
   proteinText,
   suggestions,
@@ -248,6 +250,13 @@ describe('mat: føringer', () => {
       ['y', '07:30', 10],
     ]);
     expect(F.copyMeal(d, '2026-11-13', 'middag', '17:00', [])).toBe(d);
+  });
+
+  it('«Som i går» sier hva som ble lagt til', () => {
+    const [a, b] = [entry('a', 'frokost', 170, { name: 'Skyr' }), entry('b', 'frokost', 154, { name: '' })];
+    expect(entryNames([a, b])).toBe('Skyr, Raskt tall');
+    expect(copiedText([a])).toBe(`La til Skyr · ${proteinText(170, true)}`);
+    expect(copiedText([a, b])).toBe(`La til 2 ting · ${proteinText(324, true)}`);
   });
 
   it('en endret matvare endrer ikke det som er logget', () => {
