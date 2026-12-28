@@ -75,6 +75,15 @@ export function goalsOn(data: Pick<Data, 'goals'>, day: DateKey): Goal[] {
 }
 
 /**
+ * Målene fra i går som ikke ble gjort, og som man kan ta med til i dag. Har man sagt «Ikke i dag»,
+ * spør vi ikke om dem heller (før man legger til et mål likevel).
+ */
+export function leftoverGoals(data: Pick<Data, 'goals' | 'goalsSkipped'>, today: DateKey): Goal[] {
+  if (data.goalsSkipped[today] && !goalsOn(data, today).length) return [];
+  return goalsOn(data, addDays(today, -1)).filter((g) => !g.done);
+}
+
+/**
  * Dagen målskjermen gjelder: `day` fra lenken når den er i dag eller fram i tid (så langt man kan
  * planlegge), ellers i dag. Mål kan ikke legges til på dager som har vært.
  */

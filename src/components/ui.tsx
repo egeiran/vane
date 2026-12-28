@@ -151,12 +151,14 @@ export function TextButton({
   color,
   bold,
   disabled,
+  accessibilityLabel,
 }: {
   label: string;
   onPress: () => void;
   color?: string;
   bold?: boolean;
   disabled?: boolean;
+  accessibilityLabel?: string;
 }) {
   const t = useTheme();
   return (
@@ -164,6 +166,7 @@ export function TextButton({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       hitSlop={8}
       style={({ pressed }) => [styles.textButton, { opacity: disabled ? 0.4 : pressed ? 0.6 : 1 }]}>

@@ -10,6 +10,7 @@ import { FoodCard } from '@/components/FoodCard';
 import { GoalsCard } from '@/components/GoalsCard';
 import { HabitRow, WeeklyRow } from '@/components/HabitRow';
 import { JournalCard } from '@/components/JournalCard';
+import { LeftoverGoals } from '@/components/LeftoverGoals';
 import { SettCard } from '@/components/SettCard';
 import { Card, IconButton, PrimaryButton, SectionLabel, TextButton } from '@/components/ui';
 import { WeekStrip } from '@/components/WeekStrip';
@@ -109,6 +110,7 @@ function DayPage({ day, today, index }: { day: DateKey; today: DateKey; index: n
         {isToday || hasGoals ? (
           <View style={styles.section}>
             <GoalsCard day={day} today={today} when={when} />
+            {isToday ? <LeftoverGoals today={today} /> : null}
           </View>
         ) : null}
 

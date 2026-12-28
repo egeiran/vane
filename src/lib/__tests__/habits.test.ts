@@ -11,6 +11,7 @@ import {
   isEveryDay,
   isScheduled,
   joinNames,
+  leftoverGoals,
   periodSummary,
   planDay,
   restingHabitsOn,
@@ -18,7 +19,7 @@ import {
   weekCount,
   weeklyHabitsOn,
 } from '../habits';
-import { addGoal, addHabit, completeHabit, deleteHabit, incrementHabit, moveHabit, moveItem, setValue, toggleGoal, toggleHabit } from '../state';
+import { addGoal, addHabit, completeHabit, deleteHabit, incrementHabit, moveGoal, moveHabit, moveItem, setValue, skipGoals, toggleGoal, toggleHabit } from '../state';
 import { EMPTY_DATA, type Data, type HabitInput } from '../types';
 
 const TODAY = '2026-10-17'; // lørdag
@@ -187,6 +188,29 @@ describe('retting', () => {
     expect(goalsTitle(TODAY, TODAY)).toBe('Dagens mål');
     expect(goalsTitle('2026-10-18', TODAY)).toBe('Mål for i morgen');
     expect(goalsTitle('2026-10-20', TODAY)).toBe('Mål for tirsdag');
+  });
+
+  it('mål fra i går som ikke ble gjort, kan tas med til i dag', () => {
+    const yesterday = '2026-10-16';
+    let d = addGoal(addGoal(EMPTY_DATA, yesterday, 'Hente resept', 'a'), yesterday, 'Ringe', 'b');
+    d = toggleGoal(d, yesterday, 'b');
+    d = addGoal(d, TODAY, 'Planlagt', 'c');
+    expect(leftoverGoals(d, TODAY).map((g) => g.id)).toEqual(['a']);
+    const moved = moveGoal(d, yesterday, TODAY, 'a');
+    expect(moved.goals).toEqual({ [yesterday]: [{ id: 'b', text: 'Ringe', done: true }], [TODAY]: [d.goals[TODAY][0], { id: 'a', text: 'Hente resept', done: false }] });
+    expect(leftoverGoals(moved, TODAY)).toEqual([]);
+    // Et gjort mål, et ukjent mål og samme dag endrer ingenting.
+    expect(moveGoal(d, yesterday, TODAY, 'b')).toBe(d);
+    expect(moveGoal(d, yesterday, TODAY, 'x')).toBe(d);
+    expect(moveGoal(d, TODAY, TODAY, 'c')).toBe(d);
+    // I morgen er de borte fra spørsmålet.
+    expect(leftoverGoals(d, '2026-10-18').map((g) => g.id)).toEqual(['c']);
+  });
+
+  it('«Ikke i dag» stopper også spørsmålet om målene fra i går', () => {
+    const d = skipGoals(addGoal(EMPTY_DATA, '2026-10-16', 'Hente resept', 'a'), TODAY);
+    expect(leftoverGoals(d, TODAY)).toEqual([]);
+    expect(leftoverGoals(addGoal(d, TODAY, 'Likevel', 'b'), TODAY)).toHaveLength(1);
   });
 
   it('vanene i én linje', () => {

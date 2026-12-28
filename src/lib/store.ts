@@ -22,6 +22,8 @@ type Actions = {
   addGoal: (day: DateKey, text: string) => void;
   toggleGoal: (day: DateKey, id: string) => void;
   removeGoal: (day: DateKey, id: string) => void;
+  /** «Ta med til i dag»: flytter et mål som ikke ble gjort. */
+  moveGoal: (from: DateKey, to: DateKey, id: string) => void;
   skipGoals: (day: DateKey) => void;
   setMood: (day: DateKey, mood: Mood) => void;
   setJournalText: (day: DateKey, text: string) => void;
@@ -63,6 +65,7 @@ export const useStore = create<Store>()(
         addGoal: (day, text) => apply((d) => S.addGoal(d, day, text)),
         toggleGoal: (day, id) => apply((d) => S.toggleGoal(d, day, id)),
         removeGoal: (day, id) => apply((d) => S.removeGoal(d, day, id)),
+        moveGoal: (from, to, id) => apply((d) => S.moveGoal(d, from, to, id)),
         skipGoals: (day) => apply((d) => S.skipGoals(d, day)),
         setMood: (day, mood) => apply((d) => J.setMood(d, day, mood)),
         setJournalText: (day, text) => apply((d) => J.setJournalText(d, day, text)),

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DateField } from '@/components/DateField';
 import { Icon } from '@/components/Icon';
+import { LeftoverGoals } from '@/components/LeftoverGoals';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Sheet } from '@/components/Sheet';
 import { useDiscardGuard } from '@/components/useDiscardGuard';
@@ -39,7 +40,6 @@ export default function GoalsScreen() {
   const isToday = day === today;
   const inline = inlineDayName(day, today);
   const goals = useStore((s) => s.goals[day] ?? NO_GOALS);
-  const yesterdayGoals = useStore((s) => s.goals[addDays(today, -1)] ?? NO_GOALS);
   const habits = useStore((s) => s.habits);
   const addGoal = useStore((s) => s.addGoal);
   const removeGoal = useStore((s) => s.removeGoal);
@@ -125,15 +125,10 @@ export default function GoalsScreen() {
               </View>
             ))}
           </View>
-        ) : isToday && yesterdayGoals.length ? (
-          <View style={[styles.yesterday, { backgroundColor: t.button }]}>
-            <Text style={[styles.yesterdayLabel, { color: t.sub }]}>{tr.goals.yesterdayLabel}</Text>
-            {yesterdayGoals.map((g) => (
-              <View key={g.id} style={styles.yesterdayRow}>
-                <Icon name={g.done ? 'checkmark.circle.fill' : 'circle'} size={18} color={g.done ? t.text : t.sub} />
-                <Text style={{ fontSize: 15, color: t.text, flex: 1 }}>{g.text}</Text>
-              </View>
-            ))}
+        ) : null}
+        {isToday ? (
+          <View style={styles.leftover}>
+            <LeftoverGoals today={today} />
           </View>
         ) : null}
 
@@ -173,8 +168,6 @@ const styles = StyleSheet.create({
   list: { gap: 6, marginTop: 18 },
   goal: { minHeight: 52, borderRadius: 14, paddingLeft: 16, paddingRight: 4, flexDirection: 'row', alignItems: 'center', gap: 8 },
   goalText: { flex: 1, fontSize: 17, fontWeight: '600' },
-  yesterday: { marginTop: 24, borderRadius: 16, padding: 14, gap: 8 },
-  yesterdayLabel: { fontSize: 12, fontWeight: '600', letterSpacing: 0.5 },
-  yesterdayRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  leftover: { marginTop: 18 },
   habits: { textAlign: 'center', fontSize: 14, marginBottom: 14 },
 });

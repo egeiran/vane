@@ -128,6 +128,14 @@ export function removeGoal(data: Data, day: DateKey, id: string): Data {
   return { ...data, goals };
 }
 
+/** «Ta med til i dag»: målet flyttes fra dagen det sto på, og er ikke gjort. Et mål som er gjort, blir liggende. */
+export function moveGoal(data: Data, from: DateKey, to: DateKey, id: string): Data {
+  const goal = data.goals[from]?.find((g) => g.id === id);
+  if (!goal || goal.done || from === to) return data;
+  const next = removeGoal(data, from, id);
+  return { ...next, goals: { ...next.goals, [to]: [...(next.goals[to] ?? []), goal] } };
+}
+
 /** «Ikke i dag»: ingen mål denne dagen, og ingen flere spørsmål om det. */
 export function skipGoals(data: Data, day: DateKey): Data {
   return { ...data, goalsSkipped: { ...data.goalsSkipped, [day]: true } };

@@ -51,10 +51,10 @@ Appen skal ikke være tom de første dagene (#36, avgjort 26. november 2026):
 
 ## Planlegging og retting
 
-Avgjort 28. desember 2026. Sendes i små deler. Laget: mål for en dag fram.
+Avgjort 28. desember 2026. Sendes i små deler. Laget: mål for en dag fram, og «Ta med til i dag».
 
 - **Fram i tid (#40):** små mål for en dag, opptil et år fram, og mål for uka uten fast dag. De hukes av når dagen eller uka kommer. Vaner kan ikke hukes av på forhånd, så en dag fram i tid viser dem i én kort linje under målene. Det skal være små mål, ikke en gjøremålsliste med forfalte oppgaver.
-- **Det man ikke rakk:** Vane spør neste morgen, eller første dag i den nye uka, om målet skal tas med videre. Ingenting flyttes av seg selv.
+- **Det man ikke rakk:** Vane spør dagen etter, eller første dag i den nye uka, om målet skal tas med videre. Da flyttes det. Ingenting flyttes av seg selv, og spørsmålet er borte dagen etter.
 - **Bakover (#41):** en eldre dag er låst til man trykker «Rett». Da kan vaner, dagbok og mat endres, og mål kan hukes av og slettes, men ikke legges til. En vane vises bare fra dagen den ble laget. Til dette er laget, gjelder regelen om bare i dag og i går.
 
 ## Koblinger

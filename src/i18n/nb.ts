@@ -153,7 +153,10 @@ export const nb = {
     add: 'Legg til mål',
     helpOn: (day: string) => `Små ting du kan bli ferdig med ${day}. Ett er nok, tre er mye.`,
     remove: (text: string) => `Fjern ${text}`,
-    yesterdayLabel: 'I GÅR',
+    /** Målene man ikke rakk. De flyttes bare når man trykker. */
+    notDoneYesterday: 'Ikke gjort i går',
+    takeToToday: 'Ta med til i dag',
+    takeLabel: (text: string) => `Ta med «${text}» til i dag`,
     alsoHabits: (n: number, day: string) => `Du har også ${vaner(n)} ${day}.`,
     skip: 'Ikke i dag',
     // Kortet på «I dag»
