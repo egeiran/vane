@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
 import { Icon } from '@/components/Icon';
 import { PastWeeks, WeekdayLetters } from '@/components/PastDays';
-import { Card, PrimaryButton, Row, TextButton } from '@/components/ui';
+import { Card, PrimaryButton, Row, TextButton, Toggle } from '@/components/ui';
 import { tr } from '@/i18n';
 import { fitPast, NO_PAST, pastOf, pastSummary } from '@/lib/backfill';
 import { weekRows } from '@/lib/grid';
@@ -172,7 +172,7 @@ export default function OnboardingScreen() {
                 <Text style={[styles.rowTitle, { color: t.text }]}>{tr.settings.moneyModule}</Text>
                 <Text style={[styles.rowSub, { color: t.sub }]}>{tr.onboarding.moneyModuleSub}</Text>
               </View>
-              <Switch value={money} onValueChange={setMoney} trackColor={{ true: t.switchOn }} accessibilityLabel={tr.settings.moneyModule} />
+              <Toggle value={money} onChange={setMoney} label={tr.settings.moneyModule} />
             </Row>
             {/* Faste utgifter ligger i Penger. */}
             {money ? (
@@ -181,7 +181,7 @@ export default function OnboardingScreen() {
                   <Text style={[styles.rowTitle, { color: t.text }]}>{tr.settings.recurringModule}</Text>
                   <Text style={[styles.rowSub, { color: t.sub }]}>{tr.onboarding.recurringModuleSub}</Text>
                 </View>
-                <Switch value={recurring} onValueChange={setRecurring} trackColor={{ true: t.switchOn }} accessibilityLabel={tr.settings.recurringModule} />
+                <Toggle value={recurring} onChange={setRecurring} label={tr.settings.recurringModule} />
               </Row>
             ) : null}
             <Row>
@@ -189,14 +189,14 @@ export default function OnboardingScreen() {
                 <Text style={[styles.rowTitle, { color: t.text }]}>{tr.settings.journalModule}</Text>
                 <Text style={[styles.rowSub, { color: t.sub }]}>{tr.onboarding.journalModuleSub}</Text>
               </View>
-              <Switch value={journal} onValueChange={setJournal} trackColor={{ true: t.switchOn }} accessibilityLabel={tr.settings.journalModule} />
+              <Toggle value={journal} onChange={setJournal} label={tr.settings.journalModule} />
             </Row>
             <Row>
               <View style={styles.rowText}>
                 <Text style={[styles.rowTitle, { color: t.text }]}>{tr.settings.foodModule}</Text>
                 <Text style={[styles.rowSub, { color: t.sub }]}>{tr.onboarding.foodModuleSub}</Text>
               </View>
-              <Switch value={food} onValueChange={setFood} trackColor={{ true: t.switchOn }} accessibilityLabel={tr.settings.foodModule} />
+              <Toggle value={food} onChange={setFood} label={tr.settings.foodModule} />
             </Row>
           </Card>
         </>

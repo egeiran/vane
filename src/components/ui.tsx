@@ -260,12 +260,21 @@ export function Row({ children, first }: { children: ReactNode; first?: boolean 
   return <View style={[styles.row, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.separator }]}>{children}</View>;
 }
 
+/**
+ * iOS-bryteren, midt i raden. React Native legger den ellers øverst (`alignSelf: 'flex-start'` i
+ * `Switch.js`), så den satt litt for høyt.
+ */
+export function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+  const t = useTheme();
+  return <Switch value={value} onValueChange={onChange} trackColor={{ true: t.switchOn }} accessibilityLabel={label} style={styles.toggle} />;
+}
+
 export function SwitchRow({ label, value, onChange, first }: { label: string; value: boolean; onChange: (v: boolean) => void; first?: boolean }) {
   const t = useTheme();
   return (
     <Row first={first}>
       <Text style={{ flex: 1, fontSize: 16, color: t.text }}>{label}</Text>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: t.switchOn }} accessibilityLabel={label} />
+      <Toggle value={value} onChange={onChange} label={label} />
     </Row>
   );
 }
@@ -281,5 +290,6 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   chip: { minHeight: 40, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   chipLabel: { fontSize: 15, fontWeight: '600' },
+  toggle: { alignSelf: 'center' },
   row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16, paddingRight: 12, paddingVertical: 4 },
 });
