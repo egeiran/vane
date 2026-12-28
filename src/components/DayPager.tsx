@@ -10,7 +10,7 @@ import { PagerGestureContext } from './SwipeRow';
 import { tick } from './ui';
 
 type Props = {
-  /** Alle dagene man kan bla mellom, eldst først. Siste er i dag. */
+  /** Alle dagene man kan bla mellom, eldst først. */
   days: DateKey[];
   day: DateKey;
   onChange: (day: DateKey) => void;
@@ -21,7 +21,7 @@ type Props = {
 /**
  * Innholdet på I dag og Mat, én side per dag: dra sidelengs for forrige eller neste dag, som å bla i
  * Kalender. Det er iOS sin egen bla-fysikk (en vannrett FlatList med `pagingEnabled`), så den følger
- * fingeren og stopper mykt ved første dag og ved i dag. Et lett tikk når dagen byttes.
+ * fingeren og stopper mykt ved første og siste dag. Et lett tikk når dagen byttes.
  *
  * Dagen velges også utenfra (ukestripa, «I dag»): da blar den dit, med animasjon til nabodagen og
  * uten animasjon over lengre hopp.

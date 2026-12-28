@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { tr } from '@/i18n';
-import type { DateKey, DayWhen } from '@/lib/dates';
+import { daysBetween, inlineDayName, weekdayIndex, type DateKey, type DayWhen } from '@/lib/dates';
+import { goalsTitle } from '@/lib/habits';
 import { useStore } from '@/lib/store';
 import type { Goal } from '@/lib/types';
 import { useTheme } from '@/theme';
@@ -13,12 +14,30 @@ import { TextButton, tick } from './ui';
 
 const NO_GOALS: Goal[] = [];
 
+/** «i morgen» eller ukedagen, etter «for»: «Sett mål for lørdag». */
+const goalDayName = (day: DateKey, today: DateKey) => (daysBetween(today, day) === 1 ? tr.dates.tomorrowInline : tr.dates.weekdayInline(tr.dates.weekdayLong[weekdayIndex(day)]));
+
+function cardLabel(day: DateKey, today: DateKey, when: DayWhen): string {
+  switch (when) {
+    case 'today':
+      return tr.goals.cardLabelToday;
+    case 'yesterday':
+      return tr.goals.cardLabelYesterday;
+    case 'older':
+      return tr.goals.cardLabelOlder;
+    case 'future':
+      return goalsTitle(day, today).toUpperCase();
+  }
+}
+
 /**
  * Dagens mål på I dag-skjermen. For i går kan målene bare hukes av, ikke endres. Eldre dager kan
- * bare leses.
+ * bare leses. Mål for en dag fram i tid kan legges til og fjernes, og hukes av når dagen kommer.
  */
-export function GoalsCard({ day, when }: { day: DateKey; when: DayWhen }) {
+export function GoalsCard({ day, today, when }: { day: DateKey; today: DateKey; when: DayWhen }) {
   const isToday = when === 'today';
+  const future = when === 'future';
+  const edit = () => router.push(future ? { pathname: '/goals', params: { day } } : '/goals');
   const t = useTheme();
   const goals = useStore((s) => s.goals[day] ?? NO_GOALS);
   const skipped = useStore((s) => !!s.goalsSkipped[day]);
@@ -26,8 +45,8 @@ export function GoalsCard({ day, when }: { day: DateKey; when: DayWhen }) {
 
   if (!goals.length) {
     // Tidligere dager uten mål viser ingenting (I dag viser ikke kortet da heller).
-    if (!isToday) return null;
-    if (skipped) {
+    if (!isToday && !future) return null;
+    if (isToday && skipped) {
       // Man har sagt «Ikke i dag» – bare en stille linje, ingen invitasjon.
       return (
         <View style={styles.skipped}>
@@ -38,15 +57,15 @@ export function GoalsCard({ day, when }: { day: DateKey; when: DayWhen }) {
     }
     return (
       <Pressable
-        onPress={() => router.push('/goals')}
+        onPress={edit}
         accessibilityRole="button"
         style={({ pressed }) => [styles.prompt, { borderColor: t.border, opacity: pressed ? 0.7 : 1 }]}>
         <View style={[styles.promptIcon, { backgroundColor: t.button }]}>
           <Icon name="plus" size={16} color={t.text} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontSize: 16, fontWeight: '600', color: t.text }}>{tr.goals.setGoals}</Text>
-          <Text style={{ fontSize: 13, color: t.sub }}>{tr.goals.setGoalsSub}</Text>
+          <Text style={{ fontSize: 16, fontWeight: '600', color: t.text }}>{future ? tr.goals.setGoalsOn(goalDayName(day, today)) : tr.goals.setGoals}</Text>
+          <Text style={{ fontSize: 13, color: t.sub }}>{future ? tr.goals.setGoalsSubOn(inlineDayName(day, today)) : tr.goals.setGoalsSub}</Text>
         </View>
       </Pressable>
     );
@@ -56,12 +75,10 @@ export function GoalsCard({ day, when }: { day: DateKey; when: DayWhen }) {
   return (
     <View style={[styles.card, { backgroundColor: t.card }]}>
       <View style={styles.header}>
-        <Text style={[styles.label, { color: t.sub }]}>{isToday ? tr.goals.cardLabelToday : when === 'yesterday' ? tr.goals.cardLabelYesterday : tr.goals.cardLabelOlder}</Text>
+        <Text style={[styles.label, { color: t.sub }]}>{cardLabel(day, today, when)}</Text>
         <View style={styles.headerRight}>
-          <Text style={{ fontSize: 13, color: t.sub }}>
-            {tr.today.doneOf(done, goals.length)}
-          </Text>
-          {isToday ? <TextButton label={tr.common.edit} bold onPress={() => router.push('/goals')} /> : null}
+          {future ? null : <Text style={{ fontSize: 13, color: t.sub }}>{tr.today.doneOf(done, goals.length)}</Text>}
+          {isToday || future ? <TextButton label={tr.common.edit} bold onPress={edit} /> : null}
         </View>
       </View>
       {goals.map((g) => (
@@ -70,10 +87,10 @@ export function GoalsCard({ day, when }: { day: DateKey; when: DayWhen }) {
           <CheckButton
             size={30}
             done={g.done}
-            color={t.inverse}
+            color={future ? t.faint : t.inverse}
             checkColor={t.onInverse}
-            label={g.text}
-            disabled={when === 'older'}
+            label={future ? tr.goals.notYet(g.text) : g.text}
+            disabled={when === 'older' || future}
             onPress={() => {
               tick();
               toggleGoal(day, g.id);

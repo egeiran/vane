@@ -1,16 +1,17 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DateField } from '@/components/DateField';
 import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Sheet } from '@/components/Sheet';
 import { useDiscardGuard } from '@/components/useDiscardGuard';
 import { IconButton, TextButton } from '@/components/ui';
 import { tr } from '@/i18n';
-import { addDays, formatLong } from '@/lib/dates';
-import { dailyHabitsOn } from '@/lib/habits';
+import { addDays, formatLong, inlineDayName, PLAN_DAYS, relativeDayName, type DateKey } from '@/lib/dates';
+import { dailyHabitsOn, goalsTitle, planDay } from '@/lib/habits';
 import { useStore } from '@/lib/store';
 import type { Goal } from '@/lib/types';
 import { useToday } from '@/lib/useToday';
@@ -23,12 +24,21 @@ function close() {
   else router.replace('/');
 }
 
-/** Morgenskjermen: ett eller flere små mål for dagen. Åpnes fra morgenvarselet. */
+/**
+ * Morgenskjermen: ett eller flere små mål for dagen. Åpnes fra morgenvarselet. Med `day` (fra en dag
+ * fram i tid på I dag), eller en annen dag i datovelgeren, settes målene på forhånd.
+ */
 export default function GoalsScreen() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const today = useToday();
-  const goals = useStore((s) => s.goals[today] ?? NO_GOALS);
+  const params = useLocalSearchParams<{ day?: string }>();
+  // `null` er i dag, også når arket står åpent over midnatt.
+  const [picked, setPicked] = useState<DateKey | null>(() => (params.day && params.day !== today ? params.day : null));
+  const day = planDay(picked ?? undefined, today);
+  const isToday = day === today;
+  const inline = inlineDayName(day, today);
+  const goals = useStore((s) => s.goals[day] ?? NO_GOALS);
   const yesterdayGoals = useStore((s) => s.goals[addDays(today, -1)] ?? NO_GOALS);
   const habits = useStore((s) => s.habits);
   const addGoal = useStore((s) => s.addGoal);
@@ -36,18 +46,18 @@ export default function GoalsScreen() {
   const skipGoals = useStore((s) => s.skipGoals);
   const [draft, setDraft] = useState('');
 
-  const habitCount = dailyHabitsOn(habits, today).length;
+  const habitCount = dailyHabitsOn(habits, day).length;
   const empty = !draft.trim();
 
   const add = () => {
     if (empty) return;
-    addGoal(today, draft);
+    addGoal(day, draft);
     setDraft('');
   };
   // Et mål som er skrevet, men ikke lagt til: spør før arket lukkes. «Ferdig» legger det til.
   const allowClose = useDiscardGuard(!empty);
   const finish = () => {
-    if (!empty) addGoal(today, draft);
+    if (!empty) addGoal(day, draft);
     allowClose();
     close();
   };
@@ -59,16 +69,28 @@ export default function GoalsScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
         <ScreenHeader
-          title={formatLong(today)}
+          title={formatLong(day)}
           left={[{ label: tr.common.close, onPress: close }]}
           right={[{ label: tr.common.done, variant: 'done', onPress: finish, disabled: empty && goals.length === 0 }]}
         />
         <Text style={[styles.title, { color: t.text }]} accessibilityRole="header">
-          {goals.length ? tr.goals.title : tr.goals.morning}
+          {isToday && !goals.length ? tr.goals.morning : goalsTitle(day, today)}
         </Text>
         <Text style={[styles.prompt, { color: t.sub }]} nativeID="goal-label">
-          {tr.goals.question}
+          {tr.goals.questionOn(inline)}
         </Text>
+
+        <View style={styles.dayRow}>
+          <Text style={{ flex: 1, fontSize: 16, color: t.text }}>{tr.goals.day}</Text>
+          <DateField
+            value={day}
+            min={today}
+            max={addDays(today, PLAN_DAYS)}
+            text={relativeDayName(day, today)}
+            label={tr.goals.day}
+            onChange={(d) => setPicked(d === today ? null : d)}
+          />
+        </View>
 
         <View style={styles.inputRow}>
           <TextInput
@@ -92,18 +114,18 @@ export default function GoalsScreen() {
             <Icon name="plus" size={20} color={empty ? t.sub : t.onInverse} />
           </Pressable>
         </View>
-        <Text style={[styles.hint, { color: t.sub }]}>{tr.goals.help}</Text>
+        <Text style={[styles.hint, { color: t.sub }]}>{tr.goals.helpOn(inline)}</Text>
 
         {goals.length ? (
           <View style={styles.list}>
             {goals.map((g) => (
               <View key={g.id} style={[styles.goal, { backgroundColor: t.card }]}>
                 <Text style={[styles.goalText, { color: t.text }]}>{g.text}</Text>
-                <IconButton icon="xmark" label={tr.goals.remove(g.text)} background="transparent" color={t.sub} onPress={() => removeGoal(today, g.id)} />
+                <IconButton icon="xmark" label={tr.goals.remove(g.text)} background="transparent" color={t.sub} onPress={() => removeGoal(day, g.id)} />
               </View>
             ))}
           </View>
-        ) : yesterdayGoals.length ? (
+        ) : isToday && yesterdayGoals.length ? (
           <View style={[styles.yesterday, { backgroundColor: t.button }]}>
             <Text style={[styles.yesterdayLabel, { color: t.sub }]}>{tr.goals.yesterdayLabel}</Text>
             {yesterdayGoals.map((g) => (
@@ -118,10 +140,10 @@ export default function GoalsScreen() {
         <View style={{ flex: 1, minHeight: 24 }} />
         {habitCount ? (
           <Text style={[styles.habits, { color: t.sub }]}>
-            {tr.goals.alsoHabits(habitCount)}
+            {tr.goals.alsoHabits(habitCount, inline)}
           </Text>
         ) : null}
-        {goals.length === 0 ? (
+        {isToday && goals.length === 0 ? (
           <View style={{ alignItems: 'center', marginTop: 4 }}>
             <TextButton
               label={tr.goals.skip}
@@ -143,7 +165,8 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 20 },
   title: { fontSize: 34, lineHeight: 40, fontWeight: '700', letterSpacing: -0.5, marginTop: 4 },
   prompt: { fontSize: 20, lineHeight: 28, marginTop: 6 },
-  inputRow: { flexDirection: 'row', gap: 8, marginTop: 22 },
+  dayRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, marginHorizontal: 4 },
+  inputRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
   input: { flex: 1, height: 56, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 18, fontSize: 19 },
   add: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   hint: { fontSize: 14, lineHeight: 20, marginTop: 10, marginHorizontal: 4 },

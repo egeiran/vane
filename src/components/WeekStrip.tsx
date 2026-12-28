@@ -16,6 +16,8 @@ type Props = {
   selected: DateKey;
   /** Den første dagen man kan bla til. Dager før er grå. */
   first: DateKey;
+  /** Den siste dagen man kan velge. Dager etter er grå. Uten den: i dag. */
+  last?: DateKey;
   weekStart: WeekStart;
   onSelect: (day: DateKey) => void;
   /** Hvor sterk prikken under dagen er, 0–1. Uten den: hvor mye av vanene og målene som ble gjort. */
@@ -32,11 +34,12 @@ const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1);
  * Ukestripa: én uke om gangen (mandag–søndag eller søndag–lørdag, etter ukestart), som i Kalender.
  * Dra sidelengs for forrige uke, trykk på en dag for å åpne den. Markøren glir til dagen som er valgt,
  * og stripa blar selv til uka når dagen byttes med sveip i innholdet. Alle dagene fra `first` kan
- * leses; bare i dag og i går kan endres (det sjekker skjermene selv). Dager fram i tid er grå.
+ * leses; bare i dag og i går kan endres (det sjekker skjermene selv). På I dag kan man også velge dager
+ * fram i tid (`last`), for å planlegge. På Mat er de grå.
  */
-export function WeekStrip({ today, selected, first, weekStart, onSelect, dot, landing = false }: Props) {
+export function WeekStrip({ today, selected, first, last = today, weekStart, onSelect, dot, landing = false }: Props) {
   const [width, setWidth] = useState(0);
-  const weeks = weekStarts(first, today, weekStart);
+  const weeks = weekStarts(first, last, weekStart);
   const selWeek = Math.max(0, weeks.indexOf(startOfWeek(selected, weekStart)));
   const list = useRef<FlatList<DateKey>>(null);
   const shownWeek = useRef(selWeek);
@@ -73,7 +76,7 @@ export function WeekStrip({ today, selected, first, weekStart, onSelect, dot, la
           }}
           scrollEventThrottle={32}
           renderItem={({ item }) => (
-            <Week start={item} width={width} today={today} selected={selected} first={first} onSelect={onSelect} dot={dot} waiting={waiting} />
+            <Week start={item} width={width} today={today} selected={selected} first={first} last={last} onSelect={onSelect} dot={dot} waiting={waiting} />
           )}
         />
       ) : (
@@ -83,7 +86,7 @@ export function WeekStrip({ today, selected, first, weekStart, onSelect, dot, la
   );
 }
 
-function Week({ start, width, today, selected, first, onSelect, dot, waiting }: Omit<Props, 'weekStart' | 'landing'> & { start: DateKey; width: number; waiting: boolean }) {
+function Week({ start, width, today, selected, first, last, onSelect, dot, waiting }: Omit<Props, 'weekStart' | 'landing' | 'last'> & { start: DateKey; last: DateKey; width: number; waiting: boolean }) {
   const t = useTheme();
   const data = useData();
   const reduced = useReducedMotion();
@@ -112,10 +115,10 @@ function Week({ start, width, today, selected, first, onSelect, dot, waiting }: 
       {days.map((day) => {
         const future = compareKeys(day, today) > 0;
         const before = compareKeys(day, first) < 0;
-        const off = future || before;
+        const off = before || compareKeys(day, last) > 0;
         const isSel = day === selected;
         const isToday = day === today;
-        const avg = off ? null : dot ? dot(day) : dayStats(data, day).average;
+        const avg = off || future ? null : dot ? dot(day) : dayStats(data, day).average;
         return (
           <View key={day} style={[styles.day, { width: col }]}>
             <Text style={[styles.letter, { color: t.sub }]}>{tr.dates.weekdayLetters[weekdayIndex(day)]}</Text>

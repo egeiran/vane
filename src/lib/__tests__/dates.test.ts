@@ -3,19 +3,21 @@ import { describe, expect, it } from '@jest/globals';
 import {
   addDays,
   daysBetween,
+  daysFrom,
   dayWhen,
+  firstDay,
   formatLong,
   formatShort,
   inlineDayName,
   isoWeek,
   pickedDay,
-  firstDay,
-  daysFrom,
-  weekStarts,
+  PLAN_DAYS,
   relativeDayName,
+  relativeWeekday,
   shiftTime,
   startOfWeek,
   weekdayIndex,
+  weekStarts,
 } from '../dates';
 
 describe('dates', () => {
@@ -73,6 +75,26 @@ describe('dates', () => {
     expect(pickedDay('2026-10-01', today, '2026-09-30')).toBe('2026-10-01');
     expect(pickedDay('2026-09-29', today, '2026-09-30')).toBe(today); // før første dag
     expect(pickedDay('2026-11-14', today, '2026-09-30')).toBe(today); // i morgen
+  });
+
+  it('valgt dag fram i tid: bare når skjermen kan planlegge, og bare til siste dag', () => {
+    const today = '2026-11-13';
+    const last = addDays(today, PLAN_DAYS);
+    expect(pickedDay('2026-11-14', today, '2026-09-30', last)).toBe('2026-11-14');
+    expect(pickedDay(last, today, '2026-09-30', last)).toBe(last);
+    expect(pickedDay(addDays(last, 1), today, '2026-09-30', last)).toBe(today);
+  });
+
+  it('dager fram i tid', () => {
+    const today = '2026-11-13'; // fredag
+    expect(dayWhen('2026-11-14', today)).toBe('future');
+    expect(inlineDayName('2026-11-14', today)).toBe('i morgen');
+    expect(inlineDayName('2026-11-17', today)).toBe('på tirsdag');
+    expect(relativeDayName('2026-11-14', today)).toBe('I morgen');
+    expect(relativeWeekday('2026-11-14', today)).toBe('I morgen');
+    expect(relativeWeekday('2026-11-17', today)).toBe('Tirsdag');
+    // Ukene rundt i dag, med uka fram.
+    expect(weekStarts('2026-11-12', '2026-11-20', 'mon')).toEqual(['2026-11-09', '2026-11-16']);
   });
 
   it('første dag med data er den eldste, men aldri senere enn i går', () => {

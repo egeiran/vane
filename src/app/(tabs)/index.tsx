@@ -14,10 +14,10 @@ import { SettCard } from '@/components/SettCard';
 import { Card, IconButton, PrimaryButton, SectionLabel, TextButton } from '@/components/ui';
 import { WeekStrip } from '@/components/WeekStrip';
 import { tr } from '@/i18n';
-import { daysFrom, dayWhen, inlineDayName, isoWeek, pickedDay, relativeWeekday, type DateKey } from '@/lib/dates';
+import { addDays, compareKeys, daysFrom, dayWhen, inlineDayName, isoWeek, pickedDay, PLAN_DAYS, relativeWeekday, type DateKey } from '@/lib/dates';
 import { entriesOn } from '@/lib/food';
 import { useFood } from '@/lib/foodStore';
-import { dailyHabitsOn, firstDataDay, frequencyText, isDone, restingHabitsOn, weeklyHabitsOn } from '@/lib/habits';
+import { dailyHabitsOn, firstDataDay, frequencyText, isDone, joinNames, restingHabitsOn, weeklyHabitsOn } from '@/lib/habits';
 import { journalOn } from '@/lib/journal';
 import { showsWeekNumber, weekStartOf } from '@/lib/region';
 import { settActive, settOn, settWorkoutsOn } from '@/lib/sett';
@@ -28,7 +28,8 @@ import { useTheme } from '@/theme';
 
 /**
  * I dag: overskriften og ukestripa øverst (`DayTop`), og under ligger én side per dag som man blar
- * mellom sidelengs. Man kan bla tilbake til den første dagen med data. Bare i dag og i går kan endres.
+ * mellom sidelengs. Man kan bla tilbake til den første dagen med data, og et år fram for å planlegge.
+ * Bare i dag og i går kan endres. Dager fram i tid har bare målene, som hukes av når dagen kommer.
  */
 export default function TodayScreen() {
   const t = useTheme();
@@ -39,11 +40,14 @@ export default function TodayScreen() {
   // `null` er alltid i dag, også når appen har ligget i bakgrunnen over midnatt (for eksempel når
   // kveldsvarselet åpner den). Andre dager velges i ukestripa eller med sveip.
   const [picked, setPicked] = useState<DateKey | null>(null);
-  const day = pickedDay(picked, today, first);
+  // En dag fram i tid er blitt i dag over midnatt: da følger den med videre, som ellers.
+  if (picked === today) setPicked(null);
+  const last = addDays(today, PLAN_DAYS);
+  const day = pickedDay(picked, today, first, last);
   const pick = (d: DateKey) => setPicked(d === today ? null : d);
   const when = dayWhen(day, today);
   const isToday = when === 'today';
-  const days = daysFrom(first, today);
+  const days = daysFrom(first, last);
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
@@ -58,8 +62,8 @@ export default function TodayScreen() {
             <TextButton label={tr.today.backToToday} bold onPress={() => setPicked(null)} />
           )
         }
-        week={<WeekStrip today={today} selected={day} first={first} weekStart={weekStart} onSelect={pick} landing />}>
-        <DayPager days={days} day={day} onChange={pick} renderDay={(d, i) => <DayPage day={d} today={today} index={i} />} />
+        week={<WeekStrip today={today} selected={day} first={first} last={last} weekStart={weekStart} onSelect={pick} landing />}>
+        <DayPager days={days} day={day} onChange={pick} renderDay={(d, i) => (compareKeys(d, today) > 0 ? <PlanPage day={d} today={today} index={i} /> : <DayPage day={d} today={today} index={i} />)} />
       </DayTop>
     </View>
   );
@@ -104,7 +108,7 @@ function DayPage({ day, today, index }: { day: DateKey; today: DateKey; index: n
       <LayoutAnimationConfig skipEntering>
         {isToday || hasGoals ? (
           <View style={styles.section}>
-            <GoalsCard day={day} when={when} />
+            <GoalsCard day={day} today={today} when={when} />
           </View>
         ) : null}
 
@@ -165,10 +169,26 @@ function DayPage({ day, today, index }: { day: DateKey; today: DateKey; index: n
   );
 }
 
+/** En dag fram i tid: målene, som kan legges til og fjernes, og vanene i én linje (de hukes av når dagen kommer). */
+function PlanPage({ day, today, index }: { day: DateKey; today: DateKey; index: number }) {
+  const t = useTheme();
+  const habits = useStore((s) => s.habits);
+  const names = dailyHabitsOn(habits, day).map((h) => h.name);
+  return (
+    <DayScroll index={index} contentContainerStyle={styles.content}>
+      <View style={styles.section}>
+        <GoalsCard day={day} today={today} when="future" />
+        {names.length ? <Text style={[styles.note, styles.planned, { color: t.sub }]}>{tr.today.plannedHabits(joinNames(names))}</Text> : null}
+      </View>
+    </DayScroll>
+  );
+}
+
 const styles = StyleSheet.create({
   content: { paddingBottom: 40 },
   note: { fontSize: 14, lineHeight: 20, marginHorizontal: 20, marginTop: 4 },
   resting: { marginHorizontal: 4, marginTop: 2 },
+  planned: { marginHorizontal: 4, marginTop: 6 },
   section: { paddingHorizontal: 16, paddingTop: 18, gap: 8 },
   empty: { marginHorizontal: 16, marginTop: 18, padding: 20, gap: 12 },
   emptyTitle: { fontSize: 19, fontWeight: '700' },

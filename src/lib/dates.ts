@@ -89,11 +89,12 @@ export function formatShort(key: DateKey): string {
   return tr.dates.short(d.getDate(), tr.dates.monthsShort[d.getMonth()]);
 }
 
-/** «I dag», «I går» eller «Fredag 9. oktober». */
+/** «I dag», «I går», «I morgen» eller «Fredag 9. oktober». */
 export function relativeDayName(key: DateKey, today: DateKey): string {
   const diff = daysBetween(key, today);
   if (diff === 0) return tr.dates.today;
   if (diff === 1) return tr.dates.yesterday;
+  if (diff === -1) return tr.dates.tomorrow;
   return formatLong(key);
 }
 
@@ -107,50 +108,56 @@ export function firstDay(days: Iterable<DateKey>, today: DateKey): DateKey {
   return first;
 }
 
-/** Alle dagene fra og med `first` til og med `today`, eldst først. */
-export function daysFrom(first: DateKey, today: DateKey): DateKey[] {
-  const n = Math.max(0, daysBetween(first, today));
+/** Så langt fram kan man planlegge: ett år. */
+export const PLAN_DAYS = 365;
+
+/** Alle dagene fra og med `first` til og med `last`, eldst først. */
+export function daysFrom(first: DateKey, last: DateKey): DateKey[] {
+  const n = Math.max(0, daysBetween(first, last));
   return Array.from({ length: n + 1 }, (_, i) => addDays(first, i));
 }
 
-/** Første dag i hver uke fra uka `first` ligger i, til og med uka `today` ligger i. Eldst først. */
-export function weekStarts(first: DateKey, today: DateKey, weekStart: WeekStart = 'mon'): DateKey[] {
+/** Første dag i hver uke fra uka `first` ligger i, til og med uka `last` ligger i. Eldst først. */
+export function weekStarts(first: DateKey, last: DateKey, weekStart: WeekStart = 'mon'): DateKey[] {
   const from = startOfWeek(first, weekStart);
-  const to = startOfWeek(today, weekStart);
+  const to = startOfWeek(last, weekStart);
   const n = Math.max(0, Math.round(daysBetween(from, to) / 7));
   return Array.from({ length: n + 1 }, (_, i) => addDays(from, i * 7));
 }
 
-/** I dag, i går eller en eldre dag (som bare kan leses). */
-export type DayWhen = 'today' | 'yesterday' | 'older';
+/** Fram i tid (kan planlegges), i dag, i går eller en eldre dag (som bare kan leses). */
+export type DayWhen = 'future' | 'today' | 'yesterday' | 'older';
 
 export function dayWhen(key: DateKey, today: DateKey): DayWhen {
   const diff = daysBetween(key, today);
-  return diff <= 0 ? 'today' : diff === 1 ? 'yesterday' : 'older';
+  return diff < 0 ? 'future' : diff === 0 ? 'today' : diff === 1 ? 'yesterday' : 'older';
 }
 
 /**
- * Dagen som vises når `picked` er valgt. `null` er alltid i dag. En dag fram i tid, eller før `first`
- * (den første dagen man kan bla til), blir også i dag.
+ * Dagen som vises når `picked` er valgt. `null` er alltid i dag. En dag før `first` eller etter `last`
+ * (den første og siste dagen man kan bla til) blir også i dag.
  */
-export function pickedDay(picked: DateKey | null, today: DateKey, first: DateKey = addDays(today, -1)): DateKey {
+export function pickedDay(picked: DateKey | null, today: DateKey, first: DateKey = addDays(today, -1), last: DateKey = today): DateKey {
   if (picked === null) return today;
-  return compareKeys(picked, first) >= 0 && compareKeys(picked, today) <= 0 ? picked : today;
+  return compareKeys(picked, first) >= 0 && compareKeys(picked, last) <= 0 ? picked : today;
 }
 
-/** «i dag», «i går» eller ukedagen inne i en setning: «Ikke fredag». */
+/** «i dag», «i går», «i morgen» eller ukedagen inne i en setning: «Ikke fredag», og «på fredag» fram i tid. */
 export function inlineDayName(key: DateKey, today: DateKey): string {
-  const when = dayWhen(key, today);
-  if (when === 'today') return tr.dates.todayInline;
-  if (when === 'yesterday') return tr.dates.yesterdayInline;
-  return tr.dates.weekdayInline(tr.dates.weekdayLong[weekdayIndex(key)]);
+  const diff = daysBetween(key, today);
+  if (diff === 0) return tr.dates.todayInline;
+  if (diff === 1) return tr.dates.yesterdayInline;
+  if (diff === -1) return tr.dates.tomorrowInline;
+  const weekday = tr.dates.weekdayLong[weekdayIndex(key)];
+  return diff < 0 ? tr.dates.onWeekday(weekday) : tr.dates.weekdayInline(weekday);
 }
 
-/** «I dag», «I går» eller bare ukedagen: «Fredag». */
+/** «I dag», «I går», «I morgen» eller bare ukedagen: «Fredag». */
 export function relativeWeekday(key: DateKey, today: DateKey): string {
   const diff = daysBetween(key, today);
   if (diff === 0) return tr.dates.today;
   if (diff === 1) return tr.dates.yesterday;
+  if (diff === -1) return tr.dates.tomorrow;
   return tr.dates.weekday(tr.dates.weekdayLong[weekdayIndex(key)]);
 }
 

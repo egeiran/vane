@@ -37,6 +37,8 @@ export const nb = {
     dayBefore: 'Dagen før',
     dayAfter: 'Dagen etter',
     cannotUndo: 'Dette kan ikke angres.',
+    /** Mellom de to siste i en liste: «Gå en tur, Drikke vann og Lese». */
+    and: ' og ',
   },
 
   tabs: {
@@ -74,7 +76,10 @@ export const nb = {
     /** Inne i en setning: «Ikke i dag», «Ikke fredag». */
     todayInline: 'i dag',
     yesterdayInline: 'i går',
+    tomorrowInline: 'i morgen',
     weekdayInline: (weekday: string) => weekday,
+    /** En dag fram i tid, inne i en setning: «Hva vil du få til på fredag?» */
+    onWeekday: (weekday: string) => `på ${weekday}`,
     /** 12-timersklokke, når telefonen bruker det. */
     time12: (hour: number, minute: string, pm: boolean) => `${hour}:${minute} ${pm ? 'p.m.' : 'a.m.'}`,
   },
@@ -131,27 +136,38 @@ export const nb = {
     /** `day` er «i dag», «i går» eller ukedagen (`inlineDayName`). */
     resting: (day: string, list: string) => `Ikke ${day}: ${list}`,
     restingItem: (name: string, frequency: string) => `${name} (${frequency.toLowerCase()})`,
+    /** En dag fram i tid: vanene i én linje, fordi de ikke kan hukes av ennå. */
+    plannedHabits: (list: string) => `Vaner denne dagen: ${list}.`,
   },
 
   goals: {
     title: 'Dagens mål',
     morning: 'God morgen.',
-    question: 'Hva vil du få til i dag?',
+    /** `weekday` er `dates.weekdayLong`: «Mål for fredag». */
+    titleOn: (weekday: string) => `Mål for ${weekday}`,
+    titleTomorrow: 'Mål for i morgen',
+    /** `day` er «i dag», «i morgen» eller «på fredag» (`inlineDayName`). */
+    questionOn: (day: string) => `Hva vil du få til ${day}?`,
+    day: 'Dag',
     placeholder: 'F.eks. ringe bestemor',
     add: 'Legg til mål',
-    help: 'Små ting du kan bli ferdig med i dag. Ett er nok, tre er mye.',
+    helpOn: (day: string) => `Små ting du kan bli ferdig med ${day}. Ett er nok, tre er mye.`,
     remove: (text: string) => `Fjern ${text}`,
     yesterdayLabel: 'I GÅR',
-    alsoHabits: (n: number) => `Du har også ${vaner(n)} i dag.`,
+    alsoHabits: (n: number, day: string) => `Du har også ${vaner(n)} ${day}.`,
     skip: 'Ikke i dag',
     // Kortet på «I dag»
     noneToday: 'Ingen mål i dag.',
     addAnyway: 'Legg til likevel',
     setGoals: 'Sett mål for dagen',
     setGoalsSub: 'Små ting du vil få gjort i dag',
+    setGoalsOn: (day: string) => `Sett mål for ${day}`,
+    setGoalsSubOn: (day: string) => `Små ting du vil få gjort ${day}`,
     cardLabelToday: 'DAGENS MÅL',
     cardLabelYesterday: 'MÅL I GÅR',
     cardLabelOlder: 'MÅL',
+    /** Et mål fram i tid kan ikke hukes av ennå. */
+    notYet: (text: string) => `${text}, hukes av når dagen kommer`,
   },
 
   journal: {

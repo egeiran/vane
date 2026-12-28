@@ -1,6 +1,6 @@
 import { tr } from '@/i18n';
 
-import { addDays, compareKeys, daysBetween, firstDay, startOfWeek, weekdayIndex, weekOrder, type DateKey, type WeekStart } from './dates';
+import { addDays, compareKeys, daysBetween, firstDay, pickedDay, PLAN_DAYS, startOfWeek, weekdayIndex, weekOrder, type DateKey, type WeekStart } from './dates';
 import type { Data, Goal, Habit } from './types';
 
 export const isWeekly = (h: Habit) => h.schedule.kind === 'weekly';
@@ -72,6 +72,28 @@ export function weeklyTarget(h: Habit): number {
 
 export function goalsOn(data: Pick<Data, 'goals'>, day: DateKey): Goal[] {
   return data.goals[day] ?? [];
+}
+
+/**
+ * Dagen målskjermen gjelder: `day` fra lenken når den er i dag eller fram i tid (så langt man kan
+ * planlegge), ellers i dag. Mål kan ikke legges til på dager som har vært.
+ */
+export function planDay(day: string | undefined, today: DateKey): DateKey {
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return today;
+  return pickedDay(day, today, today, addDays(today, PLAN_DAYS));
+}
+
+/** «Dagens mål», «Mål for i morgen» eller «Mål for lørdag». */
+export function goalsTitle(day: DateKey, today: DateKey): string {
+  const ahead = daysBetween(today, day);
+  if (ahead <= 0) return tr.goals.title;
+  return ahead === 1 ? tr.goals.titleTomorrow : tr.goals.titleOn(tr.dates.weekdayLong[weekdayIndex(day)]);
+}
+
+/** Navnene i en setning: «Gå en tur, Drikke vann og Lese». */
+export function joinNames(names: string[]): string {
+  if (names.length < 2) return names.join('');
+  return names.slice(0, -1).join(', ') + tr.common.and + names[names.length - 1];
 }
 
 /** Daglige vaner som ikke er gjort, i den rekkefølgen de bør tas: de med påminnelse først, etter klokkeslett. */

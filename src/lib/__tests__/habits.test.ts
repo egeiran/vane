@@ -1,14 +1,18 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { addDays, PLAN_DAYS } from '../dates';
 import {
   dailyHabitsOn,
   dayStats,
   firstDataDay,
   frequencyText,
+  goalsTitle,
   isEditable,
   isEveryDay,
   isScheduled,
+  joinNames,
   periodSummary,
+  planDay,
   restingHabitsOn,
   summaryText,
   weekCount,
@@ -171,6 +175,24 @@ describe('retting', () => {
     expect(isEditable('2026-10-16', TODAY)).toBe(true);
     expect(isEditable('2026-10-15', TODAY)).toBe(false);
     expect(isEditable('2026-10-18', TODAY)).toBe(false);
+  });
+
+  it('mål kan settes for i dag og fram i tid, ikke for dager som har vært', () => {
+    expect(planDay(undefined, TODAY)).toBe(TODAY);
+    expect(planDay('2026-10-18', TODAY)).toBe('2026-10-18');
+    expect(planDay(addDays(TODAY, PLAN_DAYS), TODAY)).toBe(addDays(TODAY, PLAN_DAYS));
+    expect(planDay(addDays(TODAY, PLAN_DAYS + 1), TODAY)).toBe(TODAY);
+    expect(planDay('2026-10-16', TODAY)).toBe(TODAY);
+    expect(planDay('ikke en dag', TODAY)).toBe(TODAY);
+    expect(goalsTitle(TODAY, TODAY)).toBe('Dagens mål');
+    expect(goalsTitle('2026-10-18', TODAY)).toBe('Mål for i morgen');
+    expect(goalsTitle('2026-10-20', TODAY)).toBe('Mål for tirsdag');
+  });
+
+  it('vanene i én linje', () => {
+    expect(joinNames([])).toBe('');
+    expect(joinNames(['Lese'])).toBe('Lese');
+    expect(joinNames(['Gå en tur', 'Drikke vann', 'Lese'])).toBe('Gå en tur, Drikke vann og Lese');
   });
 });
 
