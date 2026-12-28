@@ -1,7 +1,8 @@
 import { tr } from '@/i18n';
 
-import { addDays, compareKeys, daysBetween, firstDay, pickedDay, PLAN_DAYS, startOfWeek, weekdayIndex, weekOrder, type DateKey, type WeekStart } from './dates';
-import type { Data, Goal, Habit } from './types';
+import { addDays, compareKeys, daysBetween, firstDay, pickedDay, PLAN_DAYS, startOfWeek, formatShort, isoWeek, weekdayIndex, weekKey, weekOrder, type DateKey, type WeekStart } from './dates';
+import { showsWeekNumber } from './region';
+import type { Data, Goal, Habit, WeekGoal } from './types';
 
 export const isWeekly = (h: Habit) => h.schedule.kind === 'weekly';
 
@@ -81,6 +82,30 @@ export function goalsOn(data: Pick<Data, 'goals'>, day: DateKey): Goal[] {
 export function leftoverGoals(data: Pick<Data, 'goals' | 'goalsSkipped'>, today: DateKey): Goal[] {
   if (data.goalsSkipped[today] && !goalsOn(data, today).length) return [];
   return goalsOn(data, addDays(today, -1)).filter((g) => !g.done);
+}
+
+/**
+ * Målene for uka som vises på dagen `day`: de som ikke er gjort, og de som ble gjort den dagen. På en
+ * eldre dag vises bare de som ble gjort da (`open` er av), for resten kan man ikke gjøre noe med.
+ */
+export function weekGoalsOn(data: Pick<Data, 'weekGoals'>, day: DateKey, weekStart: WeekStart, open: boolean): WeekGoal[] {
+  return (data.weekGoals[weekKey(day, weekStart)] ?? []).filter((g) => (g.done ? g.doneOn === day : open));
+}
+
+/** Første dag i uka: målene for forrige uke som ikke ble gjort, som man kan ta med til denne uka. */
+export function leftoverWeekGoals(data: Pick<Data, 'goals' | 'goalsSkipped' | 'weekGoals'>, today: DateKey, weekStart: WeekStart): WeekGoal[] {
+  if (startOfWeek(today, weekStart) !== today) return [];
+  if (data.goalsSkipped[today] && !goalsOn(data, today).length) return [];
+  return (data.weekGoals[weekKey(addDays(today, -7), weekStart)] ?? []).filter((g) => !g.done);
+}
+
+/** «Denne uka», «Neste uke», «Forrige uke», «Uke 47» eller «Uka fra 15. nov.». */
+export function weekName(day: DateKey, today: DateKey, weekStart: WeekStart): string {
+  const n = Math.round(daysBetween(startOfWeek(today, weekStart), startOfWeek(day, weekStart)) / 7);
+  if (n === 0) return tr.goals.thisWeek;
+  if (n === 1) return tr.goals.nextWeek;
+  if (n === -1) return tr.goals.lastWeek;
+  return showsWeekNumber(weekStart) ? tr.goals.weekNumber(isoWeek(day)) : tr.goals.weekFrom(formatShort(startOfWeek(day, weekStart)));
 }
 
 /**
@@ -203,6 +228,7 @@ export function amountText(h: Habit, value: number): string {
  * Den første dagen I dag kan bla tilbake til: den eldste dagen med en vane, en avhuking, et mål eller
  * dagbok. Aldri senere enn i går.
  */
-export function firstDataDay(data: Pick<Data, 'habits' | 'logs' | 'goals' | 'journal'>, today: DateKey): DateKey {
-  return firstDay([...data.habits.map((h) => h.createdAt), ...Object.keys(data.logs), ...Object.keys(data.goals), ...Object.keys(data.journal ?? {})], today);
+export function firstDataDay(data: Pick<Data, 'habits' | 'logs' | 'goals' | 'weekGoals' | 'journal'>, today: DateKey): DateKey {
+  const weekGoals = Object.values(data.weekGoals).flatMap((list) => list.flatMap((g) => g.doneOn ?? []));
+  return firstDay([...data.habits.map((h) => h.createdAt), ...Object.keys(data.logs), ...Object.keys(data.goals), ...weekGoals, ...Object.keys(data.journal ?? {})], today);
 }

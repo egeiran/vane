@@ -52,7 +52,7 @@ export function useAppEffects() {
     scheduleReviewCheck();
 
     const unsubscribe = useStore.subscribe((state, prev) => {
-      if (state.journal !== prev.journal) noteActivity();
+      if (state.journal !== prev.journal || state.weekGoals !== prev.weekGoals) noteActivity();
       // En vane ble koblet til Sett, eller modulen slått på: bruk øktene med en gang.
       if (state.habits !== prev.habits || state.settings.modules.sett !== prev.settings.modules.sett) applySettNow();
       if (

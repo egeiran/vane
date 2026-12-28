@@ -18,7 +18,7 @@ import { tr } from '@/i18n';
 import { addDays, compareKeys, daysFrom, dayWhen, inlineDayName, isoWeek, pickedDay, PLAN_DAYS, relativeWeekday, type DateKey } from '@/lib/dates';
 import { entriesOn } from '@/lib/food';
 import { useFood } from '@/lib/foodStore';
-import { dailyHabitsOn, firstDataDay, frequencyText, isDone, joinNames, restingHabitsOn, weeklyHabitsOn } from '@/lib/habits';
+import { dailyHabitsOn, firstDataDay, frequencyText, isDone, joinNames, restingHabitsOn, weekGoalsOn, weeklyHabitsOn } from '@/lib/habits';
 import { journalOn } from '@/lib/journal';
 import { showsWeekNumber, weekStartOf } from '@/lib/region';
 import { settActive, settOn, settWorkoutsOn } from '@/lib/sett';
@@ -83,7 +83,7 @@ function DayPage({ day, today, index }: { day: DateKey; today: DateKey; index: n
   const weekStart = useStore((s) => weekStartOf(s.settings));
   const logs = useStore((s) => s.logs[day]);
   // Tidligere dager viser bare det som finnes: et tomt mål- eller dagbokkort er støy der.
-  const hasGoals = useStore((s) => (s.goals[day]?.length ?? 0) > 0);
+  const hasGoals = useStore((s) => (s.goals[day]?.length ?? 0) > 0 || weekGoalsOn(s, day, weekStart, editable).length > 0);
   const hasJournal = useStore((s) => {
     const e = journalOn(s, day);
     return !!e && (e.mood !== null || !!e.text.trim());

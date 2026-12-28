@@ -24,6 +24,11 @@ type Actions = {
   removeGoal: (day: DateKey, id: string) => void;
   /** «Ta med til i dag»: flytter et mål som ikke ble gjort. */
   moveGoal: (from: DateKey, to: DateKey, id: string) => void;
+  /** Mål for uka. `week` er mandagen i uka (`weekKey`). */
+  addWeekGoal: (week: DateKey, text: string) => void;
+  toggleWeekGoal: (week: DateKey, id: string, day: DateKey) => void;
+  removeWeekGoal: (week: DateKey, id: string) => void;
+  moveWeekGoal: (from: DateKey, to: DateKey, id: string) => void;
   skipGoals: (day: DateKey) => void;
   setMood: (day: DateKey, mood: Mood) => void;
   setJournalText: (day: DateKey, text: string) => void;
@@ -38,6 +43,7 @@ export const pickData = (s: Data): Data => ({
   habits: s.habits,
   logs: s.logs,
   goals: s.goals,
+  weekGoals: s.weekGoals,
   goalsSkipped: s.goalsSkipped,
   journal: s.journal,
   settMarks: s.settMarks,
@@ -66,6 +72,10 @@ export const useStore = create<Store>()(
         toggleGoal: (day, id) => apply((d) => S.toggleGoal(d, day, id)),
         removeGoal: (day, id) => apply((d) => S.removeGoal(d, day, id)),
         moveGoal: (from, to, id) => apply((d) => S.moveGoal(d, from, to, id)),
+        addWeekGoal: (week, text) => apply((d) => S.addWeekGoal(d, week, text)),
+        toggleWeekGoal: (week, id, day) => apply((d) => S.toggleWeekGoal(d, week, id, day)),
+        removeWeekGoal: (week, id) => apply((d) => S.removeWeekGoal(d, week, id)),
+        moveWeekGoal: (from, to, id) => apply((d) => S.moveWeekGoal(d, from, to, id)),
         skipGoals: (day) => apply((d) => S.skipGoals(d, day)),
         setMood: (day, mood) => apply((d) => J.setMood(d, day, mood)),
         setJournalText: (day, text) => apply((d) => J.setJournalText(d, day, text)),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { addDays, PLAN_DAYS } from '../dates';
+import { addDays, PLAN_DAYS, weekKey } from '../dates';
 import {
   dailyHabitsOn,
   dayStats,
@@ -12,14 +12,35 @@ import {
   isScheduled,
   joinNames,
   leftoverGoals,
+  leftoverWeekGoals,
   periodSummary,
   planDay,
   restingHabitsOn,
   summaryText,
   weekCount,
+  weekGoalsOn,
+  weekName,
   weeklyHabitsOn,
 } from '../habits';
-import { addGoal, addHabit, completeHabit, deleteHabit, incrementHabit, moveGoal, moveHabit, moveItem, setValue, skipGoals, toggleGoal, toggleHabit } from '../state';
+import {
+  addGoal,
+  addHabit,
+  addWeekGoal,
+  completeHabit,
+  deleteHabit,
+  incrementHabit,
+  loadData,
+  moveGoal,
+  moveHabit,
+  moveItem,
+  moveWeekGoal,
+  removeWeekGoal,
+  setValue,
+  skipGoals,
+  toggleGoal,
+  toggleHabit,
+  toggleWeekGoal,
+} from '../state';
 import { EMPTY_DATA, type Data, type HabitInput } from '../types';
 
 const TODAY = '2026-10-17'; // lørdag
@@ -211,6 +232,63 @@ describe('retting', () => {
     const d = skipGoals(addGoal(EMPTY_DATA, '2026-10-16', 'Hente resept', 'a'), TODAY);
     expect(leftoverGoals(d, TODAY)).toEqual([]);
     expect(leftoverGoals(addGoal(d, TODAY, 'Likevel', 'b'), TODAY)).toHaveLength(1);
+  });
+
+  it('mål for uka: vises til de er gjort, og etterpå på dagen de ble gjort', () => {
+    const week = weekKey(TODAY, 'mon');
+    expect(week).toBe('2026-10-12');
+    let d = addWeekGoal(addWeekGoal(EMPTY_DATA, week, ' Rydde boden ', 'a'), week, 'Ringe', 'b');
+    const ids = (day: string, open = true) => weekGoalsOn(d, day, 'mon', open).map((g) => g.id);
+    expect(d.weekGoals[week][0]).toEqual({ id: 'a', text: 'Rydde boden', done: false });
+    d = toggleWeekGoal(d, week, 'a', '2026-10-16');
+    expect(ids(TODAY)).toEqual(['b']);
+    expect(ids('2026-10-16')).toEqual(['a', 'b']);
+    // En eldre dag viser bare det som ble gjort den dagen, og neste uke ingenting.
+    expect(ids('2026-10-16', false)).toEqual(['a']);
+    expect(ids('2026-10-14', false)).toEqual([]);
+    expect(ids('2026-10-19')).toEqual([]);
+    // Uten hake er målet som før, og en tom uke tas bort.
+    expect(toggleWeekGoal(d, week, 'a', TODAY).weekGoals[week][0]).toEqual({ id: 'a', text: 'Rydde boden', done: false });
+    expect(removeWeekGoal(removeWeekGoal(d, week, 'a'), week, 'b').weekGoals).toEqual({});
+    // Dagens tall teller ikke målene for uka.
+    expect(dayStats(d, TODAY)).toEqual(dayStats(EMPTY_DATA, TODAY));
+    expect(firstDataDay(toggleWeekGoal(d, week, 'b', '2026-10-13'), TODAY)).toBe('2026-10-13');
+  });
+
+  it('mål for uka blir ikke borte når ukestarten endres', () => {
+    const sunday = '2026-10-18';
+    expect(weekKey(sunday, 'sun')).toBe('2026-10-19');
+    expect(weekKey(sunday, 'mon')).toBe('2026-10-12');
+    const d = addWeekGoal(EMPTY_DATA, weekKey(TODAY, 'sun'), 'Rydde boden', 'a');
+    expect(weekGoalsOn(d, TODAY, 'sun', true)).toHaveLength(1);
+    expect(weekGoalsOn(d, TODAY, 'mon', true)).toHaveLength(1);
+  });
+
+  it('første dag i uka kan mål fra forrige uke tas med', () => {
+    const monday = '2026-10-19';
+    const d = addWeekGoal(EMPTY_DATA, '2026-10-12', 'Rydde boden', 'a');
+    expect(leftoverWeekGoals(d, monday, 'mon').map((g) => g.id)).toEqual(['a']);
+    expect(leftoverWeekGoals(d, '2026-10-20', 'mon')).toEqual([]);
+    expect(leftoverWeekGoals(d, '2026-10-18', 'sun').map((g) => g.id)).toEqual(['a']);
+    const moved = moveWeekGoal(d, '2026-10-12', monday, 'a');
+    expect(moved.weekGoals).toEqual({ [monday]: [{ id: 'a', text: 'Rydde boden', done: false }] });
+    expect(leftoverWeekGoals(moved, monday, 'mon')).toEqual([]);
+    expect(leftoverWeekGoals(skipGoals(d, monday), monday, 'mon')).toEqual([]);
+    const done = toggleWeekGoal(d, '2026-10-12', 'a', TODAY);
+    expect(moveWeekGoal(done, '2026-10-12', monday, 'a')).toBe(done);
+  });
+
+  it('navnet på uka', () => {
+    expect(weekName(TODAY, TODAY, 'mon')).toBe('Denne uka');
+    expect(weekName('2026-10-19', TODAY, 'mon')).toBe('Neste uke');
+    expect(weekName('2026-10-11', TODAY, 'mon')).toBe('Forrige uke');
+    expect(weekName('2026-10-28', TODAY, 'mon')).toBe('Uke 44');
+    expect(weekName('2026-10-28', TODAY, 'sun')).toMatch(/^Uka fra 25\. okt/);
+  });
+
+  it('data fra før målene for uka fantes, lastes som før', () => {
+    const { weekGoals: _new, ...old } = addGoal(EMPTY_DATA, TODAY, 'Ringe', 'g');
+    expect(loadData(old)).toEqual({ ...old, weekGoals: {}, settings: { ...EMPTY_DATA.settings, onboarded: false } });
   });
 
   it('vanene i én linje', () => {

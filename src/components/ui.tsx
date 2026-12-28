@@ -116,6 +116,7 @@ export function IconButton({
   size = 44,
   background,
   color,
+  disabled,
 }: {
   icon: SFSymbol;
   label: string;
@@ -123,6 +124,7 @@ export function IconButton({
   size?: number;
   background?: string;
   color?: string;
+  disabled?: boolean;
 }) {
   const t = useTheme();
   return (
@@ -130,6 +132,8 @@ export function IconButton({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={disabled ? { disabled } : undefined}
+      disabled={disabled}
       hitSlop={6}
       scale={0.92}
       style={{

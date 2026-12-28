@@ -1,6 +1,6 @@
 import type { DateKey } from './dates';
 import { isWeekly } from './habits';
-import { DEFAULT_SETTINGS, EMPTY_DATA, type Data, type Goal, type Habit, type HabitInput, type Settings } from './types';
+import { DEFAULT_SETTINGS, EMPTY_DATA, type Data, type Goal, type Habit, type HabitInput, type Settings, type WeekGoal } from './types';
 
 /** Rene funksjoner som tar inn data og gir nye data tilbake. Lagringen ligger i store.ts. */
 
@@ -17,6 +17,7 @@ export function loadData(persisted: unknown): Data {
   return {
     ...EMPTY_DATA,
     ...p,
+    weekGoals: p.weekGoals ?? {},
     goalsSkipped: p.goalsSkipped ?? {},
     journal: p.journal ?? {},
     settMarks: p.settMarks ?? {},
@@ -134,6 +135,44 @@ export function moveGoal(data: Data, from: DateKey, to: DateKey, id: string): Da
   if (!goal || goal.done || from === to) return data;
   const next = removeGoal(data, from, id);
   return { ...next, goals: { ...next.goals, [to]: [...(next.goals[to] ?? []), goal] } };
+}
+
+/** Ny liste for én uke. En tom uke tas bort. */
+function setWeek(data: Data, week: DateKey, list: WeekGoal[]): Data {
+  const weekGoals = { ...data.weekGoals };
+  if (list.length) weekGoals[week] = list;
+  else delete weekGoals[week];
+  return { ...data, weekGoals };
+}
+
+/** Et mål for uka. `week` er mandagen i uka (se `weekKey`), her og i de andre under. */
+export function addWeekGoal(data: Data, week: DateKey, text: string, id = newId('g')): Data {
+  const t = text.trim();
+  if (!t) return data;
+  return setWeek(data, week, [...(data.weekGoals[week] ?? []), { id, text: t, done: false }]);
+}
+
+/** Huker av målet på dagen `day`, eller tar haken bort. */
+export function toggleWeekGoal(data: Data, week: DateKey, id: string, day: DateKey): Data {
+  const list = data.weekGoals[week];
+  if (!list) return data;
+  return setWeek(
+    data,
+    week,
+    list.map((g) => (g.id !== id ? g : g.done ? { id: g.id, text: g.text, done: false } : { ...g, done: true, doneOn: day }))
+  );
+}
+
+export function removeWeekGoal(data: Data, week: DateKey, id: string): Data {
+  return setWeek(data, week, (data.weekGoals[week] ?? []).filter((g) => g.id !== id));
+}
+
+/** «Ta med til denne uka»: som `moveGoal`, for uka. */
+export function moveWeekGoal(data: Data, from: DateKey, to: DateKey, id: string): Data {
+  const goal = data.weekGoals[from]?.find((g) => g.id === id);
+  if (!goal || goal.done || from === to) return data;
+  const next = removeWeekGoal(data, from, id);
+  return setWeek(next, to, [...(next.weekGoals[to] ?? []), goal]);
 }
 
 /** «Ikke i dag»: ingen mål denne dagen, og ingen flere spørsmål om det. */

@@ -123,6 +123,7 @@ function validHabit(h: unknown): boolean {
 }
 
 const validGoal = (g: unknown) => isObject(g) && isId(g.id) && isText(g.text) && isBool(g.done);
+const validWeekGoal = (g: unknown) => validGoal(g) && optional((g as Record<string, unknown>).doneOn, isDay);
 
 function validSettings(s: unknown): boolean {
   if (!isObject(s)) return false;
@@ -149,6 +150,8 @@ function validData(d: unknown): boolean {
   for (const [day, list] of Object.entries(d.goals)) {
     if (!isDay(day) || !validList(list, MAX.goalsPerDay, validGoal)) return false;
   }
+  // Målene for uka kom senere, så de kan mangle.
+  if (!optional(d.weekGoals, (v) => isObject(v) && Object.entries(v).every(([week, list]) => isDay(week) && validList(list, MAX.goalsPerDay, validWeekGoal)))) return false;
   if (!optional(d.goalsSkipped, (v) => isObject(v) && Object.keys(v).every(isDay))) return false;
   if (!optional(d.settMarks, (v) => isObject(v) && Object.entries(v).every(([day, ids]) => isDay(day) && Array.isArray(ids) && ids.every(isId)))) return false;
   // Dagboken kom etter de første eksportene, så den kan mangle.
@@ -314,7 +317,7 @@ export function summarizeBackup(b: BackupFile): BackupSummary {
   return {
     habits: b.data.habits.length,
     days: Object.keys(b.data.logs).length,
-    goals: Object.values(b.data.goals).reduce((n, list) => n + list.length, 0),
+    goals: [...Object.values(b.data.goals), ...Object.values(b.data.weekGoals)].reduce((n, list) => n + list.length, 0),
     journal: Object.keys(b.data.journal).length,
     purchases: b.money.purchases.length,
     recurring: b.money.recurring.length,

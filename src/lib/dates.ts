@@ -53,6 +53,11 @@ export function startOfWeek(key: DateKey, weekStart: WeekStart = 'mon'): DateKey
   return addDays(key, -dayOfWeek(key, weekStart));
 }
 
+/** Mandagen i uka `key` vises i. Når uka starter på søndag, er det dagen etter starten. */
+export function weekKey(key: DateKey, weekStart: WeekStart): DateKey {
+  return addDays(startOfWeek(key, weekStart), weekStart === 'mon' ? 0 : 1);
+}
+
 /** Ukedagene (mandag = 0) i den rekkefølgen de vises: mandag–søndag eller søndag–lørdag. */
 export function weekOrder(weekStart: WeekStart): number[] {
   return weekStart === 'mon' ? [0, 1, 2, 3, 4, 5, 6] : [6, 0, 1, 2, 3, 4, 5];

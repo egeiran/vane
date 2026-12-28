@@ -9,7 +9,7 @@ import { valueOn } from '../habits';
 import { EMPTY_MONEY } from '../money';
 import { addPurchase, importPurchase } from '../moneyState';
 import { addRecurring, dismissSuggestion } from '../recurring';
-import { addGoal, addHabit, loadData, setValue } from '../state';
+import { addGoal, addHabit, addWeekGoal, loadData, setValue, toggleWeekGoal } from '../state';
 import { EMPTY_DATA, type Data, type MoneyData } from '../types';
 
 afterEach(() => setLang('nb'));
@@ -24,6 +24,8 @@ function sample(): { data: Data; money: MoneyData } {
   data = setValue(data, 'h2', '2026-11-03', 5);
   data = setValue(data, 'h2', '2026-11-04', 2);
   data = addGoal(data, '2026-11-04', 'Ringe bestemor', 'g1');
+  data = addWeekGoal(addWeekGoal(data, '2026-11-02', 'Rydde boden', 'u1'), '2026-11-02', 'Vaske bilen', 'u2');
+  data = toggleWeekGoal(data, '2026-11-02', 'u1', '2026-11-03');
   data = { ...data, settings: { ...data.settings, weekStart: 'sun', onboarded: true } };
   let money: MoneyData = { ...EMPTY_MONEY, currency: 'NOK' };
   money = addPurchase(money, { amount: 14900, merchant: 'Rema 1000', day: '2026-11-03', time: '17:05', parts: [{ categoryId: 'dagligvarer', amount: 14900 }], skipped: false, note: '' }, 'p1');
@@ -53,7 +55,7 @@ describe('sikkerhetskopi', () => {
 
   it('oppsummerer hva filen inneholder', () => {
     const { data, money } = sample();
-    expect(summarizeBackup(createBackup(data, money, EMPTY_FOOD, NOW))).toEqual({ habits: 2, days: 2, goals: 1, journal: 0, purchases: 4, recurring: 1, food: 0, exportedAt: NOW });
+    expect(summarizeBackup(createBackup(data, money, EMPTY_FOOD, NOW))).toEqual({ habits: 2, days: 2, goals: 3, journal: 0, purchases: 4, recurring: 1, food: 0, exportedAt: NOW });
   });
 
   it('avviser filer som ikke er JSON, ikke er fra Vane, eller er fra en nyere versjon', () => {
@@ -133,6 +135,7 @@ describe('sikkerhetskopi', () => {
       { ...good, data: { ...data, settings: { ...data.settings, morningTime: '25:00' } } },
       { ...good, data: { ...data, habits: [{ ...data.habits[0], reminder: '18:60' }] } },
       { ...good, data: { ...data, logs: { '2026-02-30': { h1: 1 } } } },
+      { ...good, data: { ...data, weekGoals: { '2026-11-02': [{ id: 'u1', text: 'Rydde', done: true, doneOn: '2026-02-30' }] } } },
       { ...good, money: { ...money, purchases: [{ ...p, time: '24:00' }] } },
       { ...good, money: { ...money, purchases: [{ ...p, day: '2026-13-01' }] } },
       { ...good, money: { ...money, purchases: [{ ...p, parts: [{ categoryId: 'fritid', amount: 100 }] }] } },
@@ -156,6 +159,7 @@ describe('sikkerhetskopi', () => {
     expect(res.ok).toBe(true);
     if (!res.ok) return;
     expect(res.backup.data.goalsSkipped).toEqual({});
+    expect(res.backup.data.weekGoals).toEqual({});
     expect(res.backup.data.settings.modules.money).toBe(true);
     expect(res.backup.data.settings.onboarded).toBe(true);
     expect(res.backup.money.categories.length).toBeGreaterThan(0);

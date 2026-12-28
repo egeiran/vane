@@ -80,6 +80,9 @@ export type Mood = 1 | 2 | 3 | 4 | 5;
 /** Dagboken for én dag: én setning og ett humør. Begge kan mangle. */
 export type JournalEntry = { mood: Mood | null; text: string };
 
+/** Et mål for uka. `doneOn` er dagen det ble huket av, og det vises på den dagen etterpå. */
+export type WeekGoal = Goal & { doneOn?: DateKey };
+
 /** Verdi per vane for én dag: 1 for gjort (ja/nei) eller antall. */
 export type DayLog = Record<string, number>;
 
@@ -87,6 +90,11 @@ export type Data = {
   habits: Habit[];
   logs: Record<DateKey, DayLog>;
   goals: Record<DateKey, Goal[]>;
+  /**
+   * Mål for uka, uten fast dag. Nøkkelen er mandagen i uka, også når uka vises fra søndag
+   * (se `weekKey`), så ingenting blir borte når ukestarten endres.
+   */
+  weekGoals: Record<DateKey, WeekGoal[]>;
   /** Dager der man har svart «Ikke i dag» på dagens mål – da spør vi ikke mer. */
   goalsSkipped: Record<DateKey, true>;
   /** Dagbok og humør (modulen `journal`). Dagens setning og humør, per dag. */
@@ -112,6 +120,7 @@ export const EMPTY_DATA: Data = {
   habits: [],
   logs: {},
   goals: {},
+  weekGoals: {},
   goalsSkipped: {},
   journal: {},
   settMarks: {},
