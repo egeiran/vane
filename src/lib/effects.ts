@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import { clearOldCopy } from './beforeImport';
 import { syncBackgroundRefill } from './backgroundRefill';
 import {
   configureNotifications,
@@ -29,6 +30,7 @@ export function useAppEffects() {
     // Øktene fra Sett: leses før widgetene synkes, så en vane Sett huket av, er med der også. (I
     // nettleseren fra `localStorage`, til skjermbilder, se `settFile.web.ts`.)
     syncSett();
+    clearOldCopy(new Date());
     if (Platform.OS === 'web') return;
 
     configureNotifications();

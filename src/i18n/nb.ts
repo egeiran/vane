@@ -442,9 +442,13 @@ export const nb = {
     previewPurchases: (n: number) => `${n} kjøp`,
     previewRecurring: (n: number) => `${n} ${n === 1 ? 'fast utgift' : 'faste utgifter'}`,
     previewFood: (n: number) => `${n} ${n === 1 ? 'dag' : 'dager'} med mat`,
-    previewWarning: 'Alt som ligger i Vane nå, blir erstattet av det som er i filen. Det kan ikke angres. Eksporter først hvis du vil ta vare på det.',
+    previewWarning: 'Alt som ligger i Vane nå, blir erstattet av det som er i filen. Vane tar vare på det i 30 dager, så du kan hente det tilbake her.',
     replace: 'Erstatt dataene',
     replaced: 'Dataene fra filen er hentet inn.',
+    /** Raden som henter tilbake det en import erstattet. Å trykke på den bytter om. */
+    bringBack: 'Hent tilbake det som var her før',
+    bringBackHelp: (when: string) => `Slik Vane var ${when}, før dataene ble byttet ut. Ligger her i 30 dager.`,
+    broughtBack: 'Det som var her før, er hentet tilbake.',
     errors: {
       notJson: 'Filen kan ikke leses. Velg en fil som Vane har eksportert (.json).',
       notVane: 'Filen er ikke en eksport fra Vane.',
@@ -453,6 +457,8 @@ export const nb = {
       tooBig: 'Filen er for stor til å være en eksport fra Vane.',
       read: 'Filen kunne ikke åpnes.',
       share: 'Filen kunne ikke lages.',
+      copy: 'Vane fikk ikke tatt vare på dataene dine først, så ingenting er endret. Frigjør litt plass på telefonen og prøv igjen.',
+      back: 'Kopien kunne ikke hentes tilbake. Ingenting er endret.',
     },
     /** Filnavnet for CSV: «vane-kjop-2026-11-04.csv». */
     csvPrefix: 'vane-kjop',

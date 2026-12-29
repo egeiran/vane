@@ -179,7 +179,7 @@ export function TextButton({
   );
 }
 
-export function PrimaryButton({ label, onPress, disabled, destructive }: { label: string; onPress: () => void; disabled?: boolean; destructive?: boolean }) {
+export function PrimaryButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
   const t = useTheme();
   return (
     <PressableScale
@@ -188,8 +188,8 @@ export function PrimaryButton({ label, onPress, disabled, destructive }: { label
       scale={0.97}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      style={[styles.primary, { backgroundColor: disabled ? t.button : destructive ? t.danger : t.inverse }]}>
-      <Text style={{ fontSize: 17, fontWeight: '700', color: disabled ? t.sub : destructive ? t.onDanger : t.onInverse }}>{label}</Text>
+      style={[styles.primary, { backgroundColor: disabled ? t.button : t.inverse }]}>
+      <Text style={{ fontSize: 17, fontWeight: '700', color: disabled ? t.sub : t.onInverse }}>{label}</Text>
     </PressableScale>
   );
 }

@@ -14,24 +14,25 @@ import {
   foodCsvFileName,
   purchasesCsv,
   readBackup,
-  restoreBackup,
   summarizeBackup,
   type BackupError,
   type BackupFile,
 } from '@/lib/backup';
 import { pickJsonFile, shareFile, type PickedFile } from '@/lib/backupFiles';
+import { bringBack, copyDate, replaceKeepingCopy } from '@/lib/beforeImport';
 import { formatFull, todayKey, toKey } from '@/lib/dates';
-import { getFood, replaceFood } from '@/lib/foodStore';
-import { getMoney, replaceMoney } from '@/lib/moneyStore';
-import { getData, replaceData, useStore } from '@/lib/store';
+import { getFood } from '@/lib/foodStore';
+import { getMoney } from '@/lib/moneyStore';
+import { getData, useStore } from '@/lib/store';
 import { useTheme } from '@/theme';
 
 
-type Message = { kind: 'error'; error: BackupError | 'read' | 'share' } | { kind: 'done' };
+type Message = { kind: 'error'; error: BackupError | 'read' | 'share' | 'copy' | 'back' } | { kind: 'done' | 'back' };
 
 /**
  * Innstillinger → Data: eksporter alt som JSON, kjøpene som CSV, og importer en JSON-fil. Før en
- * import erstatter noe, viser skjermen hva filen inneholder og spør.
+ * import erstatter noe, viser skjermen hva filen inneholder og spør. Det som blir erstattet, kan
+ * hentes tilbake i 30 dager (`beforeImport.ts`).
  */
 export default function DataScreen() {
   const t = useTheme();
@@ -39,6 +40,7 @@ export default function DataScreen() {
   const foodOn = useStore((s) => !!s.settings.modules.food);
   const [pending, setPending] = useState<BackupFile | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
+  const [copyAt, setCopyAt] = useState(() => copyDate(new Date()));
 
   const exportAll = async () => {
     setMessage(null);
@@ -76,12 +78,18 @@ export default function DataScreen() {
 
   const replace = () => {
     if (!pending) return;
-    const restored = restoreBackup(pending, getMoney(), getFood());
-    replaceData(restored.data);
-    replaceMoney(restored.money);
-    replaceFood(restored.food);
+    const ok = replaceKeepingCopy(pending, new Date());
     setPending(null);
-    setMessage({ kind: 'done' });
+    setCopyAt(copyDate(new Date()));
+    setMessage(ok ? { kind: 'done' } : { kind: 'error', error: 'copy' });
+  };
+
+  // Bytter om, så dette kan også angres.
+  const undo = () => {
+    const ok = bringBack(new Date());
+    setPending(null);
+    setCopyAt(copyDate(new Date()));
+    setMessage(ok ? { kind: 'back' } : { kind: 'error', error: 'back' });
   };
 
   const summary = pending ? summarizeBackup(pending) : null;
@@ -93,10 +101,11 @@ export default function DataScreen() {
 
       {message ? (
         <View style={[styles.message, { backgroundColor: t.card }]} accessibilityLiveRegion="polite">
-          <Icon name={message.kind === 'done' ? 'checkmark.circle' : 'exclamationmark.circle'} size={18} color={t.sub} />
+          <Icon name={message.kind === 'error' ? 'exclamationmark.circle' : 'checkmark.circle'} size={18} color={t.sub} />
           <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: t.text }}>
-            {message.kind === 'done' ? tr.backup.replaced : tr.backup.errors[message.error]}
+            {message.kind === 'error' ? tr.backup.errors[message.error] : message.kind === 'done' ? tr.backup.replaced : tr.backup.broughtBack}
           </Text>
+          {message.kind === 'error' ? null : <TextButton label={tr.common.undo} bold onPress={undo} />}
         </View>
       ) : null}
 
@@ -128,8 +137,7 @@ export default function DataScreen() {
             ))}
           </View>
           <Text style={[styles.body, { color: t.sub }]}>{tr.backup.previewWarning}</Text>
-          {/* Erstatter alle dataene på telefonen: rød, som andre handlinger som ikke kan angres. */}
-          <PrimaryButton label={tr.backup.replace} onPress={replace} destructive />
+          <PrimaryButton label={tr.backup.replace} onPress={replace} />
           <View style={{ alignItems: 'center' }}>
             <TextButton label={tr.common.cancel} color={t.sub} onPress={() => setPending(null)} />
           </View>
@@ -150,13 +158,14 @@ export default function DataScreen() {
         <SectionLabel>{tr.backup.importSection}</SectionLabel>
         <Card style={{ overflow: 'hidden' }}>
           <ActionRow first label={tr.backup.importFile} help={tr.backup.importHelp} icon="square.and.arrow.down" onPress={pick} />
+          {copyAt ? <ActionRow label={tr.backup.bringBack} help={tr.backup.bringBackHelp(formatFull(toKey(copyAt)))} icon="arrow.uturn.backward" onPress={undo} /> : null}
         </Card>
       </View>
     </ScrollView>
   );
 }
 
-function ActionRow({ label, help, icon, onPress, first }: { label: string; help: string; icon: 'square.and.arrow.up' | 'square.and.arrow.down' | 'tablecells'; onPress: () => void; first?: boolean }) {
+function ActionRow({ label, help, icon, onPress, first }: { label: string; help: string; icon: 'square.and.arrow.up' | 'square.and.arrow.down' | 'tablecells' | 'arrow.uturn.backward'; onPress: () => void; first?: boolean }) {
   const t = useTheme();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityHint={help}>
@@ -174,7 +183,7 @@ function ActionRow({ label, help, icon, onPress, first }: { label: string; help:
 const styles = StyleSheet.create({
   content: { paddingBottom: 40 },
   lead: { fontSize: 15, lineHeight: 21, paddingHorizontal: 20 },
-  message: { marginHorizontal: 16, marginTop: 16, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  message: { marginHorizontal: 16, marginTop: 16, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8, minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12 },
   preview: { marginHorizontal: 16, marginTop: 16, padding: 18, gap: 10 },
   previewTitle: { fontSize: 19, fontWeight: '700' },
   body: { fontSize: 14, lineHeight: 20 },
