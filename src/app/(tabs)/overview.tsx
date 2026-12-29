@@ -22,6 +22,9 @@ import { shade, useTheme } from '@/theme';
 
 type Range = 'week' | 'month' | 'year';
 
+/** I rekkefølgen i valget øverst: sveip mot venstre går til den neste. */
+const RANGES: Range[] = ['week', 'month', 'year'];
+
 const RANGE_WEEKS: Record<Range, number> = { week: 1, month: 4, year: 53 };
 const rangeTitle = (range: Range) => ({ week: tr.overview.rangeWeek, month: tr.overview.rangeMonth, year: tr.overview.rangeYear })[range];
 
@@ -53,6 +56,7 @@ export default function OverviewScreen() {
     setFoodPicked(today);
     setSettPicked(today);
   };
+  const rangeIndex = RANGES.indexOf(range);
   const goPeriod = (next: number) => {
     const day = periodEnd(today, weeks, next);
     setOffset(next);
@@ -221,14 +225,14 @@ export default function OverviewScreen() {
         )}
       </View>
 
-      {/* Dra sidelengs for forrige eller neste periode, som pilene over og månedskortet i Penger. */}
+      {/* Dra sidelengs for de andre valgene øverst: Uke, Måned og År. */}
       <SwipePager
         onDragChange={setDragging}
-        pageKey={`${range}:${offset}`}
-        canPrev={canPrev}
-        canNext={offset > 0}
-        onPrev={() => goPeriod(offset + 1)}
-        onNext={() => goPeriod(offset - 1)}>
+        pageKey={range}
+        canPrev={rangeIndex > 0}
+        canNext={rangeIndex < RANGES.length - 1}
+        onPrev={() => changeRange(RANGES[rangeIndex - 1])}
+        onNext={() => changeRange(RANGES[rangeIndex + 1])}>
         <Card style={styles.card}>
           <View style={styles.cardHeader}>
             <Text style={[styles.cardTitle, { color: t.text }]}>{tr.overview.all}</Text>
