@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
   badgeNumber: { fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] },
   pointText: { flex: 1, fontSize: 16, lineHeight: 22 },
   list: { overflow: 'hidden', marginTop: 8 },
-  past: { padding: 14, gap: 8 },
+  past: { paddingHorizontal: 16, paddingVertical: 14, gap: 8 },
   pastHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   pastDot: { width: 12, height: 12, borderRadius: 6 },
   rowText: { flex: 1, gap: 2, paddingVertical: 8 },

@@ -1,11 +1,18 @@
 import { describe, expect, it } from '@jest/globals';
 
 import app from '../../../app.json';
-import { dayOf, SPLASH_BG, spotsIn, TILE, TILES } from '../opening';
+import { circleTop, dayOf, SPLASH_BG, spotsIn, TILE, TILES } from '../opening';
 
-const SCREEN = { width: 390, height: 844 };
+const SCREEN = { width: 390, height: 844, fontScale: 1 };
 
 describe('spotsIn', () => {
+  it('dagsirkelen følger bokstaven når teksten er større', () => {
+    expect(circleTop(1)).toBe(20);
+    expect(circleTop(2)).toBe(36);
+    const y = (fontScale: number) => spotsIn({ x: 0, y: 120, width: 390 }, { ...SCREEN, fontScale })![0].y;
+    expect(y(2) - y(1)).toBe(16);
+  });
+
   it('legger rutene midt i dagene, fra venstre, på samme linje', () => {
     const spots = spotsIn({ x: 0, y: 120, width: 390 }, SCREEN)!;
     expect(spots).toHaveLength(9);

@@ -72,7 +72,7 @@ function ListRow({ name, sub, onPress, first }: { name: string; sub: string; onP
           {sub}
         </Text>
       </View>
-      <Icon name="chevron.right" size={14} color={t.faint} />
+      <Icon name="chevron.right" size={14} color={t.sub} />
     </Pressable>
   );
 }

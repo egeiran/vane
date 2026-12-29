@@ -258,7 +258,7 @@ export default function RecurringFormScreen() {
 const styles = StyleSheet.create({
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   content: { padding: 16, gap: 12 },
-  card: { padding: 14, gap: 10 },
+  card: { paddingHorizontal: 16, paddingVertical: 14, gap: 10 },
   label: { fontSize: 13, fontWeight: '600' },
   help: { fontSize: 13, lineHeight: 18, flex: 1 },
   input: { height: 44, borderRadius: 10, paddingHorizontal: 12, fontSize: 17 },

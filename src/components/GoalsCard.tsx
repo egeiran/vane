@@ -79,8 +79,7 @@ export function GoalsCard({ day, today, when, fixing = false }: { day: DateKey; 
       ))}
     </>
   ) : null;
-  // En dag som bare kan leses, er dempet, som vanene.
-  const card = [styles.card, { backgroundColor: t.card, opacity: when === 'older' && !fixing ? 0.6 : 1 }];
+  const card = [styles.card, { backgroundColor: t.card }];
   const weekCard = weekRows ? <View style={card}>{weekRows}</View> : null;
 
   if (!goals.length) {
@@ -144,18 +143,21 @@ function GoalRow({ goal, future, locked, divider, onToggle, onDelete }: RowProps
     <View style={[styles.goal, divider && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.separator }]}>
       <Text style={[styles.goalText, { color: goal.done ? t.sub : t.text }]}>{goal.text}</Text>
       {onDelete ? <IconButton icon="xmark" label={tr.goals.remove(goal.text)} background="transparent" color={t.sub} size={36} onPress={onDelete} /> : null}
-      <CheckButton
-        size={30}
-        done={goal.done}
-        color={future ? t.faint : t.inverse}
-        checkColor={t.onInverse}
-        label={future ? tr.goals.notYet(goal.text) : goal.text}
-        disabled={locked}
-        onPress={() => {
-          tick();
-          onToggle();
-        }}
-      />
+      {/* En eldre dag er dempet til den åpnes med «Rett», som vanene. Fram i tid er ringen svak fra før. */}
+      <View style={locked && !future && { opacity: 0.5 }}>
+        <CheckButton
+          size={30}
+          done={goal.done}
+          color={future ? t.faint : t.inverse}
+          checkColor={t.onInverse}
+          label={future ? tr.goals.notYet(goal.text) : goal.text}
+          disabled={locked}
+          onPress={() => {
+            tick();
+            onToggle();
+          }}
+        />
+      </View>
     </View>
   );
 }
@@ -180,7 +182,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: 20, paddingLeft: 16, paddingRight: 8, paddingTop: 2, paddingBottom: 4 },
   header: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.7 },
+  label: { fontSize: 13, fontWeight: '600', letterSpacing: 0.5 },
   goal: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12 },
   goalText: { flex: 1, fontSize: 17, lineHeight: 22, fontWeight: '600' },
 });

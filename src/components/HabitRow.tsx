@@ -94,38 +94,40 @@ export function HabitRow({ habit, day, showReminder, editable = true }: Props) {
 
   return (
     <RowMenu href={{ pathname: '/habit/[id]', params: { id: habit.id } }} items={[...countItems, ...habitItems(habit, deleteHabit)]}>
-      <View style={[styles.row, { backgroundColor: done ? c.soft : t.card, opacity: editable ? 1 : 0.6 }]}>
-        {isCount ? (
-          // Ringen legger til én, som +. Når målet er nådd (det kan ikke gå over), trekker den fra én.
-          // Én mindre ligger også i hold-inne-menyen.
-          <CountRing
-            value={value}
-            target={habit.target}
-            color={c.solid}
-            track={done ? t.card : c.soft}
-            textColor={c.ink}
-            label={editable ? (done ? tr.habits.minusOne : tr.habits.plusOne)(habit.name, amountText(habit, value)) : `${habit.name}: ${amountText(habit, value)}`}
-            onPress={
-              editable
-                ? () => {
-                    tick();
-                    increment(habit.id, day, done ? -1 : 1);
-                  }
-                : undefined
-            }
-          />
-        ) : (
-          <CheckButton
-            done={done}
-            color={c.solid}
-            label={habit.name}
-            disabled={!editable}
-            onPress={() => {
-              tick();
-              toggle(habit.id, day);
-            }}
-          />
-        )}
+      <View style={[styles.row, { backgroundColor: done ? c.soft : t.card }]}>
+        <View style={!editable && styles.locked}>
+          {isCount ? (
+            // Ringen legger til én, som +. Når målet er nådd (det kan ikke gå over), trekker den fra én.
+            // Én mindre ligger også i hold-inne-menyen.
+            <CountRing
+              value={value}
+              target={habit.target}
+              color={c.solid}
+              track={done ? t.card : c.soft}
+              textColor={c.ink}
+              label={editable ? (done ? tr.habits.minusOne : tr.habits.plusOne)(habit.name, amountText(habit, value)) : `${habit.name}: ${amountText(habit, value)}`}
+              onPress={
+                editable
+                  ? () => {
+                      tick();
+                      increment(habit.id, day, done ? -1 : 1);
+                    }
+                  : undefined
+              }
+            />
+          ) : (
+            <CheckButton
+              done={done}
+              color={c.solid}
+              label={habit.name}
+              disabled={!editable}
+              onPress={() => {
+                tick();
+                toggle(habit.id, day);
+              }}
+            />
+          )}
+        </View>
         <Pressable
           style={styles.body}
           onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
@@ -169,17 +171,19 @@ export function WeeklyRow({ habit, day, editable = true }: { habit: Habit; day: 
 
   return (
     <RowMenu href={{ pathname: '/habit/[id]', params: { id: habit.id } }} items={habitItems(habit, deleteHabit)}>
-      <View style={[styles.row, { backgroundColor: full ? c.soft : t.card, opacity: editable ? 1 : 0.6 }]}>
-        <CheckButton
-          done={doneToday}
-          color={c.solid}
-          label={habit.name}
-          disabled={!editable}
-          onPress={() => {
-            tick();
-            toggle(habit.id, day);
-          }}
-        />
+      <View style={[styles.row, { backgroundColor: full ? c.soft : t.card }]}>
+        <View style={!editable && styles.locked}>
+          <CheckButton
+            done={doneToday}
+            color={c.solid}
+            label={habit.name}
+            disabled={!editable}
+            onPress={() => {
+              tick();
+              toggle(habit.id, day);
+            }}
+          />
+        </View>
         <Pressable
           style={styles.body}
           onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
@@ -221,6 +225,8 @@ const styles = StyleSheet.create({
   body: { flex: 1, minWidth: 0, paddingVertical: 4, gap: 2 },
   name: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
   meta: { fontSize: 14, lineHeight: 18 },
+  // En dag som bare kan leses: avhukingen er dempet, men teksten er like lett å lese.
+  locked: { opacity: 0.5 },
   pips: { flexDirection: 'row', gap: 5, paddingRight: 4 },
   pip: { width: 10, height: 10, borderRadius: 5 },
 });

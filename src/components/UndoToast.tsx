@@ -14,8 +14,9 @@ type Undo = { id: number; text: string; undo: () => void };
 const useUndoState = create<{ current: Undo | null }>(() => ({ current: null }));
 let nextId = 1;
 
-/** Så lenge «Angre» står fremme. */
-const SHOW_MS = 5000;
+/** Så lenge «Angre» står fremme. Med VoiceOver tar det lengre tid å komme dit. */
+const SHOW_MS = 8000;
+const SHOW_READER_MS = 20_000;
 
 /**
  * Viser «Slettet Kiwi · Angre» nederst i noen sekunder, i stedet for å spørre før man sletter (som
@@ -34,8 +35,20 @@ export function UndoToast() {
 
   useEffect(() => {
     if (!current) return;
-    const timer = setTimeout(() => useUndoState.setState((s) => (s.current?.id === current.id ? { current: null } : s)), SHOW_MS);
-    return () => clearTimeout(timer);
+    const hide = () => useUndoState.setState((s) => (s.current?.id === current.id ? { current: null } : s));
+    let timer = setTimeout(hide, SHOW_MS);
+    let gone = false;
+    AccessibilityInfo.isScreenReaderEnabled()
+      .then((on) => {
+        if (!on || gone) return;
+        clearTimeout(timer);
+        timer = setTimeout(hide, SHOW_READER_MS);
+      })
+      .catch(() => {});
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+    };
   }, [current]);
 
   if (!current) return null;

@@ -20,8 +20,11 @@ const COLUMNS = [
 ];
 export const TILES = COLUMNS.flatMap((colors, col) => colors.map((color, row) => ({ color, x: (col - 1) * TILE.step, y: (row - 1) * TILE.step })));
 
-/** Ukestripa: luft på sidene, størrelsen på dagsirkelen, og hvor langt ned den står. */
-export const STRIP = { pad: 10, circle: 44, top: 20 };
+/** Ukestripa: luft på sidene, størrelsen på dagsirkelen, og høyden på bokstaven over den. */
+export const STRIP = { pad: 10, circle: 44, letter: 16, gap: 4 };
+
+/** Toppen av dagsirkelen: under bokstaven, som vokser med tekststørrelsen på telefonen. */
+export const circleTop = (fontScale: number) => STRIP.letter * fontScale + STRIP.gap;
 
 export type Spot = { x: number; y: number };
 
@@ -29,8 +32,8 @@ export type Spot = { x: number; y: number };
  * Hvor hver rute lander: ni ruter på sju dager, fra venstre, så to av dagene får to. `box` er
  * ukestripa på skjermen. Gir `null` når stripa ikke er målt eller ikke er å se.
  */
-export function spotsIn(box: { x: number; y: number; width: number }, screen: { width: number; height: number }): Spot[] | null {
-  const y = box.y + STRIP.top + STRIP.circle / 2;
+export function spotsIn(box: { x: number; y: number; width: number }, screen: { width: number; height: number; fontScale: number }): Spot[] | null {
+  const y = box.y + circleTop(screen.fontScale) + STRIP.circle / 2;
   if (!(box.width > 0) || box.x < 0 || box.x + box.width > screen.width + 1 || y <= 0 || y >= screen.height) return null;
   const col = (box.width - STRIP.pad * 2) / 7;
   return TILES.map((_, i) => ({ x: box.x + STRIP.pad + col * (dayOf(i) + 0.5), y }));

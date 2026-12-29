@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
   catAmount: { fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] },
   track: { height: 5, borderRadius: 3, overflow: 'hidden' },
   fill: { height: 5, borderRadius: 3 },
-  barRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 30 },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   barLabel: { width: 34, fontSize: 14 },
   barTrack: { flex: 1, height: 14, justifyContent: 'center' },
   bar: { height: 14, borderRadius: 4, overflow: 'hidden', flexDirection: 'row' },

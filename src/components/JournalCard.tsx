@@ -48,8 +48,7 @@ export function JournalCard({ day, when, editable }: { day: DateKey; when: DayWh
   }, [day]);
 
   return (
-    // En dag som bare kan leses, er dempet, som vanene.
-    <View style={[styles.card, { backgroundColor: t.card, opacity: editable ? 1 : 0.6 }]}>
+    <View style={[styles.card, { backgroundColor: t.card }]}>
       <View style={styles.header}>
         <Text style={[styles.question, { color: t.text }]} accessibilityRole="header">
           {when === 'today'
@@ -63,7 +62,8 @@ export function JournalCard({ day, when, editable }: { day: DateKey; when: DayWh
         </Text>
       </View>
 
-      <View style={styles.moods} accessibilityRole="radiogroup" accessibilityLabel={tr.journal.moodLabel}>
+      {/* En dag som bare kan leses: det man trykker på, er dempet, som vanene. */}
+      <View style={[styles.moods, !editable && { opacity: 0.5 }]} accessibilityRole="radiogroup" accessibilityLabel={tr.journal.moodLabel}>
         {MOODS.map((m) => {
           const on = m === mood;
           return (

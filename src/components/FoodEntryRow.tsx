@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { tr } from '@/i18n';
 import { compareKeys, formatTime, type DateKey } from '@/lib/dates';
@@ -49,10 +49,10 @@ export function FoodEntryRow({ entry: e, day, showKcal, editable, first }: Props
 
   const copyToToday = () => {
     const now = new Date();
-    addEntry(today, { time: formatTime({ hour: now.getHours(), minute: now.getMinutes() }), mealId: e.mealId, name: e.name, protein: e.protein, kcal: e.kcal, ref: e.ref, amount: e.amount });
-    // Kopien havner på en annen dag enn den man ser på: et lett «ferdig» og beskjed til skjermleseren.
+    const id = addEntry(today, { time: formatTime({ hour: now.getHours(), minute: now.getMinutes() }), mealId: e.mealId, name: e.name, protein: e.protein, kcal: e.kcal, ref: e.ref, amount: e.amount });
+    // Kopien havner på en annen dag enn den man ser på, så meldingen sier hvor den ble av.
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    AccessibilityInfo.announceForAccessibility(tr.food.copiedToToday(name));
+    showUndo(tr.food.copiedToToday(name), () => removeEntry(today, id));
   };
   // Sletter med en gang, med «Angre» nederst (som Mail), både fra sveip og fra menyen.
   const remove = () => {

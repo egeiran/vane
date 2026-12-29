@@ -79,7 +79,7 @@ export function FoodPicker({ data, onPick, onCancel }: Props) {
           accessibilityLabel={tr.food.search}
           style={[styles.searchInput, { color: t.text }]}
         />
-        {query ? <IconButton icon="xmark.circle.fill" label={tr.common.close} size={30} background="transparent" color={t.faint} onPress={() => setQuery('')} /> : null}
+        {query ? <IconButton icon="xmark.circle.fill" label={tr.common.clearSearch} size={30} background="transparent" color={t.faint} onPress={() => setQuery('')} /> : null}
       </View>
       <View>
         <Row first name={tr.food.quick} sub={tr.food.quickSub} onPress={() => setQuick({ name: q, protein: '', kcal: '' })} />
@@ -111,13 +111,13 @@ function Row({ name, sub, onPress, first }: { name: string; sub: string; onPress
           {sub}
         </Text>
       </View>
-      <Icon name="chevron.right" size={14} color={t.faint} />
+      <Icon name="chevron.right" size={14} color={t.sub} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 14, gap: 12 },
+  card: { paddingHorizontal: 16, paddingVertical: 14, gap: 12 },
   title: { fontSize: 17, fontWeight: '700' },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, paddingLeft: 12, paddingRight: 4, minHeight: 46 },
   searchInput: { flex: 1, fontSize: 17, paddingVertical: 10 },

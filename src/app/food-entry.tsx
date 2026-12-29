@@ -1,10 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Sheet } from '@/components/Sheet';
+import { showUndo } from '@/components/UndoToast';
 import { useDiscardGuard } from '@/components/useDiscardGuard';
 import { AmountPicker } from '@/components/AmountPicker';
 import { Field } from '@/components/Field';
@@ -33,6 +34,7 @@ export default function FoodEntryScreen() {
   const data = useFoodData();
   const updateEntry = useFood((s) => s.updateEntry);
   const removeEntry = useFood((s) => s.removeEntry);
+  const restoreEntry = useFood((s) => s.restoreEntry);
   const entry = entriesOn(data, day).find((e) => e.id === id);
   const item = entry?.ref && entry.amount ? itemForRef(data, entry.ref) : null;
 
@@ -84,19 +86,14 @@ export default function FoodEntryScreen() {
     done();
   };
 
-  const confirmDelete = () =>
-    Alert.alert(tr.food.deleteConfirm(entry.name || tr.food.quickName), undefined, [
-      { text: tr.common.cancel, style: 'cancel' },
-      {
-        text: tr.common.delete,
-        style: 'destructive',
-        onPress: () => {
-          setDeleted(true);
-          done();
-          removeEntry(day, entry.id);
-        },
-      },
-    ]);
+  // Som sveip på raden: borte med en gang, med «Angre».
+  const remove = () => {
+    const index = entriesOn(data, day).findIndex((e) => e.id === entry.id);
+    setDeleted(true);
+    done();
+    removeEntry(day, entry.id);
+    showUndo(tr.common.deleted(entry.name || tr.food.quickName), () => restoreEntry(day, entry, index));
+  };
 
   return (
     <Sheet>
@@ -139,7 +136,7 @@ export default function FoodEntryScreen() {
         </Card>
 
         <View style={{ alignItems: 'center' }}>
-          <TextButton label={tr.food.deleteEntry} color={t.danger} onPress={confirmDelete} />
+          <TextButton label={tr.food.deleteEntry} color={t.danger} onPress={remove} />
         </View>
       </ScrollView>
     </Sheet>
@@ -151,7 +148,7 @@ const styles = StyleSheet.create({
   missingTitle: { fontSize: 19, fontWeight: '700', textAlign: 'center' },
   missingText: { fontSize: 15, lineHeight: 21, textAlign: 'center' },
   content: { padding: 16, gap: 12 },
-  card: { padding: 14, gap: 12 },
+  card: { paddingHorizontal: 16, paddingVertical: 14, gap: 12 },
   label: { fontSize: 13, fontWeight: '600' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

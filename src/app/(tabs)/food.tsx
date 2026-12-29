@@ -128,7 +128,7 @@ function FoodDay({ day, today, index, editable }: { day: DateKey; today: DateKey
                       accessibilityLabel={tr.food.addToMeal(name)}
                       style={({ pressed }) => [styles.addRow, { opacity: pressed ? 0.6 : 1 }]}>
                       <Icon name="plus" size={14} color={t.accent} />
-                      <Text style={{ fontSize: 15, color: t.accent, fontWeight: '500' }}>{tr.common.add}</Text>
+                      <Text style={{ fontSize: 15, color: t.accent, fontWeight: '600' }}>{tr.common.add}</Text>
                     </Pressable>
                     {canSaveAsDish(food, entries) ? (
                       <Pressable
@@ -150,7 +150,7 @@ function FoodDay({ day, today, index, editable }: { day: DateKey; today: DateKey
       <Card style={styles.linkCard}>
         <Pressable onPress={() => router.push('/foods')} accessibilityRole="button" style={({ pressed }) => [styles.linkRow, { opacity: pressed ? 0.6 : 1 }]}>
           <Text style={{ flex: 1, fontSize: 16, color: t.text }}>{tr.food.foodsAndDishes}</Text>
-          <Icon name="chevron.right" size={14} color={t.faint} />
+          <Icon name="chevron.right" size={14} color={t.sub} />
         </Pressable>
       </Card>
     </DayScroll>

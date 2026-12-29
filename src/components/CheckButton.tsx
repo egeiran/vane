@@ -1,5 +1,7 @@
 import Animated, { cubicBezier, useReducedMotion, ZoomIn } from 'react-native-reanimated';
 
+import { useTheme } from '@/theme';
+
 import { Icon } from './Icon';
 import { PressableScale } from './ui';
 
@@ -17,7 +19,7 @@ type Props = {
   disabled?: boolean;
 };
 
-export function CheckButton({ done, color, onPress, label, size = 44, checkColor = '#FFFFFF', disabled }: Props) {
+export function CheckButton({ done, color, onPress, label, size = 44, checkColor, disabled }: Props) {
   const hit = Math.max(44, size);
   return (
     <PressableScale
@@ -34,7 +36,8 @@ export function CheckButton({ done, color, onPress, label, size = 44, checkColor
 }
 
 /** Sirkelen i avhukingsknappen: tom ring, eller fylt med hake. Brukes også av tellevaner som har nådd målet. */
-export function CheckCircle({ done, color, size = 44, checkColor = '#FFFFFF' }: { done: boolean; color: string; size?: number; checkColor?: string }) {
+export function CheckCircle({ done, color, size = 44, checkColor }: { done: boolean; color: string; size?: number; checkColor?: string }) {
+  const t = useTheme();
   const reduced = useReducedMotion();
   // Fyllingen tones på 160 ms, og haken vokser fram fra 60 %. Ingen sprett og ingen feiring.
   return (
@@ -54,7 +57,7 @@ export function CheckCircle({ done, color, size = 44, checkColor = '#FFFFFF' }: 
       }}>
       {done ? (
         <Animated.View entering={reduced ? undefined : ZoomIn.duration(180).withInitialValues({ transform: [{ scale: 0.6 }] })}>
-          <Icon name="checkmark" size={size * 0.45} color={checkColor} weight="bold" />
+          <Icon name="checkmark" size={size * 0.45} color={checkColor ?? t.onColor} weight="bold" />
         </Animated.View>
       ) : null}
     </Animated.View>

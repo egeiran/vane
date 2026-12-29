@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DateField } from '@/components/DateField';
 import { AmountInput } from '@/components/AmountInput';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { showUndo } from '@/components/UndoToast';
 import { useDiscardGuard } from '@/components/useDiscardGuard';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { CategoryPicker } from '@/components/CategoryPicker';
@@ -85,6 +86,7 @@ export default function PurchaseFormScreen() {
   const updatePurchase = useMoney((s) => s.updatePurchase);
   const renameMerchant = useMoney((s) => s.renameMerchant);
   const deletePurchase = useMoney((s) => s.deletePurchase);
+  const restorePurchase = useMoney((s) => s.restorePurchase);
   const [f, setF] = useState(() => initialForm(data, existing, today));
   // Endringer som ikke er lagret: spør før arket lukkes (Avbryt, sveip ned eller tilbake).
   const [initial] = useState(() => JSON.stringify(initialForm(data, existing, today)));
@@ -163,18 +165,14 @@ export default function PurchaseFormScreen() {
     set({ split });
   };
 
-  const confirmDelete = () =>
-    Alert.alert(tr.purchaseForm.deleteTitle, tr.purchaseForm.deleteBody, [
-      { text: tr.common.cancel, style: 'cancel' },
-      {
-        text: tr.common.delete,
-        style: 'destructive',
-        onPress: () => {
-          done();
-          if (existing) deletePurchase(existing.id);
-        },
-      },
-    ]);
+  // Som sveip på raden: borte med en gang, med «Angre».
+  const remove = () => {
+    if (!existing) return;
+    const index = data.purchases.findIndex((p) => p.id === existing.id);
+    done();
+    deletePurchase(existing.id);
+    showUndo(tr.common.deleted(merchantName(data, existing)), () => restorePurchase(existing, index));
+  };
 
   const rest = amount - splitSum;
   const title = !existing ? tr.purchaseForm.newTitle : isPending(existing) ? tr.purchaseForm.pickTitle : tr.purchaseForm.title;
@@ -287,7 +285,7 @@ export default function PurchaseFormScreen() {
 
         {existing ? (
           <View style={{ alignItems: 'center' }}>
-            <TextButton label={tr.purchaseForm.deletePurchase} color={t.danger} onPress={confirmDelete} />
+            <TextButton label={tr.purchaseForm.deletePurchase} color={t.danger} onPress={remove} />
           </View>
         ) : null}
       </ScrollView>
@@ -298,7 +296,7 @@ export default function PurchaseFormScreen() {
 const styles = StyleSheet.create({
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   content: { padding: 16, gap: 12 },
-  card: { padding: 14, gap: 10 },
+  card: { paddingHorizontal: 16, paddingVertical: 14, gap: 10 },
   label: { fontSize: 13, fontWeight: '600' },
   help: { fontSize: 13, lineHeight: 18, flex: 1 },
   input: { height: 44, borderRadius: 10, paddingHorizontal: 12, fontSize: 17 },

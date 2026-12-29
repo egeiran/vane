@@ -154,7 +154,7 @@ export default function MealFormScreen() {
 
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 12 },
-  card: { padding: 14, gap: 10 },
+  card: { paddingHorizontal: 16, paddingVertical: 14, gap: 10 },
   label: { fontSize: 13, fontWeight: '600' },
   input: { height: 44, borderRadius: 10, paddingHorizontal: 12, fontSize: 17 },
   help: { fontSize: 13, lineHeight: 18, flex: 1, paddingVertical: 8 },

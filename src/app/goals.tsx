@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DateField } from '@/components/DateField';
@@ -53,8 +53,13 @@ export default function GoalsScreen() {
   const removeGoal = useStore((s) => s.removeGoal);
   const addWeekGoal = useStore((s) => s.addWeekGoal);
   const removeWeekGoal = useStore((s) => s.removeWeekGoal);
+  const restoreGoal = useStore((s) => s.restoreGoal);
+  const restoreWeekGoal = useStore((s) => s.restoreWeekGoal);
   const skipGoals = useStore((s) => s.skipGoals);
   const [draft, setDraft] = useState('');
+  // Det siste som ble slettet, med «Angre» i arket: den vanlige meldingen ligger bak arket.
+  const [removed, setRemoved] = useState<{ on: string; text: string; undo: () => void } | null>(null);
+  const shownOn = forWeek ? week : day;
 
   const habitCount = dailyHabitsOn(habits, day).length;
   const empty = !draft.trim();
@@ -63,6 +68,14 @@ export default function GoalsScreen() {
   const pick = (d: DateKey) => setPicked(planDay(d, today) === today ? null : d);
   const nextWeek = addDays(startOfWeek(day, weekStart), 7);
   const inThisWeek = weekKey(today, weekStart) === week;
+  const remove = (g: Goal) => {
+    const index = goals.findIndex((x) => x.id === g.id);
+    const weekGoal = weekGoals.find((x) => x.id === g.id);
+    if (forWeek) removeWeekGoal(week, g.id);
+    else removeGoal(day, g.id);
+    setRemoved({ on: shownOn, text: g.text, undo: () => (forWeek ? weekGoal && restoreWeekGoal(week, weekGoal, index) : restoreGoal(day, g, index)) });
+    AccessibilityInfo.announceForAccessibility(tr.common.deleted(g.text));
+  };
   const add = () => {
     if (empty) return;
     save();
@@ -167,9 +180,24 @@ export default function GoalsScreen() {
                   {g.text}
                 </Text>
                 {forWeek && g.done ? <Icon name="checkmark" size={16} color={t.sub} /> : null}
-                <IconButton icon="xmark" label={tr.goals.remove(g.text)} background="transparent" color={t.sub} onPress={() => (forWeek ? removeWeekGoal(week, g.id) : removeGoal(day, g.id))} />
+                <IconButton icon="xmark" label={tr.goals.remove(g.text)} background="transparent" color={t.sub} onPress={() => remove(g)} />
               </View>
             ))}
+          </View>
+        ) : null}
+        {removed?.on === shownOn ? (
+          <View style={styles.removed}>
+            <Text style={{ flex: 1, fontSize: 15, color: t.sub }} numberOfLines={1}>
+              {tr.common.deleted(removed.text)}
+            </Text>
+            <TextButton
+              label={tr.common.undo}
+              bold
+              onPress={() => {
+                removed.undo();
+                setRemoved(null);
+              }}
+            />
           </View>
         ) : null}
         {isToday ? (
@@ -208,12 +236,13 @@ const styles = StyleSheet.create({
   prompt: { fontSize: 20, lineHeight: 28, marginTop: 6 },
   dayRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, marginHorizontal: 4 },
   inputRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
-  input: { flex: 1, height: 56, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 18, fontSize: 19 },
+  input: { flex: 1, minWidth: 0, minHeight: 56, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 18, fontSize: 19 },
   add: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   hint: { fontSize: 14, lineHeight: 20, marginTop: 10, marginHorizontal: 4 },
   list: { gap: 6, marginTop: 18 },
   goal: { minHeight: 52, borderRadius: 14, paddingLeft: 16, paddingRight: 4, flexDirection: 'row', alignItems: 'center', gap: 8 },
   goalText: { flex: 1, fontSize: 17, fontWeight: '600' },
+  removed: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 16, marginTop: 6 },
   leftover: { marginTop: 18, gap: 8 },
   scope: { marginTop: 18 },
   weekPicker: { flexDirection: 'row', alignItems: 'center', gap: 2 },

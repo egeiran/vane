@@ -15,6 +15,7 @@ export const en: Strings = {
     add: 'Add',
     back: 'Back',
     close: 'Close',
+    clearSearch: 'Clear search',
     delete: 'Delete',
     deleted: (name: string) => `Deleted ${name}`,
     undo: 'Undo',
@@ -260,6 +261,7 @@ export const en: Strings = {
     lastGoals: 'Recent goals',
     less: 'Less',
     more: 'More',
+    yearDays: (title: string, days: number) => `${title}: ${days} ${days === 1 ? 'day' : 'days'} with something logged.`,
   },
 
   onboarding: {
@@ -519,8 +521,6 @@ export const en: Strings = {
 
   purchaseForm: {
     missing: 'This purchase no longer exists.',
-    deleteTitle: 'Delete this purchase?',
-    deleteBody: 'It disappears from the totals. This can’t be undone.',
     newTitle: 'New purchase',
     pickTitle: 'Choose category',
     title: 'Purchase',

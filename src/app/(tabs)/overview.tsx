@@ -96,6 +96,9 @@ export default function OverviewScreen() {
   const summaryEnd = offset ? addDays(startOfWeek(end, weekStart), 6) : today;
   const yearCols = range === 'year' ? weekColumns(end, 53, weekStart) : [];
 
+  /** Årsrutenettet er bare farger, så VoiceOver får antall dager i stedet. */
+  const yearLabel = (title: string, has: (day: DateKey) => boolean) => tr.overview.yearDays(title, yearCols.flat().filter((day) => !isFuture(day, today) && has(day)).length);
+
   // Dagboken: humøret som fargestyrke, og setningen for dagen man trykker på. Ingen snitt og ingen trend.
   const journalOnModule = data.settings.modules.journal;
   const moodColor = (day: DateKey) => {
@@ -236,7 +239,7 @@ export default function OverviewScreen() {
             <Text style={{ fontSize: 13, color: t.sub }}>{tr.overview.allSub}</Text>
           </View>
           {range === 'year' ? (
-            <ColumnGrid columns={yearCols.map((col) => col.map(dayColor))} size={5} gap={1} />
+            <ColumnGrid columns={yearCols.map((col) => col.map(dayColor))} size={5} gap={1} label={yearLabel(tr.overview.all, (day) => (dayStats(data, day).average ?? 0) > 0)} />
           ) : (
             <>
               <WeekRows weeks={heroWeeks} weekStart={weekStart} />
@@ -255,7 +258,7 @@ export default function OverviewScreen() {
               <Text style={{ fontSize: 13, color: t.sub }}>{tr.journal.overviewSub}</Text>
             </View>
             {range === 'year' ? (
-              <ColumnGrid columns={yearCols.map((col) => col.map(moodColor))} size={5} gap={1} />
+              <ColumnGrid columns={yearCols.map((col) => col.map(moodColor))} size={5} gap={1} label={yearLabel(tr.journal.overviewTitle, (day) => !!journalOn(data, day))} />
             ) : (
               <>
                 <WeekRows weeks={journalWeeks} weekStart={weekStart} />
@@ -274,7 +277,7 @@ export default function OverviewScreen() {
               <Text style={{ fontSize: 13, color: t.sub }}>{tr.food.overviewSub}</Text>
             </View>
             {range === 'year' ? (
-              <ColumnGrid columns={yearCols.map((col) => col.map(foodColor))} size={5} gap={1} />
+              <ColumnGrid columns={yearCols.map((col) => col.map(foodColor))} size={5} gap={1} label={yearLabel(tr.food.overviewTitle, (day) => dayTotals(food, day).count > 0)} />
             ) : (
               <>
                 <WeekRows weeks={foodWeeks} weekStart={weekStart} />
@@ -293,7 +296,7 @@ export default function OverviewScreen() {
               <Text style={{ fontSize: 13, color: t.sub }}>{tr.today.settOverviewSub}</Text>
             </View>
             {range === 'year' ? (
-              <ColumnGrid columns={yearCols.map((col) => col.map(settColor))} size={5} gap={1} />
+              <ColumnGrid columns={yearCols.map((col) => col.map(settColor))} size={5} gap={1} label={yearLabel(tr.today.training, (day) => settWorkoutsOn(settFile, day).length > 0)} />
             ) : (
               <>
                 <WeekRows weeks={settWeeks} weekStart={weekStart} />

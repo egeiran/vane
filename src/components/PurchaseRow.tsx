@@ -104,6 +104,8 @@ export function PurchaseRow({ purchase: p, data, today, first, timeOnly }: Props
                 tick();
                 approve(p.id);
               }}
+              // 38 høy og 3 til hver side: 44, så et bom ikke åpner kjøpet.
+              hitSlop={3}
               accessibilityRole="button"
               accessibilityLabel={tr.money.approve(categoryName(suggestion))}
               style={({ pressed }) => [
@@ -132,8 +134,8 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     marginLeft: 48,
     marginBottom: 8,
-    minHeight: 34,
-    borderRadius: 17,
+    minHeight: 38,
+    borderRadius: 19,
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',

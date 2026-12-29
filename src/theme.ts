@@ -42,7 +42,7 @@ const LIGHT = {
   card: '#FFFFFF',
   text: '#1C1C1E',
   sub: '#6A6A6F',
-  faint: '#A3A3A7',
+  faint: '#8A8A8F',
   button: '#EAEAE5',
   field: '#F2F2EE',
   segment: '#EAEAE5',
@@ -57,9 +57,13 @@ const LIGHT = {
   inverse: '#1C1C1E',
   onInverse: '#FFFFFF',
   danger: '#A1281F',
+  /** Tekst og ikoner på `danger`. */
+  onDanger: '#FFFFFF',
+  /** Haken på en fylt vanefarge. De lyse fargene i mørk modus trenger mørk hake. */
+  onColor: '#FFFFFF',
   switchOn: '#6F9A68',
   /** Tekst man trykker på: tekstknapper, «Legg til», headerknapper og fanelinja. Overskrifter og navigasjonsrader bruker `text`. */
-  accent: '#4F7A49',
+  accent: '#48703F',
   colors: LIGHT_COLORS,
 };
 
@@ -69,7 +73,7 @@ const DARK: typeof LIGHT = {
   card: '#1C1C1E',
   text: '#F2F2F0',
   sub: '#A1A1A6',
-  faint: '#6A6A6F',
+  faint: '#7A7A80',
   button: '#2A2A2D',
   field: '#2A2A2D',
   segment: '#2A2A2D',
@@ -83,6 +87,8 @@ const DARK: typeof LIGHT = {
   inverse: '#F2F2F0',
   onInverse: '#111112',
   danger: '#FF8A80',
+  onDanger: '#111112',
+  onColor: '#1C1C1E',
   switchOn: '#7FAA78',
   accent: '#7FAA78',
   colors: DARK_COLORS,

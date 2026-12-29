@@ -79,7 +79,7 @@ export default function HabitPastScreen() {
 
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 8 },
-  card: { padding: 14, gap: 8, overflow: 'hidden' },
+  card: { paddingHorizontal: 16, paddingVertical: 14, gap: 8, overflow: 'hidden' },
   month: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   monthName: { fontSize: 17, fontWeight: '700' },
   // Seks uker, så arket ikke hopper når måneden byttes.

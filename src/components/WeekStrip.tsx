@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 
 import { tr } from '@/i18n';
 import { addDays, compareKeys, daysBetween, fromKey, relativeDayName, startOfWeek, weekdayIndex, weekStarts, type DateKey, type WeekStart } from '@/lib/dates';
 import { dayStats } from '@/lib/habits';
 import { useData } from '@/lib/store';
-import { STRIP } from '@/lib/opening';
+import { circleTop, STRIP } from '@/lib/opening';
 import { hexToRgba, useTheme } from '@/theme';
 
 import { useLandingStrip } from './Opening';
@@ -91,6 +91,7 @@ function Week({ start, width, today, selected, first, last, onSelect, dot, waiti
   const data = useData();
   const reduced = useReducedMotion();
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+  const { fontScale } = useWindowDimensions();
   const col = (width - PAD * 2) / 7;
   const selIndex = days.indexOf(selected);
 
@@ -102,6 +103,7 @@ function Week({ start, width, today, selected, first, last, onSelect, dot, waiti
           style={[
             styles.pill,
             {
+              top: circleTop(fontScale),
               backgroundColor: t.inverse,
               opacity: waiting ? 0 : 1,
               transform: [{ translateX: PAD + col * selIndex + (col - CIRCLE) / 2 }],
@@ -131,6 +133,7 @@ function Week({ start, width, today, selected, first, last, onSelect, dot, waiti
               accessibilityLabel={future ? relativeDayName(day, today) : compareKeys(day, addDays(today, -1)) >= 0 ? relativeDayName(day, today) : tr.dates.readOnly(relativeDayName(day, today))}
               style={[styles.num, !isSel && isToday && { borderWidth: 1.5, borderColor: t.inverse }]}>
               <Text
+                maxFontSizeMultiplier={2}
                 style={{
                   fontSize: 16,
                   fontWeight: isSel || isToday ? '700' : '500',
@@ -152,9 +155,9 @@ const styles = StyleSheet.create({
   // Prikkene får luft til streken under stripa.
   wrap: { minHeight: 82, paddingBottom: 9 },
   week: { flexDirection: 'row', paddingHorizontal: PAD },
-  day: { alignItems: 'center', gap: 4 },
-  letter: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
+  day: { alignItems: 'center', gap: STRIP.gap },
+  letter: { fontSize: 12, lineHeight: STRIP.letter, fontWeight: '600' },
   num: { width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, alignItems: 'center', justifyContent: 'center' },
-  pill: { position: 'absolute', left: 0, top: STRIP.top, width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2 },
+  pill: { position: 'absolute', left: 0, width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2 },
   dot: { width: 5, height: 5, borderRadius: 3 },
 });

@@ -183,7 +183,7 @@ export default function FoodLogScreen() {
                 accessibilityLabel={tr.food.search}
                 style={[styles.searchInput, { color: t.text }]}
               />
-              {query ? <IconButton icon="xmark.circle.fill" label={tr.common.close} size={30} background="transparent" color={t.faint} onPress={() => setQuery('')} /> : null}
+              {query ? <IconButton icon="xmark.circle.fill" label={tr.common.clearSearch} size={30} background="transparent" color={t.faint} onPress={() => setQuery('')} /> : null}
             </View>
 
             {!q ? (
@@ -311,7 +311,7 @@ function ItemRow({ name, sub, onOpen, onAdd, first }: { name: string; sub: strin
           onPress={onAdd}
         />
       ) : (
-        <Icon name="chevron.right" size={14} color={t.faint} />
+        <Icon name="chevron.right" size={14} color={t.sub} />
       )}
     </View>
   );

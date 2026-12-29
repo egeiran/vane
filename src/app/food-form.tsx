@@ -179,7 +179,7 @@ export default function FoodFormScreen() {
 
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 12 },
-  card: { padding: 14, gap: 10 },
+  card: { paddingHorizontal: 16, paddingVertical: 14, gap: 10 },
   cardTitle: { fontSize: 17, fontWeight: '700' },
   label: { fontSize: 13, fontWeight: '600' },
   help: { fontSize: 13, lineHeight: 18 },

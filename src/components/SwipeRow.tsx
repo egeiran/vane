@@ -220,8 +220,8 @@ export function SwipeRow({ onDelete, guard, enabled = true, children }: Props) {
           importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}>
           <Pressable onPress={removeAnimated} accessibilityRole="button" accessibilityLabel={tr.common.delete} style={StyleSheet.absoluteFill}>
             <Animated.View style={[styles.label, labelStyle]}>
-              <Icon name="trash" size={17} color="#FFFFFF" />
-              <Text style={styles.labelText}>{tr.common.delete}</Text>
+              <Icon name="trash" size={17} color={t.onDanger} />
+              <Text style={[styles.labelText, { color: t.onDanger }]}>{tr.common.delete}</Text>
             </Animated.View>
           </Pressable>
         </Animated.View>
@@ -237,5 +237,5 @@ const styles = StyleSheet.create({
   wrap: { overflow: 'hidden' },
   red: { position: 'absolute', top: 0, bottom: 0, right: 0 },
   label: { position: 'absolute', top: 0, bottom: 0, right: 0, width: ACTION, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  labelText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
+  labelText: { fontSize: 14, fontWeight: '600' },
 });

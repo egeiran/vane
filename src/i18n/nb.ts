@@ -19,6 +19,7 @@ export const nb = {
     add: 'Legg til',
     back: 'Tilbake',
     close: 'Lukk',
+    clearSearch: 'Tøm søket',
     delete: 'Slett',
     /** Meldingen etter en sletting, med «Angre». */
     deleted: (name: string) => `Slettet ${name}`,
@@ -293,6 +294,8 @@ export const nb = {
     lastGoals: 'Siste mål',
     less: 'Mindre',
     more: 'Mer',
+    /** Leses opp for årsrutenettet, som ellers bare er farger. */
+    yearDays: (title: string, days: number) => `${title}: ${days} ${days === 1 ? 'dag' : 'dager'} med noe registrert.`,
   },
 
   onboarding: {
@@ -565,8 +568,6 @@ export const nb = {
 
   purchaseForm: {
     missing: 'Kjøpet finnes ikke lenger.',
-    deleteTitle: 'Slette kjøpet?',
-    deleteBody: 'Det forsvinner fra summene. Dette kan ikke angres.',
     newTitle: 'Nytt kjøp',
     pickTitle: 'Velg kategori',
     title: 'Kjøp',

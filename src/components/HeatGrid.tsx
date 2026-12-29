@@ -59,9 +59,15 @@ export function WeekRows({ weeks, weekStart = 'mon', cellHeight = 34 }: { weeks:
 }
 
 /** Kompakt rutenett med uker som kolonner (eldst til venstre) og ukedager som rader. */
-export function ColumnGrid({ columns, size, gap = 1 }: { columns: string[][]; size: number; gap?: number }) {
+export function ColumnGrid({ columns, size, gap = 1, label }: { columns: string[][]; size: number; gap?: number; /** Leses opp av VoiceOver. Uten den er rutenettet skjult. */ label?: string }) {
   return (
-    <View style={{ flexDirection: 'row', gap }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View
+      style={{ flexDirection: 'row', gap }}
+      accessible={!!label}
+      accessibilityRole={label ? 'image' : undefined}
+      accessibilityLabel={label}
+      accessibilityElementsHidden={!label}
+      importantForAccessibility={label ? 'yes' : 'no-hide-descendants'}>
       {columns.map((col, ci) => (
         <View key={ci} style={{ gap }}>
           {col.map((color, ri) => (

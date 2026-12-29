@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, useWindowDimensions, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
@@ -189,7 +189,7 @@ export function PrimaryButton({ label, onPress, disabled, destructive }: { label
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       style={[styles.primary, { backgroundColor: disabled ? t.button : destructive ? t.danger : t.inverse }]}>
-      <Text style={{ fontSize: 17, fontWeight: '700', color: disabled ? t.sub : destructive ? (t.dark ? t.bg : '#FFFFFF') : t.onInverse }}>{label}</Text>
+      <Text style={{ fontSize: 17, fontWeight: '700', color: disabled ? t.sub : destructive ? t.onDanger : t.onInverse }}>{label}</Text>
     </PressableScale>
   );
 }
@@ -206,8 +206,10 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   const t = useTheme();
+  // Med stor tekst får ikke valgene plass ved siden av hverandre, og ligger under hverandre i stedet.
+  const stacked = useWindowDimensions().fontScale > 1.3;
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.segment, { backgroundColor: t.segment }]}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.segment, stacked && styles.segmentStacked, { backgroundColor: t.segment }]}>
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -218,9 +220,10 @@ export function Segmented<T extends string>({
             accessibilityState={{ selected: on }}
             style={[
               styles.segmentItem,
+              stacked && styles.segmentItemStacked,
               on && { backgroundColor: t.segmentOn, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
             ]}>
-            <Text style={{ fontSize: 15, fontWeight: '600', color: on ? t.text : t.sub }}>{o.label}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontSize: 15, fontWeight: '600', color: on ? t.text : t.sub }}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -284,9 +287,11 @@ const styles = StyleSheet.create({
   sectionLabel: { fontSize: 13, lineHeight: 20, fontWeight: '600', letterSpacing: 0.5 },
   sectionRight: { fontSize: 13, lineHeight: 20 },
   textButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
-  primary: { height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  primary: { minHeight: 54, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   segment: { flexDirection: 'row', padding: 2, borderRadius: 12 },
-  segmentItem: { flex: 1, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  segmentStacked: { flexDirection: 'column' },
+  segmentItemStacked: { flex: 0 },
+  segmentItem: { flex: 1, minHeight: 40, paddingHorizontal: 4, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   chip: { minHeight: 40, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   chipLabel: { fontSize: 15, fontWeight: '600' },
