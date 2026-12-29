@@ -23,7 +23,7 @@ type Props = {
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 /**
- * Dra sidelengs for forrige eller neste periode (måned i Penger, uke og år i Oversikt). Innholdet
+ * Dra sidelengs for forrige eller neste periode (måned i Penger, uke, fire uker og år i Oversikt). Innholdet
  * følger fingeren, gir etter i kanten der det ikke finnes mer, glir ut og kommer inn fra den andre
  * siden. Et loddrett drag går til rullingen som før. Med «Reduser bevegelse» tones det bare.
  */
