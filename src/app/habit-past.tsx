@@ -85,5 +85,5 @@ const styles = StyleSheet.create({
   // Seks uker, så arket ikke hopper når måneden byttes.
   weeks: { minHeight: 6 * 44 + 5 * 5 },
   counts: { fontSize: 16, fontWeight: '600', paddingHorizontal: 4, marginTop: 6 },
-  help: { fontSize: 14, lineHeight: 20, paddingHorizontal: 4 },
+  help: { fontSize: 15, lineHeight: 21, paddingHorizontal: 4 },
 });

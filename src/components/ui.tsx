@@ -250,7 +250,7 @@ export function Stepper({
   return (
     <View style={styles.stepper}>
       <IconButton icon="minus" label={decreaseLabel} onPress={onDecrease} background={t.field} />
-      <Text accessibilityLiveRegion="polite" style={{ minWidth, textAlign: 'center', fontSize: 19, fontWeight: '700', color: t.text, fontVariant: ['tabular-nums'] }}>
+      <Text accessibilityLiveRegion="polite" style={{ minWidth, textAlign: 'center', fontSize: 20, fontWeight: '700', color: t.text, fontVariant: ['tabular-nums'] }}>
         {value}
       </Text>
       <IconButton icon="plus" label={increaseLabel} onPress={onIncrease} background={t.field} />

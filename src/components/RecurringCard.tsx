@@ -57,5 +57,5 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   title: { flex: 1, fontSize: 17, fontWeight: '700' },
   amount: { fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  body: { fontSize: 14, lineHeight: 20, marginLeft: 26 },
+  body: { fontSize: 15, lineHeight: 21, marginLeft: 26 },
 });

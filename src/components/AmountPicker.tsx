@@ -123,6 +123,6 @@ const styles = StyleSheet.create({
   chips: { gap: 8, paddingRight: 8 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   label: { fontSize: 16, fontWeight: '500', flexShrink: 1 },
-  input: { width: 110, height: 44, borderRadius: 10, paddingHorizontal: 12, fontSize: 17, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  input: { width: 110, height: 44, borderRadius: 12, paddingHorizontal: 12, fontSize: 17, textAlign: 'right', fontVariant: ['tabular-nums'] },
   result: { fontSize: 20, fontWeight: '700', fontVariant: ['tabular-nums'] },
 });

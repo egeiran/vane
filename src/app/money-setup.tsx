@@ -75,5 +75,5 @@ const styles = StyleSheet.create({
   badge: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   stepTitle: { fontSize: 16, fontWeight: '700' },
   stepText: { fontSize: 15, lineHeight: 21 },
-  note: { fontSize: 14, lineHeight: 20, marginTop: 24 },
+  note: { fontSize: 15, lineHeight: 21, marginTop: 24 },
 });

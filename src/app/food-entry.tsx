@@ -145,7 +145,7 @@ export default function FoodEntryScreen() {
 
 const styles = StyleSheet.create({
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 32 },
-  missingTitle: { fontSize: 19, fontWeight: '700', textAlign: 'center' },
+  missingTitle: { fontSize: 20, fontWeight: '700', textAlign: 'center' },
   missingText: { fontSize: 15, lineHeight: 21, textAlign: 'center' },
   content: { padding: 16, gap: 12 },
   card: { paddingHorizontal: 16, paddingVertical: 14, gap: 12 },

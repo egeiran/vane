@@ -141,5 +141,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  suggestionText: { fontSize: 14, fontWeight: '600' },
+  suggestionText: { fontSize: 15, fontWeight: '600' },
 });

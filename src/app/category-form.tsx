@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   content: { padding: 16, gap: 12 },
   card: { paddingHorizontal: 16, paddingVertical: 14, gap: 10 },
   label: { fontSize: 13, fontWeight: '600' },
-  input: { height: 44, borderRadius: 10, paddingHorizontal: 12, fontSize: 17 },
+  input: { height: 44, borderRadius: 12, paddingHorizontal: 12, fontSize: 17 },
   swatches: { flexDirection: 'row', justifyContent: 'space-between' },
   swatchHit: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
   swatch: { width: 32, height: 32, borderRadius: 16 },

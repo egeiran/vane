@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
   },
   body: { flex: 1, minWidth: 0, paddingVertical: 4, gap: 2 },
   name: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
-  meta: { fontSize: 14, lineHeight: 18 },
+  meta: { fontSize: 15, lineHeight: 20 },
   // En dag som bare kan leses: avhukingen er dempet, men teksten er like lett å lese.
   locked: { opacity: 0.5 },
   pips: { flexDirection: 'row', gap: 5, paddingRight: 4 },

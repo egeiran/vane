@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   card: { paddingHorizontal: 16, paddingVertical: 14, gap: 10 },
   label: { fontSize: 13, fontWeight: '600' },
   help: { fontSize: 13, lineHeight: 18, flex: 1 },
-  input: { height: 44, borderRadius: 10, paddingHorizontal: 12, fontSize: 17 },
+  input: { height: 44, borderRadius: 12, paddingHorizontal: 12, fontSize: 17 },
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dateText: { flex: 1, fontSize: 15, fontWeight: '500' },
 });

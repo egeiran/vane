@@ -102,7 +102,7 @@ export default function DataScreen() {
       {message ? (
         <View style={[styles.message, { backgroundColor: t.card }]} accessibilityLiveRegion="polite">
           <Icon name={message.kind === 'error' ? 'exclamationmark.circle' : 'checkmark.circle'} size={18} color={t.sub} />
-          <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: t.text }}>
+          <Text style={{ flex: 1, fontSize: 15, lineHeight: 21, color: t.text }}>
             {message.kind === 'error' ? tr.backup.errors[message.error] : message.kind === 'done' ? tr.backup.replaced : tr.backup.broughtBack}
           </Text>
           {message.kind === 'error' ? null : <TextButton label={tr.common.undo} bold onPress={undo} />}
@@ -185,8 +185,8 @@ const styles = StyleSheet.create({
   lead: { fontSize: 15, lineHeight: 21, paddingHorizontal: 20 },
   message: { marginHorizontal: 16, marginTop: 16, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8, minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12 },
   preview: { marginHorizontal: 16, marginTop: 16, padding: 18, gap: 10 },
-  previewTitle: { fontSize: 19, fontWeight: '700' },
-  body: { fontSize: 14, lineHeight: 20 },
+  previewTitle: { fontSize: 20, fontWeight: '700' },
+  body: { fontSize: 15, lineHeight: 21 },
   facts: { gap: 2 },
   fact: { fontSize: 15, lineHeight: 22, fontVariant: ['tabular-nums'] },
   section: { paddingHorizontal: 16, paddingTop: 20, gap: 8 },

@@ -237,5 +237,5 @@ const styles = StyleSheet.create({
   wrap: { overflow: 'hidden' },
   red: { position: 'absolute', top: 0, bottom: 0, right: 0 },
   label: { position: 'absolute', top: 0, bottom: 0, right: 0, width: ACTION, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  labelText: { fontSize: 14, fontWeight: '600' },
+  labelText: { fontSize: 15, fontWeight: '600' },
 });

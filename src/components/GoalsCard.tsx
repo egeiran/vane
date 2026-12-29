@@ -90,7 +90,7 @@ export function GoalsCard({ day, today, when, fixing = false }: { day: DateKey; 
       return (
         <View style={styles.stack}>
           <View style={styles.skipped}>
-            <Text style={{ flex: 1, fontSize: 14, color: t.sub }}>{tr.goals.noneToday}</Text>
+            <Text style={{ flex: 1, fontSize: 15, color: t.sub }}>{tr.goals.noneToday}</Text>
             <TextButton label={tr.goals.addAnyway} color={t.sub} onPress={() => router.push('/goals')} />
           </View>
           {weekCard}

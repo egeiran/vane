@@ -183,5 +183,5 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 17, fontWeight: '700' },
   label: { fontSize: 13, fontWeight: '600' },
   help: { fontSize: 13, lineHeight: 18 },
-  input: { height: 44, borderRadius: 10, paddingHorizontal: 12, fontSize: 17 },
+  input: { height: 44, borderRadius: 12, paddingHorizontal: 12, fontSize: 17 },
 });

@@ -110,7 +110,7 @@ export default function HabitScreen() {
         <View style={{ flex: 1, gap: 4 }}>
           <View style={styles.metaRow}>
             <View style={[styles.dot, { backgroundColor: c.solid }]} />
-            <Text style={{ fontSize: 14, color: t.sub, flexShrink: 1 }}>{meta}</Text>
+            <Text style={{ fontSize: 15, color: t.sub, flexShrink: 1 }}>{meta}</Text>
           </View>
           <Text style={[styles.name, { color: t.text }]} accessibilityRole="header">
             {habit.name}
@@ -199,13 +199,13 @@ const styles = StyleSheet.create({
   content: { paddingBottom: 40 },
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   header: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 6 },
-  name: { fontSize: 32, lineHeight: 38, fontWeight: '700', letterSpacing: -0.5 },
+  name: { fontSize: 34, lineHeight: 40, fontWeight: '700', letterSpacing: -0.5 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 10, height: 10, borderRadius: 5 },
   plusOne: { height: 52, borderRadius: 26, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
   card: { marginHorizontal: 16, marginTop: 14, padding: 16, gap: 10 },
   cardHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   cardTitle: { fontSize: 17, fontWeight: '700' },
-  dayLine: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, lineHeight: 20, overflow: 'hidden' },
-  month: { position: 'absolute', fontSize: 11 },
+  dayLine: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, lineHeight: 20, overflow: 'hidden' },
+  month: { position: 'absolute', fontSize: 12 },
 });

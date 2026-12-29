@@ -116,6 +116,6 @@ const styles = StyleSheet.create({
   moods: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
   moodHit: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   mood: { width: 38, height: 38, borderRadius: 19 },
-  moodName: { fontSize: 14, fontWeight: '500' },
+  moodName: { fontSize: 15, fontWeight: '500' },
   input: { minHeight: 44, borderRadius: 12, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 12, fontSize: 16, lineHeight: 21 },
 });

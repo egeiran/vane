@@ -158,7 +158,7 @@ export default function FoodLogScreen() {
         {mode.kind === 'amount' ? (
           <Card style={styles.panel}>
             <Text style={[styles.panelTitle, { color: t.text }]}>{mode.item.name}</Text>
-            {mode.item.source.per100 ? <Text style={{ fontSize: 14, color: t.sub }}>{tr.food.per100(proteinText(mode.item.source.per100.protein, true))}</Text> : null}
+            {mode.item.source.per100 ? <Text style={{ fontSize: 15, color: t.sub }}>{tr.food.per100(proteinText(mode.item.source.per100.protein, true))}</Text> : null}
             <AmountPicker source={mode.item.source} options={mode.item.options} value={mode.amount} onChange={(amount) => setMode({ ...mode, amount })} showKcal={data.showKcal} />
             <PrimaryButton label={tr.common.add} disabled={!itemNutrients(mode.item, mode.amount)} onPress={() => logItem(mode.item, mode.amount)} />
             {mode.item.ref.kind === 'mvt' ? (
@@ -345,7 +345,7 @@ function QuickForm({
 
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 14 },
-  added: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingLeft: 14, paddingRight: 4, minHeight: 48 },
+  added: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 16, paddingLeft: 14, paddingRight: 4, minHeight: 48 },
   addedText: { flex: 1, fontSize: 15, fontWeight: '600' },
   chipBar: { flexGrow: 0, flexShrink: 0 },
   chips: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 10 },
@@ -361,5 +361,5 @@ const styles = StyleSheet.create({
   none: { fontSize: 15, paddingHorizontal: 4 },
   newRow: { flexDirection: 'row', justifyContent: 'center', gap: 16 },
   panel: { padding: 16, gap: 14 },
-  panelTitle: { fontSize: 19, fontWeight: '700' },
+  panelTitle: { fontSize: 20, fontWeight: '700' },
 });

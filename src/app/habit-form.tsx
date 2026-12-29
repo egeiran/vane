@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   content: { padding: 16, gap: 12 },
   card: { paddingHorizontal: 16, paddingVertical: 14, gap: 10 },
   label: { fontSize: 13, fontWeight: '600' },
-  input: { height: 44, borderRadius: 10, paddingHorizontal: 12, fontSize: 17 },
+  input: { height: 44, borderRadius: 12, paddingHorizontal: 12, fontSize: 17 },
   swatches: { flexDirection: 'row', justifyContent: 'space-between' },
   swatchHit: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   swatch: { width: 34, height: 34, borderRadius: 17 },
@@ -323,5 +323,5 @@ const styles = StyleSheet.create({
   pastText: { flex: 1, gap: 2, paddingVertical: 8 },
   routines: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 14 },
   footnote: { fontSize: 13, lineHeight: 18, paddingHorizontal: 4, marginTop: 6 },
-  unit: { width: 140, height: 44, borderRadius: 10, paddingHorizontal: 12, fontSize: 16, textAlign: 'right' },
+  unit: { width: 140, height: 44, borderRadius: 12, paddingHorizontal: 12, fontSize: 16, textAlign: 'right' },
 });

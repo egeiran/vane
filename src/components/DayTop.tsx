@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   top: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1 },
   head: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 },
   texts: { gap: 2, flexShrink: 1 },
-  date: { fontSize: 15, lineHeight: 20, fontWeight: '500' },
+  date: { fontSize: 15, lineHeight: 21, fontWeight: '500' },
   title: { fontSize: 34, lineHeight: 40, fontWeight: '700', letterSpacing: -0.5 },
   edge: { position: 'absolute', top: '100%', left: 0, right: 0, height: 14, borderTopWidth: StyleSheet.hairlineWidth },
   scroll: { flex: 1 },

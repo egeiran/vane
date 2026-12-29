@@ -91,6 +91,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 4, paddingHorizontal: 8 },
   button: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   backdrop: { flex: 1, alignItems: 'flex-end', paddingTop: 56, paddingRight: 12 },
-  sheet: { minWidth: 220, borderRadius: 14, overflow: 'hidden', boxShadow: '0 8px 30px rgba(0,0,0,0.18)' },
+  sheet: { minWidth: 220, borderRadius: 16, overflow: 'hidden', boxShadow: '0 8px 30px rgba(0,0,0,0.18)' },
   item: { paddingHorizontal: 16, paddingVertical: 12 },
 });

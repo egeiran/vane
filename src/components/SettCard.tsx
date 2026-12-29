@@ -62,5 +62,5 @@ const styles = StyleSheet.create({
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14, paddingRight: 14, paddingVertical: 8 },
   dot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 16, fontWeight: '600' },
-  sub: { fontSize: 14 },
+  sub: { fontSize: 15 },
 });

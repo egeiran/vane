@@ -70,7 +70,7 @@ export function OlderActions({ onFix, onToday }: { onFix: () => void; onToday: (
 }
 
 const styles = StyleSheet.create({
-  bar: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 12, marginTop: 4, borderRadius: 14, paddingLeft: 14, paddingRight: 4 },
-  text: { flex: 1, fontSize: 15, lineHeight: 20 },
+  bar: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 12, marginTop: 4, borderRadius: 16, paddingLeft: 14, paddingRight: 4 },
+  text: { flex: 1, fontSize: 15, lineHeight: 21 },
   actions: { flexDirection: 'row', alignItems: 'center' },
 });

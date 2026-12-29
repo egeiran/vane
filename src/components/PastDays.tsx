@@ -77,5 +77,5 @@ const styles = StyleSheet.create({
   letter: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '600' },
   cell: { flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   number: { fontSize: 16, fontVariant: ['tabular-nums'] },
-  amount: { fontSize: 11, lineHeight: 13, fontVariant: ['tabular-nums'] },
+  amount: { fontSize: 12, lineHeight: 14, fontVariant: ['tabular-nums'] },
 });

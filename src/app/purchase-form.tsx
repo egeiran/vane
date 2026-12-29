@@ -299,9 +299,9 @@ const styles = StyleSheet.create({
   card: { paddingHorizontal: 16, paddingVertical: 14, gap: 10 },
   label: { fontSize: 13, fontWeight: '600' },
   help: { fontSize: 13, lineHeight: 18, flex: 1 },
-  input: { height: 44, borderRadius: 10, paddingHorizontal: 12, fontSize: 17 },
+  input: { height: 44, borderRadius: 12, paddingHorizontal: 12, fontSize: 17 },
   dayRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
   dayText: { minWidth: 120, textAlign: 'center', fontSize: 15, fontWeight: '600' },
   splitRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  splitInput: { width: 110, height: 40, borderRadius: 10, paddingHorizontal: 12, fontSize: 16, textAlign: 'right' },
+  splitInput: { width: 110, height: 40, borderRadius: 12, paddingHorizontal: 12, fontSize: 16, textAlign: 'right' },
 });

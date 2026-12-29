@@ -160,14 +160,14 @@ function FoodDay({ day, today, index, editable }: { day: DateKey; today: DateKey
 const styles = StyleSheet.create({
   content: { paddingBottom: 40 },
   setup: { marginHorizontal: 16, marginTop: 18, padding: 20, gap: 10 },
-  setupTitle: { fontSize: 19, fontWeight: '700' },
+  setupTitle: { fontSize: 20, fontWeight: '700' },
   setupText: { fontSize: 15, lineHeight: 21 },
   progress: { marginHorizontal: 16, marginTop: 18, padding: 16 },
   empty: { fontSize: 15, marginHorizontal: 20, marginTop: 18 },
   // Radene går helt ut til kanten av kortet (sveip for å slette); overskriften og «Legg til» har marg.
   meal: { marginHorizontal: 16, marginTop: 14, overflow: 'hidden' },
   mealHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, paddingTop: 14, paddingBottom: 6, paddingHorizontal: 14 },
-  mealName: { fontSize: 19, fontWeight: '700', flexShrink: 1 },
+  mealName: { fontSize: 20, fontWeight: '700', flexShrink: 1 },
   mealSum: { fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] },
   footer: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, marginLeft: 14 },
   addRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },

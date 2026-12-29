@@ -196,11 +196,11 @@ function PlanPage({ day, today, index }: { day: DateKey; today: DateKey; index: 
 
 const styles = StyleSheet.create({
   content: { paddingBottom: 40 },
-  note: { fontSize: 14, lineHeight: 20, marginHorizontal: 20, marginTop: 4 },
+  note: { fontSize: 15, lineHeight: 21, marginHorizontal: 20, marginTop: 4 },
   resting: { marginHorizontal: 4, marginTop: 2 },
   planned: { marginHorizontal: 4, marginTop: 6 },
   section: { paddingHorizontal: 16, paddingTop: 18, gap: 8 },
   empty: { marginHorizontal: 16, marginTop: 18, padding: 20, gap: 12 },
-  emptyTitle: { fontSize: 19, fontWeight: '700' },
+  emptyTitle: { fontSize: 20, fontWeight: '700' },
   emptyText: { fontSize: 15, lineHeight: 21 },
 });

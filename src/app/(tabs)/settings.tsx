@@ -111,7 +111,7 @@ export default function SettingsScreen() {
       {(permission === 'ask' || permission === 'denied') && wantsNotifications ? (
         <Pressable onPress={fixPermission} accessibilityRole="button" style={[styles.warning, { backgroundColor: t.card }]}>
           <Icon name="bell.slash" size={18} color={t.sub} />
-          <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: t.text }}>
+          <Text style={{ flex: 1, fontSize: 15, lineHeight: 21, color: t.text }}>
             {permission === 'ask' ? tr.settings.notificationsAsk : tr.settings.notificationsOff}
           </Text>
         </Pressable>
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 34, lineHeight: 40, fontWeight: '700', letterSpacing: -0.5, paddingHorizontal: 20, paddingBottom: 6 },
   warning: { marginHorizontal: 16, marginTop: 12, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   section: { paddingHorizontal: 16, paddingTop: 20, gap: 8 },
-  help: { fontSize: 14, lineHeight: 20, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14, borderTopWidth: StyleSheet.hairlineWidth },
+  help: { fontSize: 15, lineHeight: 21, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14, borderTopWidth: StyleSheet.hairlineWidth },
   footnote: { fontSize: 13, lineHeight: 18, paddingHorizontal: 4 },
   block: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, gap: 10, borderTopWidth: StyleSheet.hairlineWidth },
 });
